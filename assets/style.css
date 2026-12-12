@@ -21,7 +21,7 @@ a:hover{text-decoration:underline}
 .nav{position:sticky;top:0;z-index:50;background:rgba(8,13,22,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
 .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px;letter-spacing:.3px}
-.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--teal-dim);border:1px solid var(--teal-d);display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:17px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:#F4F6F8;border:1px solid rgba(255,255,255,.18);display:block;object-fit:contain;padding:3px;flex-shrink:0}
 .brand small{display:block;font-size:10.5px;color:var(--dim);font-weight:500;letter-spacing:1.5px}
 .nav-links{display:flex;align-items:center;gap:26px;font-size:14px}
 .nav-links a{color:var(--muted)}
