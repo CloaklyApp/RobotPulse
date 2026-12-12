@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="title.index">Prism — Robot data health checks, in your browser</title>
+<meta name="description" data-i18n-content="meta.desc" content="Prism turns messy robotics logs into quantified, locatable health reports. Zero upload, browser-local MCAP analysis.">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand" style="color:var(--txt);text-decoration:none">
+      <span class="logo">◉</span>
+      <div>Prism<small>DATA HEALTH</small></div>
+    </a>
+    <div class="nav-links">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="#pricing" class="btn-nav" data-i18n="nav.getstarted">Get started</a>
+      <button id="langToggle" class="lang-toggle" type="button" title="Switch language / 切换语言">中文</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Zero-upload · browser-local · neutral third party</span></div>
+      <h1 data-i18n-html="hero.h1">Know exactly<br>what's wrong with<br><span class="grad">your robot data.</span></h1>
+      <p class="lead" data-i18n="hero.lead">Prism turns messy multi-modal logs into a quantified health report — six diagnostic dimensions, a 0–100 score, and one-click jump to the exact bad frame. No upload. No backend. Your data never leaves your machine.</p>
+      <div class="hero-cta">
+        <a href="#pricing" class="btn btn-primary" data-i18n="hero.cta1">Get Prism Pro →</a>
+        <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">See how it works</a>
+      </div>
+      <div class="hero-note">
+        <span><b class="tick">✓</b> <span data-i18n="hero.note1">Works offline</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note2">MCAP native</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note3">No data leaves your device</span></span>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="mock-bar"><i></i><i></i><i></i></div>
+      <div class="mock-head"><b>health-report.json</b><b style="color:var(--teal)" data-i18n="mock.analyzed">● analyzed</b></div>
+      <div class="mock-score">
+        <div class="ring">84<small data-i18n="mock.score">SCORE</small></div>
+        <div class="sinfo"><b data-i18n="mock.grade">B — Needs cleaning</b><p data-i18n="mock.desc">30s arm-grasp log · 5 issues found</p></div>
+      </div>
+      <div class="mock-list">
+        <div class="mock-item"><span class="badge b-red"></span><span class="nm" data-i18n="mock.i1n">Time sync drift</span><span class="val" data-i18n="mock.i1v">85 ms</span></div>
+        <div class="mock-item"><span class="badge b-amber"></span><span class="nm" data-i18n="mock.i2n">Calibration drift</span><span class="val" data-i18n="mock.i2v">12.7 px</span></div>
+        <div class="mock-item"><span class="badge b-red"></span><span class="nm" data-i18n="mock.i3n">Channel dropout</span><span class="val" data-i18n="mock.i3v">/wrench</span></div>
+        <div class="mock-item"><span class="badge b-amber"></span><span class="nm" data-i18n="mock.i4n">Frozen frames</span><span class="val" data-i18n="mock.i4v">2.0 s</span></div>
+        <div class="mock-item"><span class="badge b-teal"></span><span class="nm" data-i18n="mock.i5n">File integrity</span><span class="val" data-i18n="mock.i5v">ok</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="feat.kicker">Why Prism</div>
+      <h2 data-i18n="feat.title">Data quality, made inspectable</h2>
+      <p class="sec-sub" data-i18n="feat.sub">Teams waste days figuring out whether a dataset is usable. Prism answers in seconds — and shows you where.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat"><div class="ic">◎</div><div><h3 data-i18n="feat.1t">Six-dimension health report</h3><p data-i18n="feat.1d">Time sync, frame drops, calibration drift, topic gaps, duplicates and file integrity — scored and located.</p></div></div>
+      <div class="feat"><div class="ic">▷</div><div><h3 data-i18n="feat.2t">Synchronized replay</h3><p data-i18n="feat.2d">Camera, point cloud, IMU and joint curves on one timeline. Step frame-by-frame to any anomaly.</p></div></div>
+      <div class="feat"><div class="ic">⟳</div><div><h3 data-i18n="feat.3t">Repair & convert with WASM</h3><p data-i18n="feat.3d">CRC32 verification, LZ4 decompression, recover truncated files, and write valid MCAP — all in-browser.</p></div></div>
+      <div class="feat"><div class="ic">◇</div><div><h3 data-i18n="feat.4t">Zero upload, by design</h3><p data-i18n="feat.4d">Everything runs locally via WebAssembly. Sensitive robot data never touches a server — a compliance advantage.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="how.kicker">How it works</div>
+      <h2 data-i18n="how.title">From raw log to verdict in four steps</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><h3 data-i18n="how.1t">Open a log</h3><p data-i18n="how.1d">Drop in an .mcap file, or load the built-in demo dataset.</p></div>
+      <div class="step"><h3 data-i18n="how.2t">Get a score</h3><p data-i18n="how.2d">Six diagnostics produce a 0–100 score and a radar breakdown.</p></div>
+      <div class="step"><h3 data-i18n="how.3t">Locate issues</h3><p data-i18n="how.3d">Click any finding to jump straight to the offending frame.</p></div>
+      <div class="step"><h3 data-i18n="how.4t">Export & share</h3><p data-i18n="how.4d">Download a JSON report to attach to a data delivery.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="price.kicker">Pricing</div>
+      <h2 data-i18n="price.title">Simple, transparent pricing</h2>
+      <p class="sec-sub" data-i18n="price.sub">Start free. Upgrade when you need batch analysis and report signing.</p>
+    </div>
+    <div class="pricing">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="desc" data-i18n="plan.free.desc">For trying it out and small experiments.</div>
+        <div class="price">$0</div>
+        <div class="per" data-i18n="plan.free.per">forever</div>
+        <ul>
+          <li><span class="c">✓</span> <span data-i18n="plan.free.f1">Single-file health check</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.free.f2">Six diagnostic dimensions</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.free.f3">Synchronized replay</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.free.f4">JSON report export</span></li>
+        </ul>
+        <button class="btn btn-ghost buy" data-plan="free" data-i18n="buy.free">Download free</button>
+      </div>
+      <div class="plan featured">
+        <div class="pop" data-i18n="plan.pro.pop">MOST POPULAR</div>
+        <h3>Pro</h3>
+        <div class="desc" data-i18n="plan.pro.desc">For engineers who ship robot data every week.</div>
+        <div class="price">$19<small> /mo</small></div>
+        <div class="per" data-i18n="plan.pro.per">or $99/year · save 57%</div>
+        <ul>
+          <li><span class="c">✓</span> <span data-i18n="plan.pro.f1">Everything in Free</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.pro.f2">Batch analysis (up to 50 files)</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.pro.f3">Signed & verifiable reports</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.pro.f4">WASM repair & MCAP converter</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.pro.f5">New defect rules, every month</span></li>
+        </ul>
+        <button class="btn btn-primary buy" data-plan="pro_yearly" data-i18n="buy.pro_yearly">Get Pro yearly</button>
+      </div>
+      <div class="plan">
+        <h3>Team</h3>
+        <div class="desc" data-i18n="plan.team.desc">For labs and data vendors delivering to clients.</div>
+        <div class="price">$99<small> /mo</small></div>
+        <div class="per" data-i18n="plan.team.per">up to 10 seats</div>
+        <ul>
+          <li><span class="c">✓</span> <span data-i18n="plan.team.f1">Everything in Pro</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.team.f2">Shared defect rule sets</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.team.f3">Custom thresholds</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.team.f4">Priority support</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.team.f5">CI data-regression gate</span></li>
+        </ul>
+        <button class="btn btn-ghost buy" data-plan="team" data-i18n="buy.team">Get Team</button>
+      </div>
+    </div>
+    <p class="price-note" data-i18n-html="price.note">Prices in USD. Taxes (VAT/GST) calculated at checkout. Cancel anytime. · Need a different plan? <a href="mailto:prism.support@gmail.com">Contact us</a></p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="faq.kicker">FAQ</div>
+      <h2 data-i18n="faq.title">Questions, answered</h2>
+    </div>
+    <div class="faq">
+      <div class="qa"><h3 data-i18n="faq.q1">Does my data leave my computer?</h3><p data-i18n="faq.a1">No. All parsing, diagnostics and conversion run locally in your browser via WebAssembly. There is no upload step and no backend that stores your logs.</p></div>
+      <div class="qa"><h3 data-i18n="faq.q2">What file formats do you support?</h3><p data-i18n="faq.a2">Native MCAP (ROS 2) is supported today. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.</p></div>
+      <div class="qa"><h3 data-i18n="faq.q3">What does the health score mean?</h3><p data-i18n="faq.a3">It's a weighted 0–100 summary of six diagnostic dimensions. A higher score means fewer detected issues. It is a reference signal, not a certification.</p></div>
+      <div class="qa"><h3 data-i18n="faq.q4">Can I cancel anytime?</h3><p data-i18n="faq.a4">Yes. Subscriptions are billed by the payment provider and can be cancelled from your account page at any time.</p></div>
+      <div class="qa"><h3 data-i18n="faq.q5">How do refunds work?</h3><p data-i18n-html="faq.a5">See our <a href="refund.html">Refund Policy</a>. In short: if Prism Pro doesn't save you time in the first 14 days, contact us.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-final">
+  <div class="wrap">
+    <h2 data-i18n="cta.title">Stop guessing about data quality.</h2>
+    <p data-i18n="cta.sub">See a full health report on a real robotics log in under a minute.</p>
+    <a href="#pricing" class="btn btn-primary" data-i18n="cta.btn">Get Prism Pro →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© <span data-year>2026</span> Prism. <span data-i18n="foot.tag">Built for robot data teams.</span></div>
+    <div class="links">
+      <a href="privacy.html" data-i18n="foot.privacy">Privacy</a>
+      <a href="terms.html" data-i18n="foot.terms">Terms</a>
+      <a href="refund.html" data-i18n="foot.refund">Refund</a>
+      <a href="mailto:prism.support@gmail.com" data-i18n="foot.contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
