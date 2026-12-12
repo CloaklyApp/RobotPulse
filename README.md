@@ -56,4 +56,4 @@ python3 -m http.server 8000
 
 ## 客服邮箱
 
-`assets/config.js` 中的 `supportEmail`（默认 `support@robotpulse.ai`）需与提交给支付平台的客服邮箱一致。
+`assets/config.js` 中的 `supportEmail`（默认 `cloaklyapp@gmail.com`）需与提交给支付平台的客服邮箱一致。

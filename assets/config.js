@@ -7,7 +7,7 @@
    ============================================================ */
 window.ROBOTPULSE_CONFIG = {
   // 联系邮箱：必须与提交给 Creem 的客服邮箱一致（审核会核对）
-  supportEmail: "support@robotpulse.ai",
+  supportEmail: "cloaklyapp@gmail.com",
 
   // Creem 结账链接（拿到后填入，留空则按钮为联系邮箱）
   checkout: {
