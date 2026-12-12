@@ -1,6 +1,6 @@
-# Prism — Robot data health checks
+# Pulse — Robot data health checks
 
-Prism 的官网落地页。一个纯静态站点（无构建步骤），支持 **English / 中文** 双语切换。
+Pulse 的官网落地页。一个纯静态站点（无构建步骤），支持 **English / 中文** 双语切换。
 
 ## 页面
 
@@ -16,7 +16,7 @@ Prism 的官网落地页。一个纯静态站点（无构建步骤），支持 *
 
 - 默认英文静态内容（便于支付平台审核与 SEO），中文通过字典运行时替换。
 - 核心逻辑在 `assets/i18n.js`，字典中的 `en` / `zh` 两份对象是唯一翻译来源。
-- 语言选择存入浏览器 `localStorage`（键 `prism-lang`），下次访问自动恢复。
+- 语言选择存入浏览器 `localStorage`（键 `pulse-lang`），下次访问自动恢复。
 - 导航栏右上角 `中文 / EN` 按钮切换；`<html lang>` 与 `<title>`、meta description 同步更新。
 
 在 HTML 中标记需翻译的元素：
@@ -52,4 +52,4 @@ python3 -m http.server 8000
 
 ## 客服邮箱
 
-`assets/config.js` 中的 `supportEmail`（默认 `prism.support@gmail.com`）需与提交给支付平台的客服邮箱一致。
+`assets/config.js` 中的 `supportEmail`（默认 `pulse.support@gmail.com`）需与提交给支付平台的客服邮箱一致。

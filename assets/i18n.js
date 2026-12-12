@@ -1,8 +1,8 @@
 /* ============================================================
-   棱镜 PRISM · 中英双语 i18n（纯前端，无构建）
+   脉搏 PULSE · 中英双语 i18n（纯前端，无构建）
    ------------------------------------------------------------
    默认英文静态内容（便于 Creem/Paddle 审核与 SEO），
-   中文通过字典替换。选择存入 localStorage，键 prism-lang。
+   中文通过字典替换。选择存入 localStorage，键 pulse-lang。
    用法：
      data-i18n         -> textContent
      data-i18n-html    -> innerHTML（含标签，如链接/强调）
@@ -11,12 +11,12 @@
 (function () {
   var DICT = {
     en: {
-      'title.index': 'Prism — Robot data health checks, in your browser',
-      'title.privacy': 'Privacy Policy — Prism',
-      'title.terms': 'Terms of Service — Prism',
-      'title.refund': 'Refund Policy — Prism',
-      'title.success': 'Thank you — Prism',
-      'meta.desc': 'Prism turns messy robotics logs into quantified, locatable health reports. Zero upload, browser-local MCAP analysis.',
+      'title.index': 'Pulse — Robot data health checks, in your browser',
+      'title.privacy': 'Privacy Policy — Pulse',
+      'title.terms': 'Terms of Service — Pulse',
+      'title.refund': 'Refund Policy — Pulse',
+      'title.success': 'Thank you — Pulse',
+      'meta.desc': 'Pulse turns messy robotics logs into quantified, locatable health reports. Zero upload, browser-local MCAP analysis.',
       'lang.toggle': '中文',
 
       'nav.features': 'Features', 'nav.how': 'How it works', 'nav.pricing': 'Pricing',
@@ -25,8 +25,8 @@
 
       'hero.eyebrow': 'Zero-upload · browser-local · neutral third party',
       'hero.h1': 'Know exactly<br>what\'s wrong with<br><span class="grad">your robot data.</span>',
-      'hero.lead': 'Prism turns messy multi-modal logs into a quantified health report — six diagnostic dimensions, a 0–100 score, and one-click jump to the exact bad frame. No upload. No backend. Your data never leaves your machine.',
-      'hero.cta1': 'Get Prism Pro →', 'hero.cta2': 'See how it works',
+      'hero.lead': 'Pulse turns messy multi-modal logs into a quantified health report — six diagnostic dimensions, a 0–100 score, and one-click jump to the exact bad frame. No upload. No backend. Your data never leaves your machine.',
+      'hero.cta1': 'Get Pulse Pro →', 'hero.cta2': 'See how it works',
       'hero.note1': 'Works offline', 'hero.note2': 'MCAP native', 'hero.note3': 'No data leaves your device',
 
       'mock.analyzed': '● analyzed', 'mock.score': 'SCORE',
@@ -37,8 +37,8 @@
       'mock.i4n': 'Frozen frames', 'mock.i4v': '2.0 s',
       'mock.i5n': 'File integrity', 'mock.i5v': 'ok',
 
-      'feat.kicker': 'Why Prism', 'feat.title': 'Data quality, made inspectable',
-      'feat.sub': 'Teams waste days figuring out whether a dataset is usable. Prism answers in seconds — and shows you where.',
+      'feat.kicker': 'Why Pulse', 'feat.title': 'Data quality, made inspectable',
+      'feat.sub': 'Teams waste days figuring out whether a dataset is usable. Pulse answers in seconds — and shows you where.',
       'feat.1t': 'Six-dimension health report', 'feat.1d': 'Time sync, frame drops, calibration drift, topic gaps, duplicates and file integrity — scored and located.',
       'feat.2t': 'Synchronized replay', 'feat.2d': 'Camera, point cloud, IMU and joint curves on one timeline. Step frame-by-frame to any anomaly.',
       'feat.3t': 'Repair & convert with WASM', 'feat.3d': 'CRC32 verification, LZ4 decompression, recover truncated files, and write valid MCAP — all in-browser.',
@@ -63,24 +63,24 @@
       'plan.team.f1': 'Everything in Pro', 'plan.team.f2': 'Shared defect rule sets',
       'plan.team.f3': 'Custom thresholds', 'plan.team.f4': 'Priority support', 'plan.team.f5': 'CI data-regression gate',
       'buy.free': 'Download free', 'buy.pro_yearly': 'Get Pro yearly', 'buy.team': 'Get Team', 'buy.contact': 'Contact us',
-      'price.note': 'Prices in USD. Taxes (VAT/GST) calculated at checkout. Cancel anytime. · Need a different plan? <a href="mailto:prism.support@gmail.com">Contact us</a>',
+      'price.note': 'Prices in USD. Taxes (VAT/GST) calculated at checkout. Cancel anytime. · Need a different plan? <a href="mailto:pulse.support@gmail.com">Contact us</a>',
 
       'faq.kicker': 'FAQ', 'faq.title': 'Questions, answered',
       'faq.q1': 'Does my data leave my computer?', 'faq.a1': 'No. All parsing, diagnostics and conversion run locally in your browser via WebAssembly. There is no upload step and no backend that stores your logs.',
       'faq.q2': 'What file formats do you support?', 'faq.a2': 'Native MCAP (ROS 2) is supported today. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.',
       'faq.q3': 'What does the health score mean?', 'faq.a3': 'It\'s a weighted 0–100 summary of six diagnostic dimensions. A higher score means fewer detected issues. It is a reference signal, not a certification.',
       'faq.q4': 'Can I cancel anytime?', 'faq.a4': 'Yes. Subscriptions are billed by the payment provider and can be cancelled from your account page at any time.',
-      'faq.q5': 'How do refunds work?', 'faq.a5': 'See our <a href="refund.html">Refund Policy</a>. In short: if Prism Pro doesn\'t save you time in the first 14 days, contact us.',
+      'faq.q5': 'How do refunds work?', 'faq.a5': 'See our <a href="refund.html">Refund Policy</a>. In short: if Pulse Pro doesn\'t save you time in the first 14 days, contact us.',
 
-      'cta.title': 'Stop guessing about data quality.', 'cta.sub': 'See a full health report on a real robotics log in under a minute.', 'cta.btn': 'Get Prism Pro →',
+      'cta.title': 'Stop guessing about data quality.', 'cta.sub': 'See a full health report on a real robotics log in under a minute.', 'cta.btn': 'Get Pulse Pro →',
 
       'foot.tag': 'Built for robot data teams.',
       'foot.privacy': 'Privacy', 'foot.terms': 'Terms', 'foot.refund': 'Refund', 'foot.contact': 'Contact',
 
       'legal.updated': 'Last updated: December 13, 2026',
       'privacy.h1': 'Privacy Policy',
-      'privacy.intro': 'This Privacy Policy explains how Prism ("we", "us") handles information. Prism is a browser-local tool for analyzing robotics data. Our guiding principle is simple: <strong>your robot data stays on your device.</strong>',
-      'privacy.h2': '1. Data we do not collect', 'privacy.p2': 'Prism\'s core analysis runs entirely in your browser using WebAssembly. We do not upload, transmit, or store the contents of your MCAP files, logs, images, point clouds, or sensor data. There is no server-side processing of your datasets.',
+      'privacy.intro': 'This Privacy Policy explains how Pulse ("we", "us") handles information. Pulse is a browser-local tool for analyzing robotics data. Our guiding principle is simple: <strong>your robot data stays on your device.</strong>',
+      'privacy.h2': '1. Data we do not collect', 'privacy.p2': 'Pulse\'s core analysis runs entirely in your browser using WebAssembly. We do not upload, transmit, or store the contents of your MCAP files, logs, images, point clouds, or sensor data. There is no server-side processing of your datasets.',
       'privacy.h3': '2. Information we may collect',
       'privacy.li1': '<strong>Account and purchase information:</strong> when you subscribe, our payment provider collects your email, billing details and transaction records. We receive confirmation of your subscription status, not your full card number.',
       'privacy.li2': '<strong>Usage information:</strong> we may collect aggregate, non-identifying analytics such as page views and feature usage to improve the product. This does not include the contents of your data files.',
@@ -89,14 +89,14 @@
       'privacy.h5': '4. Cookies', 'privacy.p5': 'We use minimal cookies strictly necessary for site functionality and, if enabled, privacy-friendly analytics. We do not use advertising or cross-site tracking cookies.',
       'privacy.h6': '5. Data retention', 'privacy.p6': 'Because analysis is local, we do not retain your dataset files. Subscription and transaction records are retained as required for accounting and tax purposes.',
       'privacy.h7': '6. Your rights', 'privacy.p7': 'You may request access to, correction of, or deletion of the personal information we hold about you by contacting us. You can cancel your subscription at any time.',
-      'privacy.h8': '7. Children', 'privacy.p8': 'Prism is not intended for children under 13. We do not knowingly collect their information.',
+      'privacy.h8': '7. Children', 'privacy.p8': 'Pulse is not intended for children under 13. We do not knowingly collect their information.',
       'privacy.h9': '8. Changes', 'privacy.p9': 'We may update this policy. The "Last updated" date at the top reflects the current version.',
-      'privacy.h10': '9. Contact', 'privacy.p10': 'Questions about privacy? Email us at <a href="mailto:prism.support@gmail.com">prism.support@gmail.com</a>.',
+      'privacy.h10': '9. Contact', 'privacy.p10': 'Questions about privacy? Email us at <a href="mailto:pulse.support@gmail.com">pulse.support@gmail.com</a>.',
 
       'terms.h1': 'Terms of Service',
-      'terms.intro': 'These Terms of Service ("Terms") govern your use of Prism, a browser-local tool for analyzing robotics data. By using Prism or purchasing a subscription, you agree to these Terms. Prism is operated by an independent developer ("we", "us").',
-      'terms.h2': '1. What Prism does', 'terms.p2': 'Prism analyzes robotics log files locally in your browser and produces diagnostic reports. Health scores, radar breakdowns and defect detections are <strong>reference signals based on heuristic thresholds</strong>, not a formal quality certification. You are responsible for interpreting results in your own context.',
-      'terms.h3': '2. Your data', 'terms.p3': 'You retain all rights to your data. Prism does not upload or store your datasets. You are responsible for ensuring you have the right to analyze any data you load into the tool.',
+      'terms.intro': 'These Terms of Service ("Terms") govern your use of Pulse, a browser-local tool for analyzing robotics data. By using Pulse or purchasing a subscription, you agree to these Terms. Pulse is operated by an independent developer ("we", "us").',
+      'terms.h2': '1. What Pulse does', 'terms.p2': 'Pulse analyzes robotics log files locally in your browser and produces diagnostic reports. Health scores, radar breakdowns and defect detections are <strong>reference signals based on heuristic thresholds</strong>, not a formal quality certification. You are responsible for interpreting results in your own context.',
+      'terms.h3': '2. Your data', 'terms.p3': 'You retain all rights to your data. Pulse does not upload or store your datasets. You are responsible for ensuring you have the right to analyze any data you load into the tool.',
       'terms.h4': '3. Subscriptions and billing',
       'terms.li1': 'Subscriptions are billed in advance, monthly or annually, in USD.',
       'terms.li2': 'Our Merchant of Record (Creem or Paddle) processes payments and handles applicable sales tax, VAT and GST.',
@@ -104,33 +104,33 @@
       'terms.li4': 'Prices may change; existing subscribers will be notified before a change takes effect.',
       'terms.h5': '4. Cancellation', 'terms.p5': 'You may cancel your subscription at any time through your account page or by contacting us. Cancellation stops future renewals; you retain access until the end of the paid period.',
       'terms.h6': '5. Refunds', 'terms.p6': 'Refund requests are handled under our <a href="refund.html">Refund Policy</a>.',
-      'terms.h7': '6. Acceptable use', 'terms.p7': 'You agree not to use Prism for any unlawful purpose, to reverse-engineer or redistribute the service beyond what these Terms permit, or to interfere with its operation.',
-      'terms.h8': '7. Disclaimer of warranties', 'terms.p8': 'Prism is provided "as is". While we aim for accuracy, we make no warranty that diagnostic results are error-free or fit for a particular purpose. Always validate critical decisions independently.',
-      'terms.h9': '8. Limitation of liability', 'terms.p9': 'To the maximum extent permitted by law, we are not liable for indirect or consequential damages, or for data loss, arising from use of Prism.',
+      'terms.h7': '6. Acceptable use', 'terms.p7': 'You agree not to use Pulse for any unlawful purpose, to reverse-engineer or redistribute the service beyond what these Terms permit, or to interfere with its operation.',
+      'terms.h8': '7. Disclaimer of warranties', 'terms.p8': 'Pulse is provided "as is". While we aim for accuracy, we make no warranty that diagnostic results are error-free or fit for a particular purpose. Always validate critical decisions independently.',
+      'terms.h9': '8. Limitation of liability', 'terms.p9': 'To the maximum extent permitted by law, we are not liable for indirect or consequential damages, or for data loss, arising from use of Pulse.',
       'terms.h10': '9. Changes to these Terms', 'terms.p10': 'We may update these Terms. Continued use after an update constitutes acceptance of the new version.',
-      'terms.h11': '10. Governing law & contact', 'terms.p11': 'These Terms are governed by applicable law. Questions? Email us at <a href="mailto:prism.support@gmail.com">prism.support@gmail.com</a>.',
+      'terms.h11': '10. Governing law & contact', 'terms.p11': 'These Terms are governed by applicable law. Questions? Email us at <a href="mailto:pulse.support@gmail.com">pulse.support@gmail.com</a>.',
 
       'refund.h1': 'Refund Policy',
-      'refund.intro': 'We want you to be confident that Prism saves you time. If it doesn\'t, we\'ll make it right.',
-      'refund.h2': '1. 14-day satisfaction guarantee', 'refund.p2': 'If you purchase a Prism Pro or Team subscription and it does not help you within the first <strong>14 days</strong>, email us and we\'ll refund your most recent payment in full — no forms, no hoops.',
-      'refund.h3': '2. How to request a refund', 'refund.p3': 'Send an email to <a href="mailto:prism.support@gmail.com">prism.support@gmail.com</a> with the subject "Refund request" and include the email address used at checkout. We\'ll confirm within 2 business days.',
+      'refund.intro': 'We want you to be confident that Pulse saves you time. If it doesn\'t, we\'ll make it right.',
+      'refund.h2': '1. 14-day satisfaction guarantee', 'refund.p2': 'If you purchase a Pulse Pro or Team subscription and it does not help you within the first <strong>14 days</strong>, email us and we\'ll refund your most recent payment in full — no forms, no hoops.',
+      'refund.h3': '2. How to request a refund', 'refund.p3': 'Send an email to <a href="mailto:pulse.support@gmail.com">pulse.support@gmail.com</a> with the subject "Refund request" and include the email address used at checkout. We\'ll confirm within 2 business days.',
       'refund.h4': '3. Refund method and timing', 'refund.p4': 'Refunds are issued to the original payment method through our payment provider. Depending on your bank, it may take 5–10 business days for the refund to appear.',
       'refund.h5': '4. Cancellation vs refund', 'refund.p5': 'You can cancel your subscription at any time from your account page. Cancelling stops future charges; a refund returns a payment already made. These are separate actions — email us if you\'re unsure which you need.',
       'refund.h6': '5. Exceptions', 'refund.p6': 'Refund requests made more than 30 days after the original payment, or for accounts found in violation of our Terms, may be declined at our discretion.',
-      'refund.h7': '6. Contact', 'refund.p7': 'Questions about a charge? Reach us at <a href="mailto:prism.support@gmail.com">prism.support@gmail.com</a>.',
+      'refund.h7': '6. Contact', 'refund.p7': 'Questions about a charge? Reach us at <a href="mailto:pulse.support@gmail.com">pulse.support@gmail.com</a>.',
 
       'success.h1': 'Thank you for subscribing.',
-      'success.p': 'Your Prism subscription is being activated. If you don\'t receive an access email within a few minutes, contact us and we\'ll sort it out right away.',
-      'success.btn': 'Back to Prism', 'success.help': 'Need help?', 'success.contact': 'Contact support'
+      'success.p': 'Your Pulse subscription is being activated. If you don\'t receive an access email within a few minutes, contact us and we\'ll sort it out right away.',
+      'success.btn': 'Back to Pulse', 'success.help': 'Need help?', 'success.contact': 'Contact support'
     },
 
     zh: {
-      'title.index': 'Prism — 在浏览器里给机器人数据做体检',
-      'title.privacy': '隐私政策 — Prism',
-      'title.terms': '服务条款 — Prism',
-      'title.refund': '退款政策 — Prism',
-      'title.success': '订阅成功 — Prism',
-      'meta.desc': 'Prism 把杂乱的机器人日志变成可量化、可定位的健康报告。零上传，浏览器本地解析 MCAP。',
+      'title.index': 'Pulse — 在浏览器里给机器人数据做体检',
+      'title.privacy': '隐私政策 — Pulse',
+      'title.terms': '服务条款 — Pulse',
+      'title.refund': '退款政策 — Pulse',
+      'title.success': '订阅成功 — Pulse',
+      'meta.desc': 'Pulse 把杂乱的机器人日志变成可量化、可定位的健康报告。零上传，浏览器本地解析 MCAP。',
       'lang.toggle': 'EN',
 
       'nav.features': '功能', 'nav.how': '使用流程', 'nav.pricing': '定价',
@@ -139,8 +139,8 @@
 
       'hero.eyebrow': '零上传 · 浏览器本地 · 中立第三方',
       'hero.h1': '一眼看清<br>你的机器人数据<br><span class="grad">到底哪里不对。</span>',
-      'hero.lead': 'Prism 把杂乱的多模态日志变成量化的健康报告——六个诊断维度、一个 0–100 分，并能一键跳到出问题的那一帧。不上传、不依赖后端，你的数据永不离开本机。',
-      'hero.cta1': '获取 Prism Pro →', 'hero.cta2': '看看怎么用',
+      'hero.lead': 'Pulse 把杂乱的多模态日志变成量化的健康报告——六个诊断维度、一个 0–100 分，并能一键跳到出问题的那一帧。不上传、不依赖后端，你的数据永不离开本机。',
+      'hero.cta1': '获取 Pulse Pro →', 'hero.cta2': '看看怎么用',
       'hero.note1': '离线可用', 'hero.note2': '原生支持 MCAP', 'hero.note3': '数据不离开设备',
 
       'mock.analyzed': '● 已分析', 'mock.score': '评分',
@@ -151,8 +151,8 @@
       'mock.i4n': '冻结帧', 'mock.i4v': '2.0 秒',
       'mock.i5n': '文件完整性', 'mock.i5v': '正常',
 
-      'feat.kicker': '为什么选 Prism', 'feat.title': '让数据质量看得见、查得清',
-      'feat.sub': '团队常要花几天才能判断一份数据能不能用。Prism 几秒给出答案，还告诉你问题出在哪。',
+      'feat.kicker': '为什么选 Pulse', 'feat.title': '让数据质量看得见、查得清',
+      'feat.sub': '团队常要花几天才能判断一份数据能不能用。Pulse 几秒给出答案，还告诉你问题出在哪。',
       'feat.1t': '六维健康报告', 'feat.1d': '时间同步、丢帧、标定漂移、话题中断、数据重复、文件完整性——逐项评分并定位。',
       'feat.2t': '同步回放', 'feat.2d': '相机、点云、IMU 与关节曲线对齐到同一时间轴，逐帧跳到任意异常。',
       'feat.3t': 'WASM 修复与转换', 'feat.3d': 'CRC32 校验、LZ4 解压、修复截断文件、写出合法 MCAP——全部在浏览器完成。',
@@ -177,24 +177,24 @@
       'plan.team.f1': '包含 Pro 全部功能', 'plan.team.f2': '共享缺陷规则集',
       'plan.team.f3': '自定义阈值', 'plan.team.f4': '优先支持', 'plan.team.f5': 'CI 数据回归门禁',
       'buy.free': '免费下载', 'buy.pro_yearly': '购买 Pro 年付', 'buy.team': '购买 Team', 'buy.contact': '联系我们',
-      'price.note': '以美元计价，税费（VAT/GST）在结账时计算，可随时取消。 · 需要其他方案？<a href="mailto:prism.support@gmail.com">联系我们</a>',
+      'price.note': '以美元计价，税费（VAT/GST）在结账时计算，可随时取消。 · 需要其他方案？<a href="mailto:pulse.support@gmail.com">联系我们</a>',
 
       'faq.kicker': '常见问题', 'faq.title': '你可能想问的',
       'faq.q1': '我的数据会离开电脑吗？', 'faq.a1': '不会。所有解析、诊断和转换都通过 WebAssembly 在浏览器本地完成，没有上传步骤，也没有存储日志的后端。',
       'faq.q2': '支持哪些文件格式？', 'faq.a2': '目前原生支持 MCAP（ROS 2）。ROS 1 .bag、ROS 2 db3 与 HDF5 的读取在规划中。',
       'faq.q3': '健康分代表什么？', 'faq.a3': '它是六个诊断维度加权得到的 0–100 参考分，分数越高表示发现的问题越少。这是参考信号，不是认证。',
       'faq.q4': '可以随时取消吗？', 'faq.a4': '可以。订阅由支付服务商计费，你可随时在账户页面取消。',
-      'faq.q5': '退款怎么操作？', 'faq.a5': '见我们的 <a href="refund.html">退款政策</a>。简单说：如果 Prism Pro 在前 14 天没帮你省时间，联系我们。',
+      'faq.q5': '退款怎么操作？', 'faq.a5': '见我们的 <a href="refund.html">退款政策</a>。简单说：如果 Pulse Pro 在前 14 天没帮你省时间，联系我们。',
 
-      'cta.title': '别再靠猜来判断数据质量。', 'cta.sub': '不到一分钟，就能在真实机器人日志上看到完整健康报告。', 'cta.btn': '获取 Prism Pro →',
+      'cta.title': '别再靠猜来判断数据质量。', 'cta.sub': '不到一分钟，就能在真实机器人日志上看到完整健康报告。', 'cta.btn': '获取 Pulse Pro →',
 
       'foot.tag': '为机器人数据团队而生。',
       'foot.privacy': '隐私政策', 'foot.terms': '服务条款', 'foot.refund': '退款政策', 'foot.contact': '联系我们',
 
       'legal.updated': '最后更新：2026 年 12 月 13 日',
       'privacy.h1': '隐私政策',
-      'privacy.intro': '本隐私政策说明 Prism（"我们"）如何处理信息。Prism 是一个在浏览器本地分析机器人数据的工具，我们的原则很简单：<strong>你的机器人数据留在你的设备上。</strong>',
-      'privacy.h2': '1. 我们不收集的数据', 'privacy.p2': 'Prism 的核心分析完全在浏览器中通过 WebAssembly 运行。我们不上传、传输或存储你的 MCAP 文件、日志、图像、点云或传感器数据内容，你的数据集不经过任何服务端处理。',
+      'privacy.intro': '本隐私政策说明 Pulse（"我们"）如何处理信息。Pulse 是一个在浏览器本地分析机器人数据的工具，我们的原则很简单：<strong>你的机器人数据留在你的设备上。</strong>',
+      'privacy.h2': '1. 我们不收集的数据', 'privacy.p2': 'Pulse 的核心分析完全在浏览器中通过 WebAssembly 运行。我们不上传、传输或存储你的 MCAP 文件、日志、图像、点云或传感器数据内容，你的数据集不经过任何服务端处理。',
       'privacy.h3': '2. 我们可能收集的信息',
       'privacy.li1': '<strong>账户与购买信息：</strong>当你订阅时，支付服务商会收集你的邮箱、账单信息和交易记录。我们只收到订阅状态确认，不接触你的完整卡号。',
       'privacy.li2': '<strong>使用信息：</strong>我们可能收集汇总的、非身份识别的分析数据（如页面浏览和功能使用）以改进产品，不包含你的数据文件内容。',
@@ -203,14 +203,14 @@
       'privacy.h5': '4. Cookie', 'privacy.p5': '我们仅使用网站功能必需的最少 Cookie，以及在开启时保护隐私的分析。我们不使用广告或跨站追踪 Cookie。',
       'privacy.h6': '5. 数据保留', 'privacy.p6': '由于分析在本地进行，我们不保留你的数据集文件。订阅与交易记录按会计和税务要求保留。',
       'privacy.h7': '6. 你的权利', 'privacy.p7': '你可以通过联系我们，请求访问、更正或删除我们持有的你的个人信息。你可随时取消订阅。',
-      'privacy.h8': '7. 儿童', 'privacy.p8': 'Prism 不面向 13 岁以下儿童，我们不会有意收集他们的信息。',
+      'privacy.h8': '7. 儿童', 'privacy.p8': 'Pulse 不面向 13 岁以下儿童，我们不会有意收集他们的信息。',
       'privacy.h9': '8. 变更', 'privacy.p9': '我们可能更新本政策，顶部的"最后更新"日期即为当前版本。',
-      'privacy.h10': '9. 联系', 'privacy.p10': '对隐私有疑问？发邮件至 <a href="mailto:prism.support@gmail.com">prism.support@gmail.com</a>。',
+      'privacy.h10': '9. 联系', 'privacy.p10': '对隐私有疑问？发邮件至 <a href="mailto:pulse.support@gmail.com">pulse.support@gmail.com</a>。',
 
       'terms.h1': '服务条款',
-      'terms.intro': '本服务条款（"条款"）适用于你对 Prism 的使用——一个在浏览器本地分析机器人数据的工具。使用 Prism 或购买订阅即表示你同意本条款。Prism 由独立开发者运营（"我们"）。',
-      'terms.h2': '1. Prism 做什么', 'terms.p2': 'Prism 在你的浏览器本地分析机器人日志文件并生成诊断报告。健康分、雷达分布和缺陷检测是<strong>基于启发式阈值的参考信号</strong>，并非正式质量认证。你需负责在自己的场景中解读结果。',
-      'terms.h3': '2. 你的数据', 'terms.p3': '你保留数据的全部权利。Prism 不上传或存储你的数据集。你有责任确保有权分析载入工具的任何数据。',
+      'terms.intro': '本服务条款（"条款"）适用于你对 Pulse 的使用——一个在浏览器本地分析机器人数据的工具。使用 Pulse 或购买订阅即表示你同意本条款。Pulse 由独立开发者运营（"我们"）。',
+      'terms.h2': '1. Pulse 做什么', 'terms.p2': 'Pulse 在你的浏览器本地分析机器人日志文件并生成诊断报告。健康分、雷达分布和缺陷检测是<strong>基于启发式阈值的参考信号</strong>，并非正式质量认证。你需负责在自己的场景中解读结果。',
+      'terms.h3': '2. 你的数据', 'terms.p3': '你保留数据的全部权利。Pulse 不上传或存储你的数据集。你有责任确保有权分析载入工具的任何数据。',
       'terms.h4': '3. 订阅与计费',
       'terms.li1': '订阅按月或按年以美元预付。',
       'terms.li2': '我们的记录商户（Creem 或 Paddle）处理支付并处理适用的销售税、VAT 和 GST。',
@@ -218,28 +218,28 @@
       'terms.li4': '价格可能调整；变更生效前会通知现有订阅者。',
       'terms.h5': '4. 取消', 'terms.p5': '你可随时通过账户页面或联系我们取消订阅。取消会停止后续续费；你可使用至付费周期结束。',
       'terms.h6': '5. 退款', 'terms.p6': '退款请求按我们的 <a href="refund.html">退款政策</a> 处理。',
-      'terms.h7': '6. 使用规范', 'terms.p7': '你同意不将 Prism 用于任何非法目的，不在本条款允许范围外逆向工程或再分发服务，也不干扰其运行。',
-      'terms.h8': '7. 免责声明', 'terms.p8': 'Prism 按"现状"提供。我们力求准确，但不保证诊断结果无误或适用于特定目的。对关键决策请始终独立验证。',
-      'terms.h9': '8. 责任限制', 'terms.p9': '在法律允许的最大范围内，我们对因使用 Prism 产生的间接或后果性损害、数据丢失不承担责任。',
+      'terms.h7': '6. 使用规范', 'terms.p7': '你同意不将 Pulse 用于任何非法目的，不在本条款允许范围外逆向工程或再分发服务，也不干扰其运行。',
+      'terms.h8': '7. 免责声明', 'terms.p8': 'Pulse 按"现状"提供。我们力求准确，但不保证诊断结果无误或适用于特定目的。对关键决策请始终独立验证。',
+      'terms.h9': '8. 责任限制', 'terms.p9': '在法律允许的最大范围内，我们对因使用 Pulse 产生的间接或后果性损害、数据丢失不承担责任。',
       'terms.h10': '9. 条款变更', 'terms.p10': '我们可能更新本条款，更新后继续使用即视为接受新版本。',
-      'terms.h11': '10. 适用法律与联系', 'terms.p11': '本条款适用相应法律。疑问？发邮件至 <a href="mailto:prism.support@gmail.com">prism.support@gmail.com</a>。',
+      'terms.h11': '10. 适用法律与联系', 'terms.p11': '本条款适用相应法律。疑问？发邮件至 <a href="mailto:pulse.support@gmail.com">pulse.support@gmail.com</a>。',
 
       'refund.h1': '退款政策',
-      'refund.intro': '我们希望你确信 Prism 能帮你省时间。如果没有，我们会妥善处理。',
-      'refund.h2': '1. 14 天满意保证', 'refund.p2': '如果你购买 Prism Pro 或 Team 订阅后，在最初 <strong>14 天</strong>内它没能帮到你，发邮件给我们，我们会全额退还你最近一笔付款——无需填表、不设障碍。',
-      'refund.h3': '2. 如何申请退款', 'refund.p3': '发送邮件至 <a href="mailto:prism.support@gmail.com">prism.support@gmail.com</a>，主题写"退款申请"，并注明结账时使用的邮箱。我们会在 2 个工作日内确认。',
+      'refund.intro': '我们希望你确信 Pulse 能帮你省时间。如果没有，我们会妥善处理。',
+      'refund.h2': '1. 14 天满意保证', 'refund.p2': '如果你购买 Pulse Pro 或 Team 订阅后，在最初 <strong>14 天</strong>内它没能帮到你，发邮件给我们，我们会全额退还你最近一笔付款——无需填表、不设障碍。',
+      'refund.h3': '2. 如何申请退款', 'refund.p3': '发送邮件至 <a href="mailto:pulse.support@gmail.com">pulse.support@gmail.com</a>，主题写"退款申请"，并注明结账时使用的邮箱。我们会在 2 个工作日内确认。',
       'refund.h4': '3. 退款方式与时间', 'refund.p4': '退款通过支付服务商退回原支付方式。根据银行不同，退款可能需 5–10 个工作日到账。',
       'refund.h5': '4. 取消与退款的区别', 'refund.p5': '你可随时在账户页面取消订阅。取消是停止后续扣款；退款是退回已付款项。两者是不同操作——不确定需要哪个就给我们发邮件。',
       'refund.h6': '5. 例外情况', 'refund.p6': '在原始付款 30 天后提出的退款申请，或被发现违反我们条款的账户，我们可酌情拒绝。',
-      'refund.h7': '6. 联系', 'refund.p7': '对扣款有疑问？联系我们：<a href="mailto:prism.support@gmail.com">prism.support@gmail.com</a>。',
+      'refund.h7': '6. 联系', 'refund.p7': '对扣款有疑问？联系我们：<a href="mailto:pulse.support@gmail.com">pulse.support@gmail.com</a>。',
 
       'success.h1': '感谢你的订阅。',
-      'success.p': '你的 Prism 订阅正在开通。如果几分钟内没收到开通邮件，请联系我们，我们会立刻处理。',
-      'success.btn': '返回 Prism', 'success.help': '需要帮助？', 'success.contact': '联系支持'
+      'success.p': '你的 Pulse 订阅正在开通。如果几分钟内没收到开通邮件，请联系我们，我们会立刻处理。',
+      'success.btn': '返回 Pulse', 'success.help': '需要帮助？', 'success.contact': '联系支持'
     }
   };
 
-  var KEY = 'prism-lang';
+  var KEY = 'pulse-lang';
   var current = 'en';
   try {
     var saved = localStorage.getItem(KEY);
@@ -279,7 +279,7 @@
     if (toggle) toggle.textContent = t('lang.toggle');
 
     try { localStorage.setItem(KEY, lang); } catch (e) {}
-    document.dispatchEvent(new CustomEvent('prism:langchange', { detail: { lang: lang } }));
+    document.dispatchEvent(new CustomEvent('pulse:langchange', { detail: { lang: lang } }));
   }
 
   function set(lang) {
@@ -289,7 +289,7 @@
 
   function refresh() { apply(); }
 
-  window.PrismI18n = { t: t, set: set, get: function () { return current; }, refresh: refresh };
+  window.PulseI18n = { t: t, set: set, get: function () { return current; }, refresh: refresh };
 
   function boot() {
     apply();
