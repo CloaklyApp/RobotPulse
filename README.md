@@ -2,6 +2,10 @@
 
 RobotPulse 的官网落地页。一个纯静态站点（无构建步骤），支持 **English / 中文** 双语切换。
 
+- 品牌：robotpulse（标题写法 RobotPulse）
+- 官网域名：`https://robotpulse.ai`
+- 源码仓库：`git@github.com:nankenan/robotpulse.git`
+
 ## 页面
 
 | 文件 | 说明 |
