@@ -38,9 +38,12 @@
   /**
    * 生成演示数据集
    * @param {number} seconds 时长（默认 30s）
+   * @param {object} opts    { clean: true } 生成无缺陷的"干净基线"，用于回归对比演示
    */
-  function generate(seconds) {
+  function generate(seconds, opts) {
     seconds = seconds || 30;
+    opts = opts || {};
+    var clean = !!opts.clean; // 干净模式：不注入任何缺陷，作为对照基线
     var total = seconds * 30; // 相机帧数
     var frames = [];
     var dupHash = 'dup-' + DEFECTS.duplicate.start; // 重复区间的感知哈希
@@ -48,24 +51,24 @@
     for (var i = 0; i < total; i++) {
       var t = i * CAM_PERIOD;                 // 主时钟（理想相机时间）
       var cameraT = t;
-      var inTimeSkew = i >= DEFECTS.timeSkew.start && i < DEFECTS.timeSkew.end;
+      var inTimeSkew = !clean && i >= DEFECTS.timeSkew.start && i < DEFECTS.timeSkew.end;
       if (inTimeSkew) cameraT = t + DEFECTS.timeSkew.offsetUs;
 
       // —— 丢帧：跳过部分帧，使相邻保留帧间隔 >2× 周期 ——
-      var inDrop = i >= DEFECTS.frameDrop.start && i < DEFECTS.frameDrop.end;
+      var inDrop = !clean && i >= DEFECTS.frameDrop.start && i < DEFECTS.frameDrop.end;
       if (inDrop && i % 4 !== 0) continue;
 
       // —— 标定漂移：投影残差线性增长 ——
       var projResidual = 0.4 + rand(i) * 0.6;
-      if (i >= DEFECTS.calibDrift.start && i < DEFECTS.calibDrift.end) {
+      if (!clean && i >= DEFECTS.calibDrift.start && i < DEFECTS.calibDrift.end) {
         var k = (i - DEFECTS.calibDrift.start) / (DEFECTS.calibDrift.end - DEFECTS.calibDrift.start);
         projResidual = lerp(0.5, 12.5, k) + rand(i) * 0.5;
-      } else if (i >= DEFECTS.calibDrift.end) {
+      } else if (!clean && i >= DEFECTS.calibDrift.end) {
         projResidual = 11.5 + rand(i); // 漂移后未重新标定，保持高位
       }
 
       // —— 重复场景：冻结在某一帧的画面 ——
-      var inDup = i >= DEFECTS.duplicate.start && i < DEFECTS.duplicate.end;
+      var inDup = !clean && i >= DEFECTS.duplicate.start && i < DEFECTS.duplicate.end;
       var poseI = inDup ? DEFECTS.duplicate.start : i; // 用冻结帧的位姿
       var hash = inDup ? dupHash : 'h' + i;
 
@@ -100,8 +103,8 @@
         ptOffset: ptOffset,
         joints: joints,
         imu: imu,
-        hasForce: i < DEFECTS.topicMissing.start,
-        force: i < DEFECTS.topicMissing.start ? [Math.sin(ph) * 4, Math.cos(ph) * 3, 2 + rand(i)] : null,
+        hasForce: clean || i < DEFECTS.topicMissing.start,
+        force: (clean || i < DEFECTS.topicMissing.start) ? [Math.sin(ph) * 4, Math.cos(ph) * 3, 2 + rand(i)] : null,
         // 颜色用于画面渲染：抓取目标方块位置随夹爪移动
         cube: { x: 0.5 + Math.sin(ph) * 0.18, y: 0.62 - clamp((poseI - 200) / 300, 0, 1) * 0.25 }
       });
@@ -118,14 +121,14 @@
     return {
       source: 'demo',
       meta: {
-        name: 'demo_arm_pick_30s.mcap',
+        name: clean ? 'demo_arm_pick_30s_clean.mcap' : 'demo_arm_pick_30s.mcap',
         format: 'mcap (仿真)',
         durationUs: seconds * US,
         startTime: 0,
         endTime: seconds * US,
         messageCount: frames.length * 4 + frames.length / 2,
         size: 0,
-        note: '程序化生成的机械臂抓取日志，内含 5 类注入缺陷，仅供演示'
+        note: clean ? '程序化生成的干净基线数据（无缺陷），用于回归对比演示' : '程序化生成的机械臂抓取日志，内含 5 类注入缺陷，仅供演示'
       },
       channels: chanDefs,
       frames: frames,

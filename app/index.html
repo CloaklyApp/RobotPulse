@@ -64,7 +64,15 @@
   </section>
 
   <aside class="panel report-panel">
-    <div class="panel-head"><h3 data-i18n="t.report">Health report</h3><button class="btn-mini" id="btnExport" data-i18n="t.export">Export JSON</button></div>
+    <div class="panel-head">
+      <h3 data-i18n="t.report">Health report</h3>
+      <div class="panel-actions">
+        <button class="btn-mini" id="btnRules" data-i18n="t.rules">Why?</button>
+        <button class="btn-mini" id="btnShare" data-i18n="t.share">Share</button>
+        <button class="btn-mini" id="btnExport" data-i18n="t.export">Export JSON</button>
+      </div>
+    </div>
+    <div class="rules-note" id="rulesNote" hidden></div>
     <div class="radar-wrap"><canvas id="radarCanvas" width="300" height="240"></canvas></div>
     <div class="metrics" id="metrics"></div>
   </aside>
@@ -104,6 +112,23 @@
   </div>
 </section>
 
+<!-- 新增：回归对比（baseline vs candidate）—— 数据质量管理的核心 -->
+<section class="bottom" id="diffSection">
+  <div class="panel diff-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.diffh">Regression check · baseline vs candidate</h3>
+      <span class="tag" data-i18n="t.difftag">The heart of a CI data gate</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.diffd">A single score can't tell you if a new batch is worse than the last. Set a clean baseline, load a candidate, and detect exactly which dimensions regressed — all on-device.</p>
+    <div class="convert-row diff-row">
+      <button class="btn" id="btnCleanBase" data-i18n="t.diffclean">① Load clean baseline</button>
+      <button class="btn" id="btnSetBase" data-i18n="t.diffset">② Set current as baseline</button>
+      <button class="btn btn-primary" id="btnCompare" data-i18n="t.diffrun">③ Compare current vs baseline</button>
+    </div>
+    <div class="diff-result" id="diffResult"><div class="empty-report" data-i18n="t.diffempty">Load a clean baseline (or set the current report), then load a candidate dataset and run the comparison.</div></div>
+  </div>
+</section>
+
 <footer class="footer">
   <span>ROBOTPULSE · <span data-i18n="t.footer1">Live checker · zero backend / zero upload / neutral</span></span>
   <span data-i18n="t.footer2">Demo thresholds are reference values · data stays on your device</span>
@@ -118,6 +143,9 @@
 <script src="js/wasm-core-inline.js"></script>
 <script src="js/wasm-core.js"></script>
 <script src="js/batch-gate.js"></script>
+<script src="js/diff.js"></script>
+<script src="js/share.js"></script>
+<script src="js/rules.js"></script>
 <script src="js/app-live.js"></script>
 </body>
 </html>

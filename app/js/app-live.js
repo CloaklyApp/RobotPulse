@@ -23,6 +23,21 @@
       't.batchd':'Open multiple .mcap files at once (or add them above) to screen a whole batch, then export a version-controlled quality contract your team and CI can share.',
       't.batchrun':'Run batch check','t.batchcontract':'Download .robotpulse.yml','t.batchci':'Download CI workflow',
       't.batchempty':'Load 2+ .mcap files, then run the batch check to see a PASS/FAIL verdict per file.',
+      // explainability + share
+      't.rules':'Why?','t.share':'Share link',
+      't.rulesHint':'Audit trail — every rule, threshold and fix, fully open.',
+      'r.shareCopied':'Share link copied (no data uploaded)','r.shareFail':'Could not copy link',
+      // regression diff
+      't.diffh':'Regression check · baseline vs candidate','t.difftag':'The heart of a CI data gate',
+      't.diffd':"A single score can't tell you if a new batch is worse than the last. Set a clean baseline, load a candidate, and detect exactly which dimensions regressed — all on-device.",
+      't.diffclean':'① Load clean baseline','t.diffset':'② Set current as baseline','t.diffrun':'③ Compare current vs baseline',
+      't.diffempty':'Load a clean baseline (or set the current report), then load a candidate dataset and run the comparison.',
+      't.colDim':'Dimension','t.colBase':'Baseline','t.colCand':'Candidate','t.colDelta':'Δ','t.colState':'State',
+      't.baseSet':'Baseline set','t.noBase':'No baseline yet','t.noReport':'Load a report first',
+      't.newIssues':'New issues','t.resolvedIssues':'Resolved','t.dScore':'Score delta',
+      't.regressed':'REGRESSED','t.improved':'IMPROVED','t.stable':'STABLE',
+      't.state.better':'better','t.state.worse':'worse','t.state.same':'same','t.state.new':'new','t.state.removed':'removed',
+      't.sharedView':'Shared report · read-only','t.sharedHint':'Opened from a share link — data was never uploaded.',
       't.footer1':'Live checker · zero backend / zero upload / neutral','t.footer2':'Demo thresholds are reference values · data stays on your device',
       // report strings
       'r.loaded':'Loaded','r.parsed':'Parsed','r.parsefail':'Parse failed','r.selectmcap':'Please select a .mcap file',
@@ -51,6 +66,21 @@
       'r.located':'已定位到 frame','r.exported':'体检报告已导出','r.pleaseLoad':'请先载入数据',
       'r.needFirst':'请先执行①导出 .mcap','r.noData':'请先载入数据','r.batchNeed':'请载入 2 个以上文件再运行批量体检',
       'r.batchDone':'批量体检完成','r.contractDone':'质量契约已下载','r.ciDone':'CI workflow 已下载',
+      // 可解释性 + 分享
+      't.rules':'依据','t.share':'分享链接',
+      't.rulesHint':'审计轨迹——每条规则、阈值、修复建议全部公开。',
+      'r.shareCopied':'分享链接已复制（数据未上传）','r.shareFail':'复制失败',
+      // 回归对比
+      't.diffh':'回归对比 · 基线 vs 候选','t.difftag':'CI 数据门禁的核心',
+      't.diffd':'单个分数无法告诉你新数据是否比上一版更差。设置干净基线，载入候选数据，精确识别哪些维度退化——全部在本机完成。',
+      't.diffclean':'① 载入干净基线','t.diffset':'② 将当前设为基线','t.diffrun':'③ 对比当前与基线',
+      't.diffempty':'先载入干净基线（或将当前报告设为基线），再载入候选数据运行对比。',
+      't.colDim':'维度','t.colBase':'基线','t.colCand':'候选','t.colDelta':'变化','t.colState':'状态',
+      't.baseSet':'基线已设置','t.noBase':'尚未设置基线','t.noReport':'请先载入报告',
+      't.newIssues':'新增问题','t.resolvedIssues':'已解决','t.dScore':'分数变化',
+      't.regressed':'已退化','t.improved':'已改善','t.stable':'保持稳定',
+      't.state.better':'改善','t.state.worse':'退化','t.state.same':'持平','t.state.new':'新增','t.state.removed':'移除',
+      't.sharedView':'共享报告 · 只读','t.sharedHint':'此报告来自分享链接——数据从未上传。',
       'PASS':'通过','FAIL':'未通过'
     }
   };
@@ -68,10 +98,15 @@
     $('langToggle').textContent = lang === 'en' ? '中文' : 'EN';
     if (state.report) { renderMetrics(); renderBanner(); }
     if (batchResult) renderBatch();
+    if (diffResult) renderDiff();
+    if (rulesOn) renderRulesContent();
   }
 
   var state = { ds: null, report: null, engine: null, files: [] };
   var batchResult = null;
+  var baselineReport = null;   // 回归对比的基线报告
+  var diffResult = null;       // 最近一次对比结果
+  var rulesOn = false;         // 规则可解释性展开状态
 
   function toast(msg, isError) {
     var el = $('toast'); el.textContent = msg; el.className = 'toast show' + (isError ? ' error' : '');
@@ -136,14 +171,17 @@
 
   // ---------- 顶部横幅 ----------
   function renderBanner() {
-    var r = state.report, m = state.ds.meta;
+    var r = state.report, m = (state.ds && state.ds.meta) || {};
     $('scoreVal').textContent = r.healthScore;
     $('grade').textContent = r.grade;
     $('verdict').textContent = r.verdict;
-    $('metaLine').textContent = m.name + ' · ' + (m.format || '') + ' · ' + state.ds.frames.length + (lang === 'zh' ? ' 帧 · ' : ' frames · ') + (m.durationUs / RO.demo.US).toFixed(1) + 's';
+    var framesN = state.ds && state.ds.frames ? state.ds.frames.length : null;
+    $('metaLine').textContent = (m.name || r.dataset || '—') + ' · ' + (m.format || '') +
+      (framesN != null ? ' · ' + framesN + (lang === 'zh' ? ' 帧 · ' : ' frames · ') : '') +
+      (m.durationUs != null ? (m.durationUs / RO.demo.US).toFixed(1) + 's' : '');
     $('stScore').textContent = r.healthScore;
-    $('stTopics').textContent = state.ds.channels.length;
-    $('stMsgs').textContent = (m.messageCount || 0).toLocaleString();
+    $('stTopics').textContent = state.ds && state.ds.channels ? state.ds.channels.length : (r.metrics || []).length;
+    $('stMsgs').textContent = m.messageCount ? m.messageCount.toLocaleString() : '—';
     $('stFinds').textContent = r.totalFindings;
     var color = r.healthScore >= 85 ? '#22d3a6' : r.healthScore >= 65 ? '#f5a623' : '#ef4444';
     $('scoreRing').style.borderTopColor = color; $('scoreVal').style.color = color;
@@ -180,6 +218,16 @@
         '<span class="metric-dot ' + m.severity + '"></span><span class="metric-name">' + m.name + '</span>' +
         '<span class="metric-score ' + m.severity + '">' + m.score + '</span></div>' +
         '<div class="metric-sum">' + m.summary + '</div>';
+      if (rulesOn && global.RO.rules) {
+        var rule = global.RO.rules.get(m.id);
+        if (rule) {
+          html += '<div class="metric-detail"><span class="rule-code">' + rule.code + '</span>' +
+            '<b>' + (lang === 'zh' ? '信号' : 'Signal') + ':</b> ' + rule.signal + ' · ' +
+            '<b>' + (lang === 'zh' ? '阈值' : 'Threshold') + ':</b> ' + rule.threshold + '<br>' +
+            '<b>' + (lang === 'zh' ? '修复' : 'Fix') + ':</b> ' + rule.fix + '<br>' +
+            '<span class="rule-topics">' + rule.topics.join('  ') + '</span></div>';
+        }
+      }
       m.findings.forEach(function (f) {
         var tm = f.timeUs != null ? (f.timeUs / RO.demo.US).toFixed(2) + 's' : '—';
         html += '<div class="finding" data-frame="' + (f.frame != null ? f.frame : '') + '"><span class="ft">' + tm + '</span>' + f.message + '</div>';
@@ -331,6 +379,108 @@
   function dlContract() { download('.robotpulse.yml', RO.gate.generateContract(RO.gate.DEFAULT_GATE)); toast(t('r.contractDone')); }
   function dlCI() { download('robotpulse-gate.yml', RO.gate.generateCIWorkflow(RO.gate.DEFAULT_GATE)); toast(t('r.ciDone')); }
 
+  // ---------- 可解释性 ----------
+  function toggleRules() {
+    rulesOn = !rulesOn;
+    $('btnRules').classList.toggle('on', rulesOn);
+    $('rulesNote').hidden = !rulesOn;
+    if (rulesOn) renderRulesContent();
+    if (state.report) renderMetrics();
+  }
+  function renderRulesContent() {
+    if (!rulesOn) return;
+    var note = $('rulesNote');
+    note.innerHTML = '<b>' + t('t.rulesHint') + '</b>';
+    if (state.report && global.RO.rules) {
+      state.report.metrics.forEach(function (m) {
+        var r = global.RO.rules.get(m.id);
+        if (r) note.innerHTML += '<div class="rule-row"><span class="rule-code">' + r.code + '</span><b>' + m.name + '</b> — ' +
+          r.why + '<br><span class="rule-fix">' + (lang === 'zh' ? '修复' : 'Fix') + ': ' + r.fix + '</span> ' +
+          '<span class="rule-topics">' + r.topics.join(' ') + '</span></div>';
+      });
+    }
+  }
+
+  // ---------- 零上传分享 ----------
+  function shareReport() {
+    if (!state.report) { toast(t('r.pleaseLoad'), true); return; }
+    var link = global.RO.share.makeLink(state.report);
+    function done() { toast(t('r.shareCopied')); }
+    function fallback() {
+      // 剪贴板 API 不可用时，用 prompt 兜底
+      try { window.prompt('Copy share link:', link); done(); }
+      catch (e) { toast(t('r.shareFail'), true); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, fallback);
+    } else fallback();
+  }
+  function loadFromHash() {
+    var rep = global.RO.share.decode(location.hash);
+    if (!rep) return false;
+    // 只读展示：复用现有渲染，但不接入回放引擎（无原始帧）
+    state.ds = null; state.engine = null;
+    state.report = rep;
+    $('notice').textContent = t('t.sharedView') + ' — ' + t('t.sharedHint');
+    renderBanner(); renderMetrics();
+    try { renderRadar(); } catch (e) {}
+    $('stTopics').textContent = (rep.metrics || []).length;
+    $('stMsgs').textContent = '—';
+    $('metaLine').textContent = rep.dataset + ' · ' + (lang === 'zh' ? '来自分享链接' : 'from share link');
+    return true;
+  }
+
+  // ---------- 回归对比 ----------
+  function loadCleanBaseline() {
+    var ds = RO.demo.generate(30, { clean: true });
+    baselineReport = RO.diagnostics.run(ds);
+    toast(lang === 'zh' ? '已载入干净基线（100 分）' : 'Clean baseline loaded (score 100)');
+    renderDiffHint();
+  }
+  function setCurrentAsBaseline() {
+    if (!state.report) { toast(t('t.noReport'), true); return; }
+    baselineReport = state.report;
+    toast(t('t.baseSet') + ': ' + (state.ds ? state.ds.meta.name : ''));
+    renderDiffHint();
+  }
+  function renderDiffHint() {
+    if (!diffResult && baselineReport) {
+      $('diffResult').innerHTML = '<div class="diff-chip resolved">' + t('t.baseSet') + ' · ' + baselineReport.healthScore + ' ' + t('t.stScore') + '</div>';
+    }
+  }
+  function runCompare() {
+    if (!baselineReport) { toast(t('t.noBase'), true); return; }
+    if (!state.report) { toast(t('t.noReport'), true); return; }
+    diffResult = RO.diff.compare(baselineReport, state.report);
+    renderDiff();
+    toast(lang === 'zh' ? '对比完成' : 'Comparison complete');
+  }
+  function renderDiff() {
+    var d = diffResult; if (!d) return;
+    var vClass = d.verdict === 'REGRESSED' ? 'dv-regressed' : d.verdict === 'IMPROVED' ? 'dv-improved' : 'dv-stable';
+    var vLabel = t('t.' + d.verdict.toLowerCase());
+    var h = '<div class="diff-verdict ' + vClass + '">' + vLabel + '</div>';
+    h += '<div class="diff-scores">' +
+      '<div class="diff-score"><b>' + d.baselineScore + '</b><span>' + t('t.colBase') + '</span></div>' +
+      '<div class="diff-score"><b>' + d.candidateScore + '</b><span>' + t('t.colCand') + '</span></div>' +
+      '<div class="diff-score"><b class="' + (d.scoreDelta > 0 ? 'delta-up' : d.scoreDelta < 0 ? 'delta-down' : 'delta-flat') + '">' +
+      (d.scoreDelta > 0 ? '+' : '') + d.scoreDelta + '</b><span>' + t('t.dScore') + '</span></div>' +
+      '</div>';
+    h += '<table class="diff-table"><thead><tr><th>' + t('t.colDim') + '</th><th>' + t('t.colBase') + '</th><th>' + t('t.colCand') + '</th><th>' + t('t.colDelta') + '</th><th>' + t('t.colState') + '</th></tr></thead><tbody>';
+    d.perMetric.forEach(function (m) {
+      var dcls = m.delta > 0 ? 'delta-up' : m.delta < 0 ? 'delta-down' : 'delta-flat';
+      var ds = (m.delta > 0 ? '+' : '') + m.delta;
+      h += '<tr><td class="dname">' + m.name + '</td><td>' + m.baselineScore + '</td><td>' + m.candidateScore + '</td>' +
+        '<td class="' + dcls + '">' + ds + '</td><td class="' + dcls + '">' + t('t.state.' + m.status) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<div class="diff-chips">' +
+      '<span class="diff-chip new">' + t('t.newIssues') + ': ' + d.newFindings.length + '</span>' +
+      '<span class="diff-chip resolved">' + t('t.resolvedIssues') + ': ' + d.resolvedFindings.length + '</span>' +
+      '</div>';
+    $('diffResult').innerHTML = h;
+  }
+
   // ---------- 事件绑定 ----------
   function bind() {
     $('langToggle').onclick = function () { lang = lang === 'en' ? 'zh' : 'en'; applyLang(); };
@@ -347,10 +497,20 @@
     $('btnBatchRun').onclick = runBatch;
     $('btnBatchContract').onclick = dlContract;
     $('btnBatchCI').onclick = dlCI;
+    $('btnRules').onclick = toggleRules;
+    $('btnShare').onclick = shareReport;
+    $('btnCleanBase').onclick = loadCleanBaseline;
+    $('btnSetBase').onclick = setCurrentAsBaseline;
+    $('btnCompare').onclick = runCompare;
+    window.addEventListener('hashchange', function () { loadFromHash(); });
     window.addEventListener('dragover', function (e) { e.preventDefault(); });
     window.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
   }
-  function init() { bind(); initWasm(); applyLang(); loadDemo(); }
+  function init() {
+    bind(); initWasm(); applyLang();
+    // 若从分享链接打开则只读展示，否则载入演示数据
+    if (!loadFromHash()) loadDemo();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   global.RO_live = { state: state, loadDemo: loadDemo, setLang: function(l){lang=l;applyLang();} };
 })(typeof window !== 'undefined' ? window : globalThis);
