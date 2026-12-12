@@ -1,0 +1,356 @@
+/**
+ * app-live.js — 官网 Live Checker 入口（双语）
+ * 基于已验证的 MVP app.js，加入：i18n 字典 / 多文件批量 / 门禁导出
+ */
+(function (global) {
+  'use strict';
+  var RO = global.RO;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- i18n 字典 ----------
+  var DICT = {
+    en: {
+      't.brand':'ROBOTPULSE · LIVE CHECKER','t.brandsub':'Zero-upload · browser-local · neutral third party',
+      't.local':'Data never leaves your device','t.demo':'Load demo','t.open':'Open .mcap',
+      't.hint':'Demo data loaded with 5 injected defects. Drop your own .mcap anywhere, or open several files for a batch check.',
+      't.score':'SCORE','t.stScore':'Health','t.stTopics':'Topics','t.stMsgs':'Messages','t.stFinds':'Issues',
+      't.replay':'Synchronized replay','t.camera':'Camera /camera/color','t.cloud':'Point cloud /camera/depth (top)',
+      't.chart':'Time series /imu · /joint_states','t.speed':'Speed','t.ok':'OK','t.warn':'Warning','t.crit':'Critical',
+      't.tlHint':'Click a segment to jump to that frame','t.report':'Health report','t.export':'Export JSON',
+      't.wasmh':'WASM repair & convert core','t.wasmd':'Compiled to real WebAssembly: CRC32 · LZ4 decompress · recover truncated files · MCAP writer. All on-device.',
+      't.step1':'① Export .mcap (WASM writer)','t.step2':'② Recover corrupted file','t.step3':'③ Integrity check (CRC32)',
+      't.batchh':'Batch check & quality gate','t.batchtag':'Team / CI · the moat beyond code',
+      't.batchd':'Open multiple .mcap files at once (or add them above) to screen a whole batch, then export a version-controlled quality contract your team and CI can share.',
+      't.batchrun':'Run batch check','t.batchcontract':'Download .robotpulse.yml','t.batchci':'Download CI workflow',
+      't.batchempty':'Load 2+ .mcap files, then run the batch check to see a PASS/FAIL verdict per file.',
+      't.footer1':'Live checker · zero backend / zero upload / neutral','t.footer2':'Demo thresholds are reference values · data stays on your device',
+      // report strings
+      'r.loaded':'Loaded','r.parsed':'Parsed','r.parsefail':'Parse failed','r.selectmcap':'Please select a .mcap file',
+      'r.located':'Jumped to frame','r.exported':'Health report exported','r.pleaseLoad':'Please load data first',
+      'r.needFirst':'Run ① export first','r.noData':'Load data first','r.batchNeed':'Load 2+ files to run a batch check',
+      'r.batchDone':'Batch check complete','r.contractDone':'Quality contract downloaded','r.ciDone':'CI workflow downloaded',
+      // finding messages (zh -> en handled by map below)
+      'PASS':'PASS','FAIL':'FAIL'
+    },
+    zh: {
+      't.brand':'ROBOTPULSE · 在线体检','t.brandsub':'零上传 · 浏览器本地 · 中立第三方',
+      't.local':'数据不出本机','t.demo':'载入演示数据','t.open':'打开 .mcap',
+      't.hint':'已载入含 5 类缺陷的演示数据。把你的 .mcap 拖到任意位置，或一次打开多个文件做批量体检。',
+      't.score':'健康分','t.stScore':'健康分','t.stTopics':'话题数','t.stMsgs':'消息数','t.stFinds':'问题数',
+      't.replay':'多模态同步回放','t.camera':'相机 /camera/color','t.cloud':'点云 /camera/depth（俯视）',
+      't.chart':'时序曲线 /imu · /joint_states','t.speed':'速度','t.ok':'正常','t.warn':'告警','t.crit':'严重',
+      't.tlHint':'点击色块定位到问题帧','t.report':'数据体检报告','t.export':'导出 JSON',
+      't.wasmh':'WASM 转换与修复核心','t.wasmd':'编译为真实 WebAssembly：CRC32 · LZ4 解压 · 损坏文件 recover · MCAP Writer。全部在本机执行。',
+      't.step1':'① 导出 .mcap（WASM Writer）','t.step2':'② 损坏文件恢复','t.step3':'③ 完整性校验（CRC32）',
+      't.batchh':'批量体检与质量门禁','t.batchtag':'团队 / CI · 代码之外的护城河',
+      't.batchd':'一次打开多个 .mcap（或在上方追加）批量筛查整批数据，再导出可版本化的质量契约，供团队与 CI 共用同一套规则。',
+      't.batchrun':'运行批量体检','t.batchcontract':'下载 .robotpulse.yml','t.batchci':'下载 CI workflow',
+      't.batchempty':'载入 2 个以上 .mcap 文件，再运行批量体检查看逐文件 PASS/FAIL 判定。',
+      't.footer1':'在线体检 · 零后端 / 零上传 / 中立第三方','t.footer2':'演示阈值为参考值 · 数据全程留存本机',
+      'r.loaded':'已载入','r.parsed':'解析成功','r.parsefail':'解析失败','r.selectmcap':'请选择 .mcap 文件',
+      'r.located':'已定位到 frame','r.exported':'体检报告已导出','r.pleaseLoad':'请先载入数据',
+      'r.needFirst':'请先执行①导出 .mcap','r.noData':'请先载入数据','r.batchNeed':'请载入 2 个以上文件再运行批量体检',
+      'r.batchDone':'批量体检完成','r.contractDone':'质量契约已下载','r.ciDone':'CI workflow 已下载',
+      'PASS':'通过','FAIL':'未通过'
+    }
+  };
+  var lang = 'en';
+  function t(k) { return (DICT[lang] && DICT[lang][k]) || (DICT.en[k]) || k; }
+
+  // 体检引擎输出为中文（面向演示），英文模式下翻译关键 UI 文案
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var v = t(el.getAttribute('data-i18n'));
+      if (el.tagName === 'INPUT') return;
+      el.textContent = v;
+    });
+    $('langToggle').textContent = lang === 'en' ? '中文' : 'EN';
+    if (state.report) { renderMetrics(); renderBanner(); }
+    if (batchResult) renderBatch();
+  }
+
+  var state = { ds: null, report: null, engine: null, files: [] };
+  var batchResult = null;
+
+  function toast(msg, isError) {
+    var el = $('toast'); el.textContent = msg; el.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.className = 'toast'; }, 2800);
+  }
+
+  // ---------- 载入数据集 ----------
+  function loadDataset(ds) {
+    state.ds = ds;
+    state.report = RO.diagnostics.run(ds);
+    state.engine = new RO.ReplayEngine({
+      dataset: ds, imageCanvas: $('imgCanvas'), cloudCanvas: $('cloudCanvas'), chartCanvas: $('chartCanvas'), onFrame: updateTransport
+    });
+    renderBanner(); renderRadar(); renderMetrics(); renderTimeline();
+    state.engine.seek(0);
+    toast(t('r.loaded') + ': ' + ds.meta.name);
+  }
+  function loadDemo() { loadDataset(RO.demo.generate(30)); }
+
+  function handleFiles(fileList) {
+    var arr = Array.prototype.slice.call(fileList || []).filter(function (f) { return /\.mcap$/i.test(f.name); });
+    if (!arr.length) { toast(t('r.selectmcap'), true); return; }
+    // 追加到批量文件池
+    arr.forEach(function (f) {
+      if (!state.files.some(function (x) { return x.name === f.name && x.size === f.size; })) state.files.push(f);
+    });
+    var first = arr[0];
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var parsed = RO.MCAPLite.parse(e.target.result);
+        var ds = {
+          source: 'file', meta: Object.assign({}, parsed.meta, { name: first.name }),
+          channels: Object.keys(parsed.channels).map(function (k) { return parsed.channels[k]; }),
+          frames: buildFramesFromMcap(parsed), problems: parsed.problems, cameraPeriodUs: RO.demo.CAM_PERIOD
+        };
+        loadDataset(ds);
+        toast(t('r.parsed') + ': ' + first.name + ' · ' + parsed.meta.messageCount.toLocaleString() + (lang === 'zh' ? ' 条消息' : ' messages') + (state.files.length > 1 ? ' · ' + state.files.length + ' files in batch' : ''));
+      } catch (err) { toast(t('r.parsefail') + ': ' + err.message, true); }
+    };
+    reader.readAsArrayBuffer(first);
+  }
+
+  function buildFramesFromMcap(parsed) {
+    var msgs = parsed.messages;
+    if (!msgs.length) {
+      var arr = [];
+      for (var i = 0; i < 60; i++) arr.push({
+        i: i, t: i * RO.demo.CAM_PERIOD, cameraT: i * RO.demo.CAM_PERIOD, imageHash: 'r' + i,
+        projResidual: 0.5, ptOffset: 0, joints: [0,0,0,0,0,0], imu: [0,0,9.81,0,0,0],
+        hasForce: true, force: [0,0,0], cube: { x: 0.5, y: 0.6 }
+      });
+      return arr;
+    }
+    var t0 = msgs[0].logTime;
+    return msgs.map(function (m, i) {
+      return { i: i, t: m.logTime - t0, cameraT: m.publishTime - t0, imageHash: 'r' + i,
+        projResidual: 0.5, ptOffset: 0, joints: [0,0,0,0,0,0], imu: [0,0,9.81,0,0,0],
+        hasForce: true, force: null, cube: { x: 0.5, y: 0.6 } };
+    });
+  }
+
+  // ---------- 顶部横幅 ----------
+  function renderBanner() {
+    var r = state.report, m = state.ds.meta;
+    $('scoreVal').textContent = r.healthScore;
+    $('grade').textContent = r.grade;
+    $('verdict').textContent = r.verdict;
+    $('metaLine').textContent = m.name + ' · ' + (m.format || '') + ' · ' + state.ds.frames.length + (lang === 'zh' ? ' 帧 · ' : ' frames · ') + (m.durationUs / RO.demo.US).toFixed(1) + 's';
+    $('stScore').textContent = r.healthScore;
+    $('stTopics').textContent = state.ds.channels.length;
+    $('stMsgs').textContent = (m.messageCount || 0).toLocaleString();
+    $('stFinds').textContent = r.totalFindings;
+    var color = r.healthScore >= 85 ? '#22d3a6' : r.healthScore >= 65 ? '#f5a623' : '#ef4444';
+    $('scoreRing').style.borderTopColor = color; $('scoreVal').style.color = color;
+  }
+
+  // ---------- 雷达图 ----------
+  function renderRadar() {
+    var c = $('radarCanvas'), ctx = c.getContext('2d');
+    var W = c.width, H = c.height, cx = W / 2, cy = H / 2 + 5, R = 88;
+    ctx.clearRect(0, 0, W, H);
+    var metrics = state.report.metrics, n = metrics.length;
+    function pt(i, r) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
+    ctx.strokeStyle = '#24344d'; ctx.lineWidth = 1;
+    [0.25,0.5,0.75,1].forEach(function (f) {
+      ctx.beginPath(); for (var i=0;i<n;i++){var p=pt(i,R*f);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);} ctx.closePath(); ctx.stroke();
+    });
+    for (var i=0;i<n;i++){var p=pt(i,R);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(p[0],p[1]);ctx.stroke();}
+    ctx.beginPath();
+    metrics.forEach(function (m,i){var p=pt(i,R*m.score/100);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+    ctx.closePath(); ctx.fillStyle='rgba(34,211,166,.22)'; ctx.fill(); ctx.strokeStyle='#22d3a6'; ctx.lineWidth=2; ctx.stroke();
+    metrics.forEach(function (m,i){
+      var p=pt(i,R*m.score/100); ctx.fillStyle=m.severity==='ok'?'#22d3a6':m.severity==='warning'?'#f5a623':'#ef4444';
+      ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,7);ctx.fill();
+    });
+    ctx.font='10px sans-serif';ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.textBaseline='middle';
+    metrics.forEach(function (m,i){var p=pt(i,R+18);ctx.fillText(m.name,p[0],p[1]);});
+  }
+
+  // ---------- 指标清单 ----------
+  function renderMetrics() {
+    var box = $('metrics'), html = '';
+    state.report.metrics.forEach(function (m) {
+      html += '<div class="metric"><div class="metric-head">' +
+        '<span class="metric-dot ' + m.severity + '"></span><span class="metric-name">' + m.name + '</span>' +
+        '<span class="metric-score ' + m.severity + '">' + m.score + '</span></div>' +
+        '<div class="metric-sum">' + m.summary + '</div>';
+      m.findings.forEach(function (f) {
+        var tm = f.timeUs != null ? (f.timeUs / RO.demo.US).toFixed(2) + 's' : '—';
+        html += '<div class="finding" data-frame="' + (f.frame != null ? f.frame : '') + '"><span class="ft">' + tm + '</span>' + f.message + '</div>';
+      });
+      html += '</div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('.finding').forEach(function (el) {
+      el.onclick = function () {
+        var v = el.getAttribute('data-frame');
+        if (v !== '' && state.engine) { state.engine.pause(); state.engine.seek(parseInt(v,10)); toast(t('r.located') + ' ' + v); }
+      };
+    });
+  }
+
+  // ---------- 时间轴 ----------
+  function renderTimeline() {
+    var tl = $('timeline'), f = state.ds.frames, n = f.length;
+    Array.prototype.slice.call(tl.querySelectorAll('.tl-seg')).forEach(function (e) { e.remove(); });
+    addSeg(0, 100, 'ok');
+    state.report.metrics.forEach(function (m) {
+      if (m.severity === 'ok') return;
+      m.findings.forEach(function (fd) {
+        if (fd.frame == null) return;
+        var a = Math.max(0, fd.frame - 3) / n * 100, b = Math.min(100, fd.frame + 4) / n * 100;
+        addSeg(a, b - a, m.severity);
+      });
+    });
+    function addSeg(l, w, cls) {
+      var s = document.createElement('div'); s.className = 'tl-seg ' + cls;
+      s.style.left = l + '%'; s.style.width = w + '%'; tl.insertBefore(s, $('playhead'));
+      s.onclick = function (e) { e.stopPropagation(); var idx = Math.floor((e.offsetX / tl.clientWidth) * n); state.engine.pause(); state.engine.seek(idx); };
+    }
+    tl.onclick = function (e) { var idx = Math.floor((e.offsetX / tl.clientWidth) * n); state.engine.pause(); state.engine.seek(idx); };
+  }
+
+  function updateTransport(frame, idx, total) {
+    $('timeLabel').textContent = (frame.t / RO.demo.US).toFixed(2) + 's / ' + (state.ds.meta.durationUs / RO.demo.US).toFixed(2) + 's';
+    $('frameLabel').textContent = 'frame ' + idx + ' / ' + total;
+    $('playhead').style.left = (idx / Math.max(1, total - 1) * 100) + '%';
+  }
+
+  function download(name, content, type) {
+    var blob = new Blob([content], { type: type || 'text/plain' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  function exportReport() {
+    if (!state.report) { toast(t('r.pleaseLoad'), true); return; }
+    download('health-report-' + (state.ds.meta.name || 'dataset').replace(/\W/g, '_') + '.json', JSON.stringify(state.report, null, 2), 'application/json');
+    toast(t('r.exported'));
+  }
+
+  // ---------- WASM ----------
+  var wasm = global.WASMCore, lastMcap = null;
+  function wasmOut(html) { $('wasmOut').innerHTML = html; }
+  function wasmOutText(s) { $('wasmOut').textContent = s; }
+  function buildMessages(ds) {
+    var f64 = function (arr) { return new Uint8Array(new Float64Array(arr).buffer); }, msgs = [];
+    ds.frames.forEach(function (fr, i) {
+      msgs.push({ channelId:1, sequence:i, logTime:fr.cameraT, publishTime:fr.cameraT, data:f64([fr.i,fr.projResidual,fr.ptOffset]) });
+      msgs.push({ channelId:2, sequence:i, logTime:fr.t, publishTime:fr.t, data:f64(fr.imu) });
+      msgs.push({ channelId:3, sequence:i, logTime:fr.t, publishTime:fr.t, data:f64(fr.joints) });
+      if (fr.hasForce) msgs.push({ channelId:4, sequence:i, logTime:fr.t, publishTime:fr.t, data:f64(fr.force) });
+    });
+    return msgs;
+  }
+  function exportMcap() {
+    if (!state.ds) { toast(t('r.pleaseLoad'), true); return; }
+    try {
+      var ds = state.ds, msgs = buildMessages(ds);
+      var out = wasm.writeMcap({ profile:'ros2', library:'robotpulse-wasm-core 0.2',
+        schemas:[{id:1,name:'sensor_msgs/msg/Image'},{id:2,name:'sensor_msgs/msg/Imu'},{id:3,name:'trajectory_msgs/msg/JointTrajectory'},{id:4,name:'geometry_msgs/msg/WrenchStamped'}],
+        channels: ds.channels.map(function(c,i){return {id:i+1,schemaId:i+1,topic:c.name};}), messages: msgs });
+      lastMcap = out; var crc = wasm.crc32(out);
+      download('robotpulse_wasm_export.mcap', out, 'application/octet-stream');
+      wasmOut('<b>✓</b> WASM Writer → MCAP v0: ' + out.length.toLocaleString() + ' bytes · ' + msgs.length + ' messages · CRC32 <code>0x' + crc.toString(16).toUpperCase() + '</code>');
+      toast('OK');
+    } catch (e) { wasmOutText('✗ ' + e.message); toast('ERR', true); }
+  }
+  function recoverDemo() {
+    if (!lastMcap) { toast(t('r.needFirst'), true); return; }
+    try {
+      var corrupt = lastMcap.slice(), at = 49, garbage = [0xFF,0x99,0x42,0x13,0x77,0xAB,0x00,0x5E,0x31,0x9C,0xD4,0x08];
+      for (var g=0;g<garbage.length;g++) corrupt[at+g]=garbage[g];
+      var r = wasm.recoverMcap(corrupt);
+      wasmOut('<b>✓</b> recover: ' + (lang==='zh'?'扫描记录':'scanned') + ' ' + r.scanned + ' · ' + (lang==='zh'?'损坏':'bad') + ' ' + r.bad + ' · ' + (lang==='zh'?'恢复消息':'recovered') + ' ' + r.recovered + ' · ' + r.bytesRecovered.toLocaleString() + ' bytes');
+    } catch (e) { wasmOutText('✗ ' + e.message); }
+  }
+  function crcCheck() {
+    if (!lastMcap) { toast(t('r.needFirst'), true); return; }
+    try {
+      var c1 = wasm.crc32(lastMcap), corrupt = lastMcap.slice(); corrupt[10] ^= 0x01, c3 = wasm.crc32(corrupt);
+      wasmOut('<b>✓</b> CRC32 (IEEE): <code>0x' + c1.toString(16).toUpperCase() + '</code> · ' + (lang==='zh'?'翻转 1 bit 后':'after 1-bit flip') + ' <code>0x' + c3.toString(16).toUpperCase() + '</code> · ' + (c3!==c1?(lang==='zh'?'雪崩检出 ✓':'avalanche detected ✓'):'!'));
+    } catch (e) { wasmOutText('✗ ' + e.message); }
+  }
+  function initWasm() {
+    wasm.ready.then(function (ok) {
+      var badge = $('wasmBadge');
+      if (ok) {
+        badge.textContent = lang === 'zh' ? 'WASM 核心 · 已加载' : 'WASM core · ready'; badge.className = 'wasm-badge on';
+        ['btnExportMcap','btnRecoverDemo','btnCrcCheck'].forEach(function(id){$(id).disabled=false;});
+        wasmOutText(lang === 'zh' ? 'WASM 已就绪。① 导出 → ② 损坏 → ③ 校验，闭环演示。' : 'WASM ready. ① export → ② corrupt → ③ verify.');
+      } else {
+        badge.textContent = lang === 'zh' ? '纯 JS 降级' : 'JS fallback'; badge.className = 'wasm-badge off';
+      }
+    });
+  }
+
+  // ---------- 批量体检 + 门禁 ----------
+  function readMcapReport(file) {
+    return new Promise(function (resolve) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var parsed = RO.MCAPLite.parse(e.target.result);
+          var ds = { source:'file', meta:Object.assign({},parsed.meta,{name:file.name}),
+            channels:Object.keys(parsed.channels).map(function(k){return parsed.channels[k];}),
+            frames:buildFramesFromMcap(parsed), problems:parsed.problems, cameraPeriodUs:RO.demo.CAM_PERIOD };
+          resolve({ name: file.name, report: RO.diagnostics.run(ds) });
+        } catch (err) { resolve({ name: file.name, report: { healthScore:0, grade:'N/A', metrics:[], totalFindings:0, verdict:err.message } }); }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  }
+  function runBatch() {
+    if (state.files.length < 2) { toast(t('r.batchNeed'), true); return; }
+    Promise.all(state.files.map(readMcapReport)).then(function (entries) {
+      batchResult = RO.gate.batchCheck(entries, RO.gate.DEFAULT_GATE);
+      renderBatch();
+      toast(t('r.batchDone'));
+    });
+  }
+  function renderBatch() {
+    if (!batchResult) return;
+    var b = batchResult;
+    $('gateSummary').innerHTML = '<div class="gate-stat"><b>' + b.total + '</b><span>' + (lang==='zh'?'文件':'files') + '</span></div>' +
+      '<div class="gate-stat"><b class="g-ok">' + b.passed + '</b><span>' + t('PASS') + '</span></div>' +
+      '<div class="gate-stat"><b class="g-bad">' + b.failed + '</b><span>' + t('FAIL') + '</span></div>' +
+      '<div class="gate-stat"><b>' + b.averageScore + '</b><span>' + (lang==='zh'?'平均分':'avg score') + '</span></div>' +
+      '<div class="gate-verdict ' + (b.result==='PASS'?'g-ok':'g-bad') + '">' + t(b.result) + '</div>';
+    var h = '<table class="bt"><thead><tr><th>' + (lang==='zh'?'文件':'File') + '</th><th>' + (lang==='zh'?'健康分':'Score') + '</th><th>' + (lang==='zh'?'等级':'Grade') + '</th><th>' + (lang==='zh'?'问题':'Issues') + '</th><th>' + (lang==='zh'?'门禁':'Gate') + '</th></tr></thead><tbody>';
+    b.rows.forEach(function (r) {
+      h += '<tr><td class="bn">' + r.name + '</td><td>' + r.score + '</td><td>' + r.grade + '</td><td>' + r.findings + '</td><td class="' + (r.result==='PASS'?'g-ok':'g-bad') + '">' + t(r.result) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    $('batchTable').innerHTML = h;
+  }
+  function dlContract() { download('.robotpulse.yml', RO.gate.generateContract(RO.gate.DEFAULT_GATE)); toast(t('r.contractDone')); }
+  function dlCI() { download('robotpulse-gate.yml', RO.gate.generateCIWorkflow(RO.gate.DEFAULT_GATE)); toast(t('r.ciDone')); }
+
+  // ---------- 事件绑定 ----------
+  function bind() {
+    $('langToggle').onclick = function () { lang = lang === 'en' ? 'zh' : 'en'; applyLang(); };
+    $('btnSample').onclick = loadDemo;
+    $('fileInput').onchange = function (e) { handleFiles(e.target.files); };
+    $('btnPlay').onclick = function () { if (!state.engine) return; state.engine.toggle(); $('btnPlay').textContent = state.engine.playing ? '❚❚' : '▶'; };
+    $('btnPrev').onclick = function () { state.engine && state.engine.step(-1); };
+    $('btnNext').onclick = function () { state.engine && state.engine.step(1); };
+    $('selSpeed').onchange = function (e) { if (state.engine) state.engine.speed = parseFloat(e.target.value); };
+    $('btnExport').onclick = exportReport;
+    $('btnExportMcap').onclick = exportMcap;
+    $('btnRecoverDemo').onclick = recoverDemo;
+    $('btnCrcCheck').onclick = crcCheck;
+    $('btnBatchRun').onclick = runBatch;
+    $('btnBatchContract').onclick = dlContract;
+    $('btnBatchCI').onclick = dlCI;
+    window.addEventListener('dragover', function (e) { e.preventDefault(); });
+    window.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+  }
+  function init() { bind(); initWasm(); applyLang(); loadDemo(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  global.RO_live = { state: state, loadDemo: loadDemo, setLang: function(l){lang=l;applyLang();} };
+})(typeof window !== 'undefined' ? window : globalThis);

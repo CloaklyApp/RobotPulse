@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RobotPulse Live Checker — zero-upload robot data health check</title>
+<meta name="description" content="Open a MCAP file, get a six-dimension health report, replay it on a synced timeline — entirely in your browser. No upload.">
+<link rel="stylesheet" href="css/tool.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <a href="../index.html" class="home-link" title="Back to home">◉</a>
+    <div><b data-i18n="t.brand">ROBOTPULSE · LIVE CHECKER</b><small data-i18n="t.brandsub">Zero-upload · browser-local · neutral third party</small></div>
+  </div>
+  <div class="top-actions">
+    <span class="pill-local" title="All parsing runs locally in your browser">🔒 <span data-i18n="t.local">Data never leaves your device</span></span>
+    <button class="lang-toggle" id="langToggle" type="button">中文</button>
+    <button class="btn" id="btnSample" data-i18n="t.demo">Load demo</button>
+    <label class="btn btn-primary file-label"><span data-i18n="t.open">Open .mcap</span><input type="file" id="fileInput" accept=".mcap" multiple hidden></label>
+  </div>
+</header>
+
+<div class="notice" id="notice" data-i18n="t.hint">Demo data loaded with 5 injected defects. Drop your own .mcap anywhere, or open several files for a batch check.</div>
+
+<div class="banner" id="banner">
+  <div class="banner-main">
+    <div class="score-ring" id="scoreRing"><span id="scoreVal">--</span><small data-i18n="t.score">SCORE</small></div>
+    <div class="banner-info">
+      <div class="grade-line"><span class="grade" id="grade">—</span><span class="verdict" id="verdict">—</span></div>
+      <div class="meta-line" id="metaLine">—</div>
+    </div>
+  </div>
+  <div class="banner-stats" id="bannerStats">
+    <div><b id="stScore">--</b><span data-i18n="t.stScore">Health</span></div>
+    <div><b id="stTopics">--</b><span data-i18n="t.stTopics">Topics</span></div>
+    <div><b id="stMsgs">--</b><span data-i18n="t.stMsgs">Messages</span></div>
+    <div><b id="stFinds">--</b><span data-i18n="t.stFinds">Issues</span></div>
+  </div>
+</div>
+
+<main class="layout">
+  <section class="panel replay-panel">
+    <div class="panel-head"><h3 data-i18n="t.replay">Synchronized replay</h3><span class="tag">ReplayEngine</span></div>
+    <div class="views">
+      <div class="view"><div class="view-title" data-i18n="t.camera">Camera /camera/color</div><canvas id="imgCanvas" width="440" height="248"></canvas></div>
+      <div class="view"><div class="view-title" data-i18n="t.cloud">Point cloud /camera/depth (top)</div><canvas id="cloudCanvas" width="300" height="248"></canvas></div>
+    </div>
+    <div class="view chart-view"><div class="view-title" data-i18n="t.chart">Time series /imu · /joint_states</div><canvas id="chartCanvas" width="740" height="120"></canvas></div>
+    <div class="transport">
+      <button class="btn-icon" id="btnPlay" title="play/pause">▶</button>
+      <button class="btn-icon" id="btnPrev" title="prev">◀|</button>
+      <button class="btn-icon" id="btnNext" title="next">|▶</button>
+      <span class="time" id="timeLabel">0.00s / 0.00s</span>
+      <span class="frame-no" id="frameLabel">frame 0 / 0</span>
+      <label class="speed"><span data-i18n="t.speed">Speed</span><select id="selSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline" id="timeline"><div class="tl-playhead" id="playhead"></div></div>
+      <div class="timeline-legend"><span class="lg-ok" data-i18n="t.ok">OK</span><span class="lg-warn" data-i18n="t.warn">Warning</span><span class="lg-crit" data-i18n="t.crit">Critical</span><span class="hint" data-i18n="t.tlHint">Click a segment to jump to that frame</span></div>
+    </div>
+  </section>
+
+  <aside class="panel report-panel">
+    <div class="panel-head"><h3 data-i18n="t.report">Health report</h3><button class="btn-mini" id="btnExport" data-i18n="t.export">Export JSON</button></div>
+    <div class="radar-wrap"><canvas id="radarCanvas" width="300" height="240"></canvas></div>
+    <div class="metrics" id="metrics"></div>
+  </aside>
+</main>
+
+<section class="bottom">
+  <div class="panel convert-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.wasmh">WASM repair &amp; convert core</h3>
+      <span class="wasm-badge" id="wasmBadge">…</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.wasmd">Compiled to real WebAssembly: CRC32 · LZ4 decompress · recover truncated files · MCAP writer. All on-device.</p>
+    <div class="convert-row">
+      <button class="btn" id="btnExportMcap" disabled data-i18n="t.step1">① Export .mcap (WASM writer)</button>
+      <button class="btn" id="btnRecoverDemo" disabled data-i18n="t.step2">② Recover corrupted file</button>
+      <button class="btn" id="btnCrcCheck" disabled data-i18n="t.step3">③ Integrity check (CRC32)</button>
+    </div>
+    <div class="wasm-out" id="wasmOut">—</div>
+  </div>
+</section>
+
+<!-- 新增：批量体检 + 质量门禁 -->
+<section class="bottom" id="batchSection">
+  <div class="panel batch-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.batchh">Batch check &amp; quality gate</h3>
+      <span class="tag" data-i18n="t.batchtag">Team / CI · roadmap to revenue</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.batchd">Open multiple .mcap files at once (or add them above) to screen a whole batch, then export a version-controlled quality contract your team and CI can share.</p>
+    <div class="convert-row">
+      <button class="btn" id="btnBatchRun" data-i18n="t.batchrun">Run batch check</button>
+      <button class="btn" id="btnBatchContract" data-i18n="t.batchcontract">Download .robotpulse.yml</button>
+      <button class="btn" id="btnBatchCI" data-i18n="t.batchci">Download CI workflow</button>
+    </div>
+    <div class="gate-summary" id="gateSummary"></div>
+    <div class="batch-table" id="batchTable"><div class="empty-report" data-i18n="t.batchempty">Load 2+ .mcap files, then run the batch check to see a PASS/FAIL verdict per file.</div></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>ROBOTPULSE · <span data-i18n="t.footer1">Live checker · zero backend / zero upload / neutral</span></span>
+  <span data-i18n="t.footer2">Demo thresholds are reference values · data stays on your device</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/mcap-lite.js"></script>
+<script src="js/demo-data.js"></script>
+<script src="js/diagnostics.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/wasm-core-inline.js"></script>
+<script src="js/wasm-core.js"></script>
+<script src="js/batch-gate.js"></script>
+<script src="js/app-live.js"></script>
+</body>
+</html>
+```

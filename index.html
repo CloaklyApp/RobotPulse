@@ -17,11 +17,12 @@
       <div>RobotPulse<small>DATA HEALTH</small></div>
     </a>
     <div class="nav-links">
+      <a href="app/index.html" data-i18n="nav.live">Live checker</a>
       <a href="#features" data-i18n="nav.features">Features</a>
       <a href="#how" data-i18n="nav.how">How it works</a>
       <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
       <a href="#faq" data-i18n="nav.faq">FAQ</a>
-      <a href="#pricing" class="btn-nav" data-i18n="nav.getstarted">Get started</a>
+      <a href="app/index.html" class="btn-nav" data-i18n="nav.getstarted">Get started</a>
       <button id="langToggle" class="lang-toggle" type="button" title="Switch language / 切换语言">中文</button>
     </div>
   </div>
@@ -34,7 +35,7 @@
       <h1 data-i18n-html="hero.h1">Know exactly<br>what's wrong with<br><span class="grad">your robot data.</span></h1>
       <p class="lead" data-i18n="hero.lead">RobotPulse turns messy multi-modal logs into a quantified health report — six diagnostic dimensions, a 0–100 score, and one-click jump to the exact bad frame. No upload. No backend. Your data never leaves your machine.</p>
       <div class="hero-cta">
-        <a href="#pricing" class="btn btn-primary" data-i18n="hero.cta1">Get RobotPulse Pro →</a>
+        <a href="app/index.html" class="btn btn-primary" data-i18n="hero.cta1">Try the live checker →</a>
         <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">See how it works</a>
       </div>
       <div class="hero-note">
@@ -74,6 +75,66 @@
       <div class="feat"><div class="ic">⟳</div><div><h3 data-i18n="feat.3t">Repair & convert with WASM</h3><p data-i18n="feat.3d">CRC32 verification, LZ4 decompression, recover truncated files, and write valid MCAP — all in-browser.</p></div></div>
       <div class="feat"><div class="ic">◇</div><div><h3 data-i18n="feat.4t">Zero upload, by design</h3><p data-i18n="feat.4d">Everything runs locally via WebAssembly. Sensitive robot data never touches a server — a compliance advantage.</p></div></div>
     </div>
+  </div>
+</section>
+
+<section id="demo" class="demo-sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="demo.kicker">LIVE DEMO · NO SIGNUP</div>
+      <h2 data-i18n="demo.title">Not a screenshot. A real data health check.</h2>
+      <p class="sec-sub" data-i18n="demo.sub">Open the checker, drop in your own MCAP file (or load the built-in demo), and watch a six-dimension health report build on your own machine. Nothing is uploaded.</p>
+    </div>
+    <div class="demo-frame">
+      <div class="demo-frame-bar"><i></i><i></i><i></i><span>app/index.html</span></div>
+      <div class="demo-frame-body">
+        <div class="demo-mini">
+          <div class="demo-mini-score"><b>84</b><span data-i18n="mock.score">SCORE</span></div>
+          <div class="demo-mini-lines">
+            <span class="dm-red"></span><span class="dm-amber"></span><span class="dm-red"></span><span class="dm-amber"></span><span class="dm-teal"></span>
+          </div>
+          <div class="demo-mini-cta">
+            <a href="app/index.html" class="btn btn-primary" data-i18n="demo.btn">Open the live checker →</a>
+            <div class="demo-badges">
+              <span data-i18n="demo.b1">Zero upload</span><span data-i18n="demo.b2">Runs offline</span><span data-i18n="demo.b3">Auditable core</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="loop">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="loop.kicker">THE DATA LOOP</div>
+      <h2 data-i18n="loop.title">From raw log to a gate your CI can trust</h2>
+      <p class="sec-sub" data-i18n="loop.sub">The same data loop cloud platforms sell — compressed into a tool that never touches your server.</p>
+    </div>
+    <div class="steps loop-steps">
+      <div class="step"><div class="loop-ic">⇩</div><h3 data-i18n="loop.1t">Local load</h3><p data-i18n="loop.1d">Drop MCAP files into the browser. Parsing happens on-device; sensitive logs stay yours.</p></div>
+      <div class="step"><div class="loop-ic">◎</div><h3 data-i18n="loop.2t">Diagnose &amp; replay</h3><p data-i18n="loop.2d">Six diagnostics score the log; a synced timeline jumps you straight to the bad frame.</p></div>
+      <div class="step"><div class="loop-ic">⇨</div><h3 data-i18n="loop.3t">Export &amp; gate</h3><p data-i18n="loop.3d">Ship a version-controlled quality contract (.robotpulse.yml) and a PASS/FAIL gate for CI.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker" data-i18n="cmp.kicker">WHY ROBOTPULSE</div>
+      <h2 data-i18n="cmp.title">The difference is where your data goes</h2>
+      <p class="sec-sub" data-i18n="cmp.sub">Cloud observability is powerful — and it requires you to upload your data. We made the opposite trade.</p>
+    </div>
+    <div class="cmp-table">
+      <div class="cmp-row cmp-head"><div data-i18n="cmp.h">Capability</div><div class="cmp-us" data-i18n="cmp.h1">RobotPulse</div><div data-i18n="cmp.h2">Cloud platform</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r1">Where data is processed</div><div class="cmp-us" data-i18n="cmp.r1a">100% in your browser</div><div data-i18n="cmp.r1b">Uploaded to vendor cloud</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r2">Time to first insight</div><div class="cmp-us" data-i18n="cmp.r2a">Seconds, no account</div><div data-i18n="cmp.r2b">Sign up, index, then query</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r3">Auditability</div><div class="cmp-us" data-i18n="cmp.r3a">Open core, verifiable</div><div data-i18n="cmp.r3b">Closed black box</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r4">Quality gate as contract</div><div class="cmp-us" data-i18n="cmp.r4a">Versioned .robotpulse.yml</div><div data-i18n="cmp.r4b">Enterprise tier only</div></div>
+    </div>
+    <p class="cmp-note" data-i18n="cmp.note">RobotPulse complements full observability suites — focused on the moment you decide whether a dataset is usable.</p>
   </div>
 </section>
 

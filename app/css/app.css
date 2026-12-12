@@ -1,0 +1,44 @@
+/* app.css — Live Checker 官网版追加样式（在 tool.css 之后加载） */
+
+/* 让 brand 的首页链接可点 */
+.brand .home-link{color:var(--teal);font-size:22px;text-decoration:none;line-height:1}
+.brand .home-link:hover{text-decoration:none}
+
+/* 顶部语言切换按钮 */
+.top-actions .lang-toggle{border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;cursor:pointer;transition:.18s;font-family:inherit}
+.top-actions .lang-toggle:hover{border-color:var(--teal-d);color:var(--teal)}
+
+/* 提示条 */
+.notice{max-width:1280px;margin:16px auto 0;padding:11px 22px;color:var(--muted);font-size:13px;background:linear-gradient(90deg,var(--teal-dim),transparent);border-left:3px solid var(--teal-d);border-radius:0 8px 8px 0}
+html[lang="zh-CN"] .notice{font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+
+/* 批量体检 + 门禁面板 */
+.convert-panel{margin-top:0}
+.gate-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.gate-config{font-size:12px;color:var(--dim);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace}
+
+/* 门禁汇总卡 */
+.gate-summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 18px}
+.gate-stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 20px;min-width:92px;text-align:center}
+.gate-stat b{display:block;font-size:26px;font-weight:750;line-height:1.1}
+.gate-stat span{font-size:11.5px;color:var(--dim)}
+.gate-verdict{font-size:20px;font-weight:800;letter-spacing:1px;padding:10px 26px;border-radius:10px;border:1px solid currentColor}
+.g-ok{color:var(--teal)!important}.g-bad{color:var(--red)!important}
+
+/* 批量结果表 */
+.bt{width:100%;border-collapse:collapse;font-size:13px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bt th{text-align:left;font-weight:600;color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.bt td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--muted)}
+.bt tr:last-child td{border-bottom:none}
+.bt td.bn{color:var(--txt);font-family:ui-monospace,monospace;font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt td.g-ok,.bt td.g-bad{font-weight:700}
+
+/* 中文字体 */
+html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+@media(max-width:900px){
+  .top-actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  .notice{margin:12px 14px 0}
+  .bt td.bn{max-width:160px}
+}
+```
