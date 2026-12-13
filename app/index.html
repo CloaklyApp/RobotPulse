@@ -89,6 +89,18 @@
     <div class="rules-note" id="rulesNote" hidden></div>
     <div class="radar-wrap"><canvas id="radarCanvas" width="300" height="240"></canvas></div>
     <div class="metrics" id="metrics"></div>
+    <div class="episodes" id="episodes">
+      <div class="episodes-head">
+        <h4 data-i18n="t.episodes">Episode quality</h4>
+        <label class="ep-thresh"><span data-i18n="t.epThresh">Keep score ≥</span> <input type="range" id="epThresh" min="40" max="95" step="5" value="65"> <b id="epThreshVal">65</b></label>
+      </div>
+      <p class="episodes-tip" data-i18n="t.episodesTip">Each clip is scored independently. One critical defect rejects the whole clip, even if the average looks fine.</p>
+      <div class="episodes-grid" id="episodesGrid"></div>
+      <div class="episodes-foot">
+        <span class="episodes-summary" id="episodesSummary">—</span>
+        <button class="btn-mini locked" id="btnCleanExport" data-i18n="t.epExport">Export clean set</button>
+      </div>
+    </div>
   </aside>
 </main>
 

@@ -33,6 +33,13 @@
       't.packLoaded':'Calibrated rule pack applied','t.packFail':'Could not load rule pack',
       't.sign':'Signed export','t.signed':'Signed report exported',
       't.signFail':'Signing requires Pro','t.signNoData':'Load data first',
+      // episode-level quality + clean-data export
+      't.episodes':'Episode quality','t.epThresh':'Keep score ≥',
+      't.episodesTip':'Each clip is scored independently. One critical defect rejects the whole clip, even if the average looks fine.',
+      't.epExport':'Export clean set','t.epExportLocked':'Pro plan to export',
+      't.epKeep':'kept','t.epDrop':'rejected','t.epSummary':'{0}/{1} clips usable · {2}% of frames kept',
+      't.epExported':'Clean dataset manifest exported','t.epNoData':'Load data first',
+      't.epFrame':'frames',
       't.batchQuota':'Free plan: up to 2 files per batch',
       't.batchQuotaPro':'Pro plan: up to 50 files per batch',
       't.batchQuotaTeam':'Team plan: unlimited files per batch',
@@ -100,6 +107,13 @@
       't.packLoaded':'校准规则包已应用','t.packFail':'规则包加载失败',
       't.sign':'签名导出','t.signed':'签名报告已导出',
       't.signFail':'签名导出需要 Pro 方案','t.signNoData':'请先载入数据',
+      // Episode 级质检 + 干净数据集导出
+      't.episodes':'逐段质检','t.epThresh':'保留分数 ≥',
+      't.episodesTip':'每段独立评分。只要出现一个致命缺陷，整段即判为不可用——即使平均分看起来还不错。',
+      't.epExport':'导出干净数据集','t.epExportLocked':'需 Pro 方案',
+      't.epKeep':'保留','t.epDrop':'剔除','t.epSummary':'{0}/{1} 段可用 · 保留 {2}% 帧',
+      't.epExported':'干净数据集清单已导出','t.epNoData':'请先载入数据',
+      't.epFrame':'帧',
       't.batchQuota':'免费方案：每批最多 2 个文件',
       't.batchQuotaPro':'Pro 方案：每批最多 50 个文件',
       't.batchQuotaTeam':'Team 方案：批量文件数不限',
@@ -162,7 +176,8 @@
     var ico = $('notice .notice-ico'); if (ico) ico.textContent = '↗';
   }
 
-  var state = { ds: null, report: null, engine: null, files: [], shared: false };
+  var state = { ds: null, report: null, engine: null, files: [], shared: false,
+    episodes: [], epThreshold: 65 };
   var batchResult = null;
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
@@ -189,7 +204,7 @@
     state.engine = new RO.ReplayEngine({
       dataset: ds, imageCanvas: $('imgCanvas'), cloudCanvas: $('cloudCanvas'), chartCanvas: $('chartCanvas'), onFrame: updateTransport
     });
-    renderBanner(); renderRadar(); renderMetrics(); renderTimeline();
+    renderBanner(); renderRadar(); renderMetrics(); renderEpisodes(); renderTimeline();
     state.engine.seek(0);
     toast(t('r.loaded') + ': ' + ds.meta.name);
   }
@@ -218,6 +233,11 @@
     // 规则包来源 + 签名按钮状态
     refreshRuleSource();
     refreshSignButton();
+    var clean = $('btnCleanExport');
+    if (clean) {
+      clean.classList.toggle('locked', !(plan === 'pro' || plan === 'team'));
+      clean.title = (plan === 'pro' || plan === 'team') ? '' : t('t.epExportLocked');
+    }
   }
   function refreshRuleSource() {
     var el = $('rulesSrc'); if (!el) return;
@@ -395,6 +415,73 @@
         if (v !== '' && state.engine) { state.engine.pause(); state.engine.seek(parseInt(v,10)); toast(t('r.located') + ' ' + v); }
       };
     });
+  }
+
+  // ---------- Episode 级质检 ----------
+  function computeEpisodes() {
+    if (!state.ds || !global.RO.diagnostics.runEpisodes) { state.episodes = []; return; }
+    state.episodes = global.RO.diagnostics.runEpisodes(state.ds, { framesPerEpisode: 30, threshold: state.epThreshold });
+  }
+  function fmt(k, a, b, c) {
+    var s = t(k);
+    return s.replace('{0}', a).replace('{1}', b).replace('{2}', c);
+  }
+  function renderEpisodes() {
+    var grid = $('episodesGrid'); if (!grid) return;
+    computeEpisodes();
+    var eps = state.episodes, html = '';
+    eps.forEach(function (e) {
+      var cls = e.keep ? 'keep' : 'drop';
+      var color = e.healthScore >= 90 ? '#22d3a6' : e.healthScore >= 75 ? '#f5a623' : '#ef4444';
+      var why = e.keep ? (t('t.epKeep') + ' · ' + e.grade)
+        : (e.topIssues.length ? tx(e.topIssues[0].name, e.topIssues[0].nameEn) : t('t.epDrop'));
+      html += '<div class="episode ' + cls + '" data-frame="' + e.startFrame + '" title="' +
+        (e.dropReason ? (tx(e.dropReason, e.dropReasonEn)) : (e.grade + ' · ' + fmt('t.epFrame', e.frameCount) + ' ' + t('t.epFrame'))) + '">' +
+        '<span class="ep-id">' + e.id + '</span>' +
+        '<span class="ep-bar"><i style="width:' + e.healthScore + '%;background:' + color + '"></i></span>' +
+        '<span class="ep-score" style="color:' + color + '">' + e.healthScore + '</span>' +
+        '<span class="ep-why">' + why + '</span></div>';
+    });
+    grid.innerHTML = html;
+    grid.querySelectorAll('.episode').forEach(function (el) {
+      el.onclick = function () {
+        var v = el.getAttribute('data-frame');
+        if (v !== '' && state.engine) { state.engine.pause(); state.engine.seek(parseInt(v, 10)); toast(t('r.located') + ' ' + v); }
+      };
+    });
+    var kept = eps.filter(function (e) { return e.keep; }).length;
+    var totalFrames = eps.reduce(function (s, e) { return s + e.frameCount; }, 0);
+    var keptFrames = eps.filter(function (e) { return e.keep; }).reduce(function (s, e) { return s + e.frameCount; }, 0);
+    var pct = totalFrames ? Math.round(keptFrames / totalFrames * 100) : 0;
+    var sum = $('episodesSummary');
+    if (sum) sum.textContent = eps.length ? fmt('t.epSummary', kept, eps.length, pct) : '—';
+  }
+  function onEpThreshold() {
+    var el = $('epThresh'); if (!el) return;
+    state.epThreshold = parseInt(el.value, 10);
+    var val = $('epThreshVal'); if (val) val.textContent = el.value;
+    if (state.ds) renderEpisodes();
+  }
+  function exportCleanSet() {
+    if (!state.ds || !state.episodes.length) { toast(t('t.epNoData'), true); return; }
+    var ent = global.RO.ent, plan = ent ? ent.plan() : 'free';
+    if (plan !== 'pro' && plan !== 'team') { toast(t('t.epExportLocked'), true); return; }
+    var sel = global.RO.diagnostics.buildCleanSelection(state.ds, state.episodes, state.epThreshold);
+    // 报告签名：对清单摘要签名（仍只上传哈希，不泄露数据）
+    var payload = JSON.parse(JSON.stringify(sel));
+    if (ent && ent.API && ent.token()) {
+      ent.signReport(payload).then(function (sig) {
+        payload.signature = sig;
+        downloadClean(payload);
+      }).catch(function () { downloadClean(payload); });
+    } else {
+      downloadClean(payload);
+    }
+  }
+  function downloadClean(payload) {
+    download('clean-selection-' + (state.ds.meta.name || 'dataset').replace(/\W/g, '_') + '.json',
+      JSON.stringify(payload, null, 2), 'application/json');
+    toast(t('t.epExported'));
   }
 
   // ---------- 时间轴 ----------
@@ -729,6 +816,8 @@
     $('selSpeed').onchange = function (e) { if (state.engine) state.engine.speed = parseFloat(e.target.value); };
     $('btnExport').onclick = exportReport;
     $('btnSign').onclick = signedExport;
+    if ($('epThresh')) $('epThresh').oninput = onEpThreshold;
+    if ($('btnCleanExport')) $('btnCleanExport').onclick = exportCleanSet;
     $('btnPack').onclick = loadRulePack;
     $('btnExportMcap').onclick = exportMcap;
     $('btnRecoverDemo').onclick = recoverDemo;

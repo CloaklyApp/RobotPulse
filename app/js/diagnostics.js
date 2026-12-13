@@ -231,5 +231,119 @@
     };
   }
 
-  RO.diagnostics = { run: run, METRICS: METRICS, sev: sev, setThresholds: setThresholds, activePackId: activePackId };
+  /**
+   * Episode 级逐条打分：把一段录制切成 N 个片段，每个片段独立跑同一套 6 项诊断。
+   * 这是"数据体检"从文件级下沉到样本级的关键——训练管线消费的是 episode，
+   * 不是整个文件。每个片段复用 run()，阈值沿用当前规则包，保证与整体报告口径一致。
+   * @param {object} ds  数据集
+   * @param {object} opts { framesPerEpisode: 30, threshold: 65 }
+   * @returns {Array} 每个 episode 的评分与帧区间
+   */
+  function runEpisodes(ds, opts) {
+    opts = opts || {};
+    if (!ds || !ds.frames || !ds.frames.length) return [];
+    var span = Math.max(1, opts.framesPerEpisode || 30); // 默认 30 帧 ≈ 1s @30fps
+    var threshold = opts.threshold != null ? opts.threshold : 65;
+    var frames = ds.frames, out = [];
+    for (var start = 0; start < frames.length; start += span) {
+      var slice = frames.slice(start, Math.min(start + span, frames.length));
+      if (!slice.length) continue;
+      // 子数据集仅替换 frames，其余元数据沿用父级；文件级问题不重复计入片段
+      var sub = {
+        source: ds.source, meta: ds.meta, channels: ds.channels,
+        cameraPeriodUs: ds.cameraPeriodUs, problems: [], frames: slice
+      };
+      var rep = run(sub);
+      // 该片段最该关注的 3 类问题（按分数升序）
+      var topIssues = rep.metrics
+        .filter(function (m) { return m.severity !== 'ok'; })
+        .sort(function (a, b) { return a.score - b.score; })
+        .slice(0, 3)
+        .map(function (m) {
+          return { id: m.id, name: m.name, nameEn: m.nameEn, score: m.score, severity: m.severity };
+        });
+      // 可用性判定：加权分达标 "且" 无 critical 级缺陷。
+      // 只用一个平均分会被稀释——画面完全冻结(duplicate=0)的片段整体仍有 85 分，
+      // 但这样的样本进训练集就是 garbage。训练管线按 episode 消费，故 critical 一票否决。
+      var hasCritical = rep.metrics.some(function (m) { return m.severity === 'critical'; });
+      var keep = rep.healthScore >= threshold && !hasCritical;
+      var dropReason = null, dropReasonEn = null;
+      if (!keep) {
+        if (hasCritical) {
+          dropReason = '含致命缺陷：' + topIssues.filter(function (i) { return i.severity === 'critical'; })
+            .map(function (i) { return i.name; }).join('、');
+          dropReasonEn = 'Critical defect: ' + topIssues.filter(function (i) { return i.severity === 'critical'; })
+            .map(function (i) { return i.nameEn; }).join(', ');
+        } else {
+          dropReason = '健康分 ' + rep.healthScore + ' 低于阈值 ' + threshold;
+          dropReasonEn = 'Health score ' + rep.healthScore + ' below threshold ' + threshold;
+        }
+      }
+      out.push({
+        id: 'EP' + String(out.length + 1).padStart(2, '0'),
+        index: out.length,
+        startFrame: slice[0].i,
+        endFrame: slice[slice.length - 1].i,
+        startUs: slice[0].t,
+        endUs: slice[slice.length - 1].t,
+        frameCount: slice.length,
+        healthScore: rep.healthScore,
+        grade: rep.grade,
+        verdict: rep.verdict,
+        verdictEn: rep.verdictEn,
+        topIssues: topIssues,
+        keep: keep,
+        dropReason: dropReason,
+        dropReasonEn: dropReasonEn || null
+      });
+    }
+    return out;
+  }
+
+  /**
+   * 生成"干净数据集选择清单"——派生层，只标注保留哪些帧区间，
+   * 不修改、不复制原始文件（与零上传 / 可复算的定位一致）。
+   */
+  function buildCleanSelection(ds, episodes, threshold) {
+    threshold = threshold != null ? threshold : 65;
+    var kept = episodes.filter(function (e) { return e.keep; });
+    var dropped = episodes.filter(function (e) { return !e.keep; });
+    function sum(field) { return episodes.reduce(function (s, e) { return s + e[field]; }, 0); }
+    function slim(e) {
+      return { id: e.id, index: e.index, startFrame: e.startFrame, endFrame: e.endFrame,
+        startUs: e.startUs, endUs: e.endUs, frameCount: e.frameCount,
+        healthScore: e.healthScore, grade: e.grade };
+    }
+    var keptFrames = kept.reduce(function (s, e) { return s + e.frameCount; }, 0);
+    var totalFrames = sum('frameCount');
+    return {
+      schema: 'robotpulse-clean-selection/v1',
+      source: (ds && ds.meta && ds.meta.name) || '',
+      ruleSet: activePackId(),
+      threshold: threshold,
+      generatedAt: new Date().toISOString(),
+      derivative: true,
+      sourceModified: false,
+      note: '派生选择清单：仅标注保留片段的帧区间，不修改或复制原始文件。',
+      noteEn: 'Derivative manifest: marks frame ranges to keep; source file is never modified or copied.',
+      summary: {
+        totalEpisodes: episodes.length,
+        keptEpisodes: kept.length,
+        droppedEpisodes: dropped.length,
+        totalFrames: totalFrames,
+        keptFrames: keptFrames,
+        keptRatio: totalFrames ? +(keptFrames / totalFrames).toFixed(3) : 0
+      },
+      kept: kept.map(slim),
+      dropped: dropped.map(function (e) {
+        var o = slim(e); o.topIssues = e.topIssues; o.verdict = e.verdict; o.verdictEn = e.verdictEn;
+        o.dropReason = e.dropReason; o.dropReasonEn = e.dropReasonEn; return o;
+      })
+    };
+  }
+
+  RO.diagnostics = {
+    run: run, METRICS: METRICS, sev: sev, setThresholds: setThresholds,
+    activePackId: activePackId, runEpisodes: runEpisodes, buildCleanSelection: buildCleanSelection
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

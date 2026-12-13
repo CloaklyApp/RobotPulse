@@ -136,7 +136,29 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .fb-foot .btn:disabled{opacity:.4;cursor:not-allowed}
 .fb-privacy{font-size:11px;color:var(--dim);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
 
+/* Episode 级质检面板 */
+.episodes{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.episodes-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.episodes-head h4{font-size:13px;font-weight:600;color:var(--text);letter-spacing:.3px}
+.ep-thresh{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted)}
+.ep-thresh input[type=range]{width:92px;accent-color:var(--teal-d);cursor:pointer}
+.ep-thresh b{color:var(--teal);font-variant-numeric:tabular-nums;min-width:18px;text-align:right}
+.episodes-tip{font-size:11px;color:var(--dim);line-height:1.55;margin:8px 0 12px}
+.episodes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:260px;overflow:auto;padding-right:2px}
+.episode{display:grid;grid-template-columns:34px 1fr 26px;grid-template-rows:auto auto;align-items:center;gap:3px 7px;padding:7px 9px;background:var(--bg2);border:1px solid var(--line);border-radius:7px;cursor:pointer;transition:.16s}
+.episode:hover{border-color:var(--teal-d);background:var(--card)}
+.episode.drop{opacity:.78}
+.episode .ep-id{grid-row:1/3;font-size:10.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.episode .ep-bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.episode .ep-bar i{display:block;height:100%;border-radius:3px}
+.episode .ep-score{grid-row:1/3;font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.episode .ep-why{grid-column:2/4;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.episodes-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.episodes-summary{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.episodes-foot .btn-mini.locked{opacity:.5}
+
 @media(max-width:900px){
+  .episodes-grid{grid-template-columns:1fr}
   .top-actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}
   .notice{margin:12px 14px 0}
   .bt td.bn{max-width:160px}
