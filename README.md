@@ -4,7 +4,7 @@ RobotPulse 的官网落地页。一个纯静态站点（无构建步骤），支
 
 - 品牌：robotpulse（标题写法 RobotPulse）
 - 官网域名：`https://robotpulse.ai`
-- 源码仓库：`git@github.com:nankenan/robotpulse.git`
+- 源码仓库：`github-cloakly:CloaklyApp/RobotPulse.git`（SSH 别名，走 cloakly key）
 
 ## 页面
 
@@ -15,6 +15,17 @@ RobotPulse 的官网落地页。一个纯静态站点（无构建步骤），支
 | `terms.html` | 服务条款 |
 | `refund.html` | 退款政策 |
 | `success.html` | 订阅成功页 |
+| `app/index.html` | 在线体检工具（真实可玩，非截图） |
+
+## 三条数据通道（隐私叙事的地基）
+
+RobotPulse 把信息分成三条边界不同的通道，官网 FAQ 与隐私政策都据此表述：
+
+1. **数据通道**：原始 MCAP / 图像 / 点云——**永远本地，任何设置下都不上传**。
+2. **控制通道**：诊断规则、阈值、规则包——单向从我们下发到你的设备，不读你的数据。
+3. **反馈通道**：默认关闭的判断信号——只有用户主动标记「误报/有用」并选择发送才产生，且只含规则 code + 判断 + 极粗上下文（分数档/维度数），绝不含原始数据。
+
+`app/js/feedback.js` 实现了反馈通道：纯计算、无后端，把脱敏信号编码成 GitHub issue 预填链接 / mailto / 可复制 JSON。判断信号回传公开 `rule-feedback` issue，与「控制通道从 GitHub 下发规则」形成飞轮闭环——**飞轮靠判断转动，不靠数据**。签署前话术统一为「原始数据永不上传」（Raw data never uploaded），为 opt-in 反馈留出语义空间。
 
 ## 双语机制
 

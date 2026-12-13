@@ -39,6 +39,18 @@
       't.state.better':'better','t.state.worse':'worse','t.state.same':'same','t.state.new':'new','t.state.removed':'removed',
       't.sharedView':'Shared report · read-only','t.sharedHint':'Opened from a share link — data was never uploaded.',
       't.footer1':'Live checker · zero backend / zero upload / neutral','t.footer2':'Demo thresholds are reference values · data stays on your device',
+      // feedback channel (opt-in / de-identified / zero-backend)
+      't.feedback':'Feedback',
+      't.fbTitle':'Help improve the rules',
+      't.fbIntro':'This channel is <strong>off by default</strong>. Nothing is sent unless you mark a rule and choose a destination. Only tiny, de-identified judgment signals are shared — never your files, messages, timestamps or paths.',
+      't.fbAudit':'Show exactly what will be sent',
+      't.fbCopy':'Copy JSON','t.fbMail':'Email','t.fbIssue':'Open GitHub issue',
+      't.fbUseful':'Useful','t.fbFalsePos':'False positive',
+      't.fbEmpty':'No diagnostic rules fired in this report — nothing to give feedback on.',
+      't.fbPick':'Mark a rule before sending',
+      't.fbCopied':'De-identified signal copied to clipboard',
+      't.fbOpened':'Opening GitHub issue — nothing was uploaded automatically',
+      't.fbPrivacy':'No backend. The signal goes to a public rule-feedback issue so rules can improve — the flywheel runs on judgment, not data.',
       // report strings
       'r.loaded':'Loaded','r.parsed':'Parsed','r.parsefail':'Parse failed','r.selectmcap':'Please select a .mcap file',
       'r.located':'Jumped to frame','r.exported':'Health report exported','r.pleaseLoad':'Please load data first',
@@ -81,6 +93,18 @@
       't.regressed':'已退化','t.improved':'已改善','t.stable':'保持稳定',
       't.state.better':'改善','t.state.worse':'退化','t.state.same':'持平','t.state.new':'新增','t.state.removed':'移除',
       't.sharedView':'共享报告 · 只读','t.sharedHint':'此报告来自分享链接——数据从未上传。',
+      // 反馈通道（opt-in / 脱敏 / 零后端）
+      't.feedback':'反馈',
+      't.fbTitle':'帮助改进规则',
+      't.fbIntro':'这条通道<strong>默认关闭</strong>。只有你标记了规则并选择发送方式后才会发出任何内容。分享的只是极小的脱敏判断信号——绝不含你的文件、消息、时间戳或路径。',
+      't.fbAudit':'查看将要发送的确切内容',
+      't.fbCopy':'复制 JSON','t.fbMail':'发邮件','t.fbIssue':'打开 GitHub issue',
+      't.fbUseful':'有用','t.fbFalsePos':'误报',
+      't.fbEmpty':'这份报告没有命中任何诊断规则——没有可反馈的内容。',
+      't.fbPick':'请先标记一条规则再发送',
+      't.fbCopied':'脱敏信号已复制到剪贴板',
+      't.fbOpened':'正在打开 GitHub issue——没有任何内容被自动上传',
+      't.fbPrivacy':'零后端。信号进入公开的 rule-feedback issue 以便规则改进——飞轮靠判断转动，而不是数据。',
       'PASS':'通过','FAIL':'未通过'
     }
   };
@@ -97,11 +121,15 @@
       if (el.tagName === 'INPUT') return;
       el.textContent = v;
     });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      el.innerHTML = t(el.getAttribute('data-i18n-html'));
+    });
     $('langToggle').textContent = lang === 'en' ? '中文' : 'EN';
     if (state.report) { renderMetrics(); renderBanner(); }
     if (batchResult) renderBatch();
     if (diffResult) renderDiff();
     if (rulesOn) renderRulesContent();
+    if (!$('fbMask').hidden) renderFeedback();
   }
 
   var state = { ds: null, report: null, engine: null, files: [] };
@@ -109,6 +137,7 @@
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
   var rulesOn = false;         // 规则可解释性展开状态
+  var fbVerdicts = {};         // 反馈通道：用户对每条规则的判断（code -> verdict）
 
   function toast(msg, isError) {
     var el = $('toast'); el.textContent = msg; el.className = 'toast show' + (isError ? ' error' : '');
@@ -483,6 +512,88 @@
     $('diffResult').innerHTML = h;
   }
 
+  // ---------- 反馈通道（opt-in / 脱敏 / 零后端） ----------
+  function fbCurrentSignal() {
+    if (!state.report || !global.RO.feedback) return null;
+    return global.RO.feedback.buildSignal(state.report, fbVerdicts, {});
+  }
+  function openFeedback() {
+    if (!state.report) { toast(t('r.pleaseLoad'), true); return; }
+    fbVerdicts = {};
+    renderFeedback();
+    $('fbMask').hidden = false;
+  }
+  function closeFeedback() { $('fbMask').hidden = true; }
+  function renderFeedback() {
+    var F = global.RO.feedback;
+    if (!F || !state.report) return;
+    var metrics = state.report.metrics || [];
+    var fired = metrics.filter(function (m) {
+      return m.severity === 'critical' || m.severity === 'warning';
+    });
+    var box = $('fbRules');
+    if (!fired.length) {
+      box.innerHTML = '<div class="fb-empty">' + t('t.fbEmpty') + '</div>';
+    } else {
+      box.innerHTML = '';
+      fired.forEach(function (m) {
+        var rule = (global.RO.rules && global.RO.rules.get(m.id)) || {};
+        var code = rule.code || m.id;
+        var name = tx(m.name, m.nameEn);
+        var row = document.createElement('div');
+        row.className = 'fb-rule';
+        var v = fbVerdicts[code];
+        row.innerHTML = '<span class="fb-rule-code">' + code + '</span>' +
+          '<span class="fb-rule-name">' + name + '</span>' +
+          '<div class="fb-pick">' +
+            '<button type="button" data-code="' + code + '" data-verdict="false_positive" class="' + (v === 'false_positive' ? 'fp-on' : '') + '">' + t('t.fbFalsePos') + '</button>' +
+            '<button type="button" data-code="' + code + '" data-verdict="useful" class="' + (v === 'useful' ? 'use-on' : '') + '">' + t('t.fbUseful') + '</button>' +
+          '</div>';
+        row.querySelectorAll('.fb-pick button').forEach(function (b) {
+          b.onclick = function () {
+            var c = b.getAttribute('data-code'), vv = b.getAttribute('data-verdict');
+            fbVerdicts[c] = (fbVerdicts[c] === vv) ? undefined : vv;
+            renderFeedback();
+          };
+        });
+        box.appendChild(row);
+      });
+    }
+    // 实时展示将要发送的脱敏信号
+    var sig = fbCurrentSignal();
+    var json = JSON.stringify(sig, null, 2);
+    $('fbPayload').textContent = json;
+    var marked = (sig.rules || []).length > 0;
+    $('fbIssue').disabled = !marked;
+    $('fbMail').disabled = !marked;
+    $('fbCopy').disabled = !marked;
+  }
+  function fbOpenIssue() {
+    var sig = fbCurrentSignal();
+    if (!sig || !(sig.rules || []).length) { toast(t('t.fbPick'), true); return; }
+    var url = global.RO.feedback.issueUrl(sig, lang);
+    window.open(url, '_blank', 'noopener');
+    toast(t('t.fbOpened'));
+    closeFeedback();
+  }
+  function fbOpenMail() {
+    var sig = fbCurrentSignal();
+    if (!sig || !(sig.rules || []).length) { toast(t('t.fbPick'), true); return; }
+    window.location.href = global.RO.feedback.mailtoUrl(sig, lang);
+  }
+  function fbCopyJson() {
+    var sig = fbCurrentSignal();
+    if (!sig || !(sig.rules || []).length) { toast(t('t.fbPick'), true); return; }
+    var text = JSON.stringify(sig, null, 2);
+    function done() { toast(t('t.fbCopied')); }
+    function fallback() {
+      try { window.prompt('Copy signal:', text); done(); } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
   // ---------- 事件绑定 ----------
   function bind() {
     $('langToggle').onclick = function () { lang = lang === 'en' ? 'zh' : 'en'; applyLang(); };
@@ -501,9 +612,16 @@
     $('btnBatchCI').onclick = dlCI;
     $('btnRules').onclick = toggleRules;
     $('btnShare').onclick = shareReport;
+    $('btnFeedback').onclick = openFeedback;
+    $('fbClose').onclick = closeFeedback;
+    $('fbIssue').onclick = fbOpenIssue;
+    $('fbMail').onclick = fbOpenMail;
+    $('fbCopy').onclick = fbCopyJson;
+    $('fbMask').onclick = function (e) { if (e.target === $('fbMask')) closeFeedback(); };
     $('btnCleanBase').onclick = loadCleanBaseline;
     $('btnSetBase').onclick = setCurrentAsBaseline;
     $('btnCompare').onclick = runCompare;
+    window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('fbMask').hidden) closeFeedback(); });
     window.addEventListener('hashchange', function () { loadFromHash(); });
     window.addEventListener('dragover', function (e) { e.preventDefault(); });
     window.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });

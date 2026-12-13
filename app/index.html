@@ -69,6 +69,7 @@
       <div class="panel-actions">
         <button class="btn-mini" id="btnRules" data-i18n="t.rules">Why?</button>
         <button class="btn-mini" id="btnShare" data-i18n="t.share">Share</button>
+        <button class="btn-mini" id="btnFeedback" data-i18n="t.feedback">Feedback</button>
         <button class="btn-mini" id="btnExport" data-i18n="t.export">Export JSON</button>
       </div>
     </div>
@@ -136,6 +137,28 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- 反馈通道：opt-in · 脱敏 · 零后端 -->
+<div class="fb-mask" id="fbMask" hidden>
+  <div class="fb-modal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="fb-head">
+      <h3 id="fbTitle" data-i18n="t.fbTitle">Help improve the rules</h3>
+      <button class="fb-close" id="fbClose" aria-label="Close">×</button>
+    </div>
+    <p class="fb-intro" data-i18n-html="t.fbIntro">This channel is <strong>off by default</strong>. Nothing is sent unless you mark a rule and choose a destination. Only tiny, de-identified judgment signals are shared — never your files, messages, timestamps or paths.</p>
+    <div class="fb-rules" id="fbRules"></div>
+    <details class="fb-audit">
+      <summary data-i18n="t.fbAudit">Show exactly what will be sent</summary>
+      <pre id="fbPayload"></pre>
+    </details>
+    <div class="fb-foot">
+      <button class="btn btn-ghost" id="fbCopy" data-i18n="t.fbCopy">Copy JSON</button>
+      <button class="btn btn-ghost" id="fbMail" data-i18n="t.fbMail">Email</button>
+      <button class="btn btn-primary" id="fbIssue" data-i18n="t.fbIssue">Open GitHub issue</button>
+    </div>
+    <div class="fb-privacy" data-i18n="t.fbPrivacy">No backend. The signal goes to a public rule-feedback issue so rules can improve — the flywheel runs on judgment, not data.</div>
+  </div>
+</div>
+
 <script src="js/mcap-lite.js"></script>
 <script src="js/demo-data.js"></script>
 <script src="js/diagnostics.js"></script>
@@ -146,6 +169,7 @@
 <script src="js/diff.js"></script>
 <script src="js/share.js"></script>
 <script src="js/rules.js"></script>
+<script src="js/feedback.js"></script>
 <script src="js/app-live.js"></script>
 </body>
 </html>
