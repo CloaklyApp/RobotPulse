@@ -239,7 +239,12 @@
     btn.href = API + '/auth/google/start';
     fetch(API + '/auth/google/status')
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.available) btn.classList.remove('hidden'); })
+      .then(function (d) {
+        if (d && d.available) {
+          btn.classList.remove('hidden');
+          var row = $('orRow'); if (row) row.classList.remove('hidden');
+        }
+      })
       .catch(function () {});
   }
 
