@@ -10,6 +10,9 @@ window.ROBOTPULSE_CONFIG = {
   // 联系邮箱：必须与提交给 Creem 的客服邮箱一致（审核会核对）
   supportEmail: "support@robotpulse.ai",
 
+  // 认证 / 权益 / 规则包下载后端（Cloudflare Worker）
+  apiBase: "https://robotpulse-auth.cloaklyapp.workers.dev",
+
   // Creem 结账链接（产品托管页，永久有效）
   checkout: {
     free:        "https://robotpulse.ai/app/",                                  // 免费：直接进工具页

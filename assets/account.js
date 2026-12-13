@@ -1,0 +1,245 @@
+/* ============================================================
+   account.js — 账号页逻辑（登录 / 权益 / 规则包下载 / 登出）
+   ------------------------------------------------------------
+   后端：Cloudflare Worker（config.js 的 apiBase）。
+   认证：邮箱魔法链接 -> 重定向回 account.html#token=<bearer> ->
+         前端存 localStorage，后续请求带 Authorization: Bearer。
+   规则包：GET /rules/:pack，按订阅等级授权；前端拿到 JSON 存为文件下载。
+   ============================================================ */
+(function () {
+  'use strict';
+  var CFG = window.ROBOTPULSE_CONFIG || {};
+  var API = (CFG.apiBase || '').replace(/\/$/, '');
+  var TOKEN_KEY = 'robotpulse-token';
+
+  var DICT = {
+    en: {
+      loginTitle: 'Sign in', loginSub: "Enter your email and we'll send you a one-time sign-in link. No password.",
+      sendBtn: 'Send link', emailPh: 'you@company.com',
+      loginNote: 'Your account manages your subscription, devices and rule-pack downloads.',
+      acctTitle: 'Your account', kPlan: 'Plan', kPacks: 'Rule packs', packsTitle: 'Rule packs',
+      upgradeBtn: 'Upgrade', logoutBtn: 'Sign out',
+      empty: 'No rule packs yet. Upgrade to Pro to unlock the dynamic rule pack.',
+      packProName: 'Dynamic rule pack', packProDesc: 'Field-calibrated thresholds, continuously updated from opt-in feedback.',
+      packTeamName: 'Team baseline pack', packTeamDesc: 'Shared org thresholds plus a CI quality contract.',
+      dl: 'Download', planFree: 'Free', planPro: 'Pro', planTeam: 'Team',
+      sending: 'Sending…', sent: 'Check your inbox — the link expires in 15 minutes.',
+      sentDev: 'Dev mode: use the link below to sign in.',
+      badEmail: 'Please enter a valid email.', mailErr: 'Could not send the link. Please try again later.',
+      genericErr: 'Something went wrong. Please try again.',
+      signedInAs: 'Signed in as', downloadErr: 'Download failed — your plan may not include this pack.',
+      upgradeHintFree: 'Upgrade to Pro to unlock calibrated rule packs you can drop into the checker.',
+      upgradeHintPaid: 'Thanks for subscribing. Your packs download as JSON you can load into the checker.',
+      signedOut: 'Signed out.'
+    },
+    zh: {
+      loginTitle: '登录', loginSub: '输入邮箱，我们会发送一次性登录链接，无需密码。',
+      sendBtn: '发送链接', emailPh: 'you@company.com',
+      loginNote: '账户用于管理订阅、设备与规则包下载。',
+      acctTitle: '我的账户', kPlan: '方案', kPacks: '规则包', packsTitle: '规则包',
+      upgradeBtn: '升级', logoutBtn: '退出登录',
+      empty: '暂无规则包。升级到 Pro 解锁动态规则包。',
+      packProName: '动态规则包', packProDesc: '依据 opt-in 反馈持续校准的现场阈值。',
+      packTeamName: '团队基线规则包', packTeamDesc: '组织统一阈值 + CI 质量契约。',
+      dl: '下载', planFree: '免费', planPro: 'Pro', planTeam: 'Team',
+      sending: '发送中…', sent: '请查收邮箱，链接 15 分钟内有效。',
+      sentDev: '开发模式：请用下方链接登录。',
+      badEmail: '请输入有效邮箱。', mailErr: '链接发送失败，请稍后再试。',
+      genericErr: '出错了，请重试。',
+      signedInAs: '已登录', downloadErr: '下载失败——当前方案可能不包含该规则包。',
+      upgradeHintFree: '升级到 Pro 解锁可导入体检工具的校准规则包。',
+      upgradeHintPaid: '感谢订阅。规则包以 JSON 下载，可直接导入体检工具。',
+      signedOut: '已退出登录。'
+    }
+  };
+
+  function lang() {
+    var l = localStorage.getItem('robotpulse-lang');
+    return l === 'zh' ? 'zh' : 'en';
+  }
+  function t(key) { var d = DICT[lang()] || DICT.en; return d[key] || DICT.en[key] || key; }
+
+  function $(id) { return document.getElementById(id); }
+
+  function applyLang() {
+    var L = DICT[lang()];
+    document.documentElement.lang = lang() === 'zh' ? 'zh-CN' : 'en';
+    $('loginTitle').textContent = L.loginTitle;
+    $('loginSub').textContent = L.loginSub;
+    $('sendBtn').textContent = L.sendBtn;
+    $('emailInput').placeholder = L.emailPh;
+    $('loginNote').textContent = L.loginNote;
+    $('acctTitle').textContent = L.acctTitle;
+    $('kPlan').textContent = L.kPlan;
+    $('kPacks').textContent = L.kPacks;
+    $('packsTitle').textContent = L.packsTitle;
+    $('upgradeBtn').textContent = L.upgradeBtn;
+    $('logoutBtn').textContent = L.logoutBtn;
+    $('packEmpty').textContent = L.empty;
+    var tb = $('langToggle'); if (tb) tb.textContent = lang() === 'zh' ? 'EN' : '中文';
+    // Re-render dynamic parts under new language.
+    if (state.me) renderAccount();
+  }
+
+  var state = { me: null };
+
+  function getToken() { return localStorage.getItem(TOKEN_KEY); }
+  function setToken(tk) { if (tk) localStorage.setItem(TOKEN_KEY, tk); }
+  function clearToken() { localStorage.removeItem(TOKEN_KEY); }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({}, opts.headers || {});
+    var tk = getToken();
+    if (tk) opts.headers['Authorization'] = 'Bearer ' + tk;
+    var res = await fetch(API + path, opts);
+    var data = null;
+    try { data = await res.json(); } catch (_) {}
+    return { res: res, data: data };
+  }
+
+  function showLogin() {
+    $('loginCard').classList.remove('hidden');
+    $('acctCard').classList.add('hidden');
+  }
+  function showAccount() {
+    $('loginCard').classList.add('hidden');
+    $('acctCard').classList.remove('hidden');
+  }
+
+  function packMeta(id) {
+    if (id === 'team-v1') return { name: t('packTeamName'), desc: t('packTeamDesc') };
+    return { name: t('packProName'), desc: t('packProDesc') };
+  }
+
+  function renderAccount() {
+    var me = state.me;
+    if (!me) return;
+    $('acctEmail').textContent = me.user && me.user.email ? me.user.email : '';
+    var planLabel = me.plan === 'team' ? t('planTeam') : me.plan === 'pro' ? t('planPro') : t('planFree');
+    $('planBadge').textContent = planLabel.toUpperCase();
+    $('vPlan').textContent = planLabel;
+    var packs = me.packs || [];
+    $('vPacks').textContent = String(packs.length);
+    $('upgradeHint').textContent = me.plan === 'free' ? t('upgradeHintFree') : t('upgradeHintPaid');
+    $('upgradeBtn').style.display = me.plan === 'free' ? '' : 'none';
+
+    var list = $('packList');
+    list.innerHTML = '';
+    if (!packs.length) {
+      $('packEmpty').classList.remove('hidden');
+    } else {
+      $('packEmpty').classList.add('hidden');
+      packs.forEach(function (id) {
+        var meta = packMeta(id);
+        var li = document.createElement('li');
+        var left = document.createElement('div');
+        var nm = document.createElement('div'); nm.className = 'pname'; nm.textContent = meta.name + ' · ' + id;
+        var ds = document.createElement('div'); ds.className = 'pdesc'; ds.textContent = meta.desc;
+        left.appendChild(nm); left.appendChild(ds);
+        var btn = document.createElement('button');
+        btn.className = 'btn btn-ghost btn-sm';
+        btn.textContent = t('dl');
+        btn.addEventListener('click', function () { downloadPack(id, btn); });
+        li.appendChild(left); li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+    showAccount();
+  }
+
+  async function downloadPack(id, btn) {
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = '…';
+    try {
+      var out = await api('/rules/' + encodeURIComponent(id));
+      if (!out.res.ok || !out.data || !out.data.ok) {
+        setMsg($('loginMsg'), t('downloadErr'), true);
+        showLogin && null;
+        return;
+      }
+      var rules = out.data.rules;
+      var blob = new Blob([JSON.stringify(rules, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'robotpulse-' + id + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    } catch (e) {
+      alert(t('genericErr'));
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  }
+
+  function setMsg(el, text, isErr) {
+    el.textContent = text;
+    el.className = 'msg ' + (isErr ? 'err' : 'ok');
+  }
+
+  $('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = ($('emailInput').value || '').trim();
+    var msg = $('loginMsg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg(msg, t('badEmail'), true); return; }
+    var btn = $('sendBtn'); btn.disabled = true; var old = btn.textContent; btn.textContent = t('sending');
+    try {
+      var out = await api('/auth/magic-link', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: email })
+      });
+      if (out.res.ok && out.data && out.data.ok) {
+        if (out.data.devLink) {
+          setMsg(msg, t('sentDev'), false);
+          var a = document.createElement('a');
+          a.href = out.data.devLink; a.textContent = ' → ' + out.data.devLink;
+          a.style.display = 'block'; a.style.wordBreak = 'break-all'; a.style.marginTop = '8px';
+          msg.appendChild(a);
+        } else {
+          setMsg(msg, t('sent'), false);
+        }
+      } else if (out.res.status === 503) {
+        setMsg(msg, t('mailErr'), true);
+      } else {
+        setMsg(msg, t('mailErr'), true);
+      }
+    } catch (e2) {
+      setMsg(msg, t('mailErr'), true);
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', async function () {
+    try { await api('/auth/logout', { method: 'POST' }); } catch (_) {}
+    clearToken(); state.me = null; showLogin();
+    setMsg($('loginMsg'), t('signedOut'), false);
+  });
+
+  $('langToggle').addEventListener('click', function () {
+    localStorage.setItem('robotpulse-lang', lang() === 'zh' ? 'en' : 'zh');
+    applyLang();
+  });
+
+  // On load: capture token from hash (magic-link redirect), then verify session.
+  (async function init() {
+    var hash = location.hash || '';
+    var m = /[#&]token=([^&]+)/.exec(hash);
+    if (m) {
+      setToken(decodeURIComponent(m[1]));
+      history.replaceState(null, '', location.pathname);
+    }
+    applyLang();
+    if (!getToken()) { showLogin(); return; }
+    try {
+      var out = await api('/me');
+      if (out.res.ok && out.data && out.data.ok) {
+        state.me = out.data;
+        renderAccount();
+      } else {
+        clearToken(); showLogin();
+      }
+    } catch (_) { showLogin(); }
+  })();
+})();

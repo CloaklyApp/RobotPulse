@@ -45,7 +45,7 @@
       'cmp.note': 'RobotPulse complements full observability suites — focused on the moment you decide whether a dataset is usable.',
 
       'nav.features': 'Features', 'nav.how': 'How it works', 'nav.pricing': 'Pricing',
-      'nav.faq': 'FAQ', 'nav.getstarted': 'Get started',
+      'nav.faq': 'FAQ', 'nav.getstarted': 'Get started', 'nav.account': 'Account',
       'nav.home': 'Home', 'nav.terms': 'Terms', 'nav.refund': 'Refund', 'nav.privacy': 'Privacy',
 
       'hero.eyebrow': 'Raw data never uploaded · browser-local · neutral third party',
@@ -195,7 +195,7 @@
       'cmp.note': 'RobotPulse 是完整可观测套件的补充——专注在你判断"这批数据能不能用"的那一刻。',
 
       'nav.features': '功能', 'nav.how': '使用流程', 'nav.pricing': '定价',
-      'nav.faq': '常见问题', 'nav.getstarted': '开始使用',
+      'nav.faq': '常见问题', 'nav.getstarted': '开始使用', 'nav.account': '账户',
       'nav.home': '首页', 'nav.terms': '服务条款', 'nav.refund': '退款', 'nav.privacy': '隐私',
 
       'hero.eyebrow': '原始数据永不上传 · 浏览器本地 · 中立第三方',

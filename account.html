@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account — RobotPulse</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .acct{max-width:640px;margin:56px auto 90px;padding:0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 28px}
+  .card h1{font-size:24px;margin:0 0 6px}
+  .card .sub{color:var(--muted);font-size:14.5px;margin:0 0 24px}
+  .field{display:flex;gap:10px;flex-wrap:wrap}
+  .field input{flex:1;min-width:220px;background:var(--bg2);border:1px solid var(--line2);color:var(--txt);border-radius:9px;padding:12px 14px;font-size:15px;font-family:inherit}
+  .field input:focus{outline:none;border-color:var(--teal-d)}
+  .msg{font-size:13.5px;margin-top:14px;min-height:20px}
+  .msg.err{color:#FF8B8B}.msg.ok{color:var(--teal)}
+  .plan-badge{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:5px 12px;border-radius:100px;border:1px solid var(--teal-d);color:var(--teal);background:var(--teal-dim)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:none}
+  .row .k{color:var(--muted);font-size:13.5px}
+  .row .v{font-weight:600}
+  .pack-list{list-style:none;padding:0;margin:8px 0 0}
+  .pack-list li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+  .pack-list li:first-child{border-top:none}
+  .pack-list .pname{font-weight:600}
+  .pack-list .pdesc{color:var(--muted);font-size:13px}
+  .empty{color:var(--muted);font-size:14px;padding:14px 0}
+  .muted-sm{color:var(--dim);font-size:12.5px;margin-top:22px}
+  .hidden{display:none!important}
+  .btn-sm{font-size:13.5px;padding:9px 16px}
+  .linkbtn{background:none;border:none;color:var(--muted);font-family:inherit;font-size:13.5px;cursor:pointer;text-decoration:underline;padding:0}
+  .linkbtn:hover{color:var(--txt)}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a href="index.html" class="brand" style="color:var(--txt);text-decoration:none"><img class="logo" src="assets/logo.png" alt="RobotPulse"><div>RobotPulse<small>DATA HEALTH</small></div></a>
+  <div class="nav-links">
+    <a href="app/index.html">Live checker</a>
+    <a href="index.html#pricing">Pricing</a>
+    <button id="langToggle" class="lang-toggle" type="button">中文</button>
+  </div>
+</div></nav>
+
+<div class="acct">
+  <!-- Signed out: login -->
+  <div class="card" id="loginCard">
+    <h1 id="loginTitle">Sign in</h1>
+    <p class="sub" id="loginSub">Enter your email and we'll send you a one-time sign-in link. No password.</p>
+    <form class="field" id="loginForm">
+      <input id="emailInput" type="email" autocomplete="email" placeholder="you@company.com" required>
+      <button class="btn btn-primary" type="submit" id="sendBtn">Send link</button>
+    </form>
+    <div class="msg" id="loginMsg"></div>
+    <p class="muted-sm" id="loginNote">Your account manages your subscription, devices and rule-pack downloads.</p>
+  </div>
+
+  <!-- Signed in: account -->
+  <div class="card hidden" id="acctCard">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+      <div>
+        <h1 id="acctTitle">Your account</h1>
+        <p class="sub" id="acctEmail" style="margin-bottom:0"></p>
+      </div>
+      <span class="plan-badge" id="planBadge">FREE</span>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="row"><span class="k" id="kPlan">Plan</span><span class="v" id="vPlan">Free</span></div>
+      <div class="row"><span class="k" id="kPacks">Rule packs</span><span class="v" id="vPacks">0</span></div>
+    </div>
+
+    <h3 style="margin:26px 0 4px;font-size:15px" id="packsTitle">Rule packs</h3>
+    <ul class="pack-list" id="packList"></ul>
+    <div class="empty hidden" id="packEmpty">No rule packs yet. Upgrade to Pro to unlock the dynamic rule pack.</div>
+
+    <p class="muted-sm" id="upgradeHint"></p>
+
+    <div style="margin-top:26px;display:flex;gap:18px;align-items:center">
+      <a href="index.html#pricing" class="btn btn-ghost btn-sm" id="upgradeBtn">Upgrade</a>
+      <button class="linkbtn" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/account.js"></script>
+</body>
+</html>
