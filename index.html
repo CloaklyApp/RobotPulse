@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="title.index">RobotPulse — Robot data health checks, in your browser</title>
-<meta name="description" data-i18n-content="meta.desc" content="RobotPulse turns messy robotics logs into quantified, locatable health reports. Zero upload, browser-local MCAP analysis.">
+<meta name="description" data-i18n-content="meta.desc" content="RobotPulse turns messy robotics logs into quantified, locatable health reports. Raw data never uploaded — browser-local MCAP analysis.">
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="assets/style.css">
@@ -32,9 +32,9 @@
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Zero-upload · browser-local · neutral third party</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Raw data never uploaded · browser-local · neutral third party</span></div>
       <h1 data-i18n-html="hero.h1">Know exactly<br>what's wrong with<br><span class="grad">your robot data.</span></h1>
-      <p class="lead" data-i18n="hero.lead">RobotPulse turns messy multi-modal logs into a quantified health report — six diagnostic dimensions, a 0–100 score, and one-click jump to the exact bad frame. No upload. No backend. Your data never leaves your machine.</p>
+      <p class="lead" data-i18n="hero.lead">RobotPulse turns messy multi-modal logs into a quantified health report — six diagnostic dimensions, a 0–100 score, and one-click jump to the exact bad frame. Your raw data never leaves your machine. No upload, no backend.</p>
       <div class="hero-cta">
         <a href="app/index.html" class="btn btn-primary" data-i18n="hero.cta1">Try the live checker →</a>
         <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">See how it works</a>
@@ -42,7 +42,7 @@
       <div class="hero-note">
         <span><b class="tick">✓</b> <span data-i18n="hero.note1">Works offline</span></span>
         <span><b class="tick">✓</b> <span data-i18n="hero.note2">MCAP native</span></span>
-        <span><b class="tick">✓</b> <span data-i18n="hero.note3">No data leaves your device</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note3">Raw data stays on device</span></span>
       </div>
     </div>
     <div class="mock">
@@ -74,7 +74,7 @@
       <div class="feat"><div class="ic">◎</div><div><h3 data-i18n="feat.1t">Six-dimension health report</h3><p data-i18n="feat.1d">Time sync, frame drops, calibration drift, topic gaps, duplicates and file integrity — scored and located.</p></div></div>
       <div class="feat"><div class="ic">▷</div><div><h3 data-i18n="feat.2t">Synchronized replay</h3><p data-i18n="feat.2d">Camera, point cloud, IMU and joint curves on one timeline. Step frame-by-frame to any anomaly.</p></div></div>
       <div class="feat"><div class="ic">⟳</div><div><h3 data-i18n="feat.3t">Repair & convert with WASM</h3><p data-i18n="feat.3d">CRC32 verification, LZ4 decompression, recover truncated files, and write valid MCAP — all in-browser.</p></div></div>
-      <div class="feat"><div class="ic">◇</div><div><h3 data-i18n="feat.4t">Zero upload, by design</h3><p data-i18n="feat.4d">Everything runs locally via WebAssembly. Sensitive robot data never touches a server — a compliance advantage.</p></div></div>
+      <div class="feat"><div class="ic">◇</div><div><h3 data-i18n="feat.4t">Raw data never uploaded, by design</h3><p data-i18n="feat.4d">Everything runs locally via WebAssembly. Sensitive robot data never touches a server — a compliance advantage. If you ever opt in to sharing feedback, only tiny de-identified judgment signals are sent, never your files.</p></div></div>
     </div>
   </div>
 </section>
@@ -233,11 +233,13 @@
       <h2 data-i18n="faq.title">Questions, answered</h2>
     </div>
     <div class="faq">
-      <div class="qa"><h3 data-i18n="faq.q1">Does my data leave my computer?</h3><p data-i18n="faq.a1">No. All parsing, diagnostics and conversion run locally in your browser via WebAssembly. There is no upload step and no backend that stores your logs.</p></div>
+      <div class="qa"><h3 data-i18n="faq.q1">Does my data leave my computer?</h3><p data-i18n="faq.a1">No. Your raw data — MCAP files, logs, images and point clouds — never leaves your computer. All parsing, diagnostics and conversion run locally in your browser via WebAssembly. There is no upload step and no backend that stores your raw files.</p></div>
       <div class="qa"><h3 data-i18n="faq.q2">What file formats do you support?</h3><p data-i18n="faq.a2">Native MCAP (ROS 2) is supported today. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.</p></div>
       <div class="qa"><h3 data-i18n="faq.q3">What does the health score mean?</h3><p data-i18n="faq.a3">It's a weighted 0–100 summary of six diagnostic dimensions. A higher score means fewer detected issues. It is a reference signal, not a certification.</p></div>
       <div class="qa"><h3 data-i18n="faq.q4">Can I cancel anytime?</h3><p data-i18n="faq.a4">Yes. Subscriptions are billed by the payment provider and can be cancelled from your account page at any time.</p></div>
       <div class="qa"><h3 data-i18n="faq.q5">How do refunds work?</h3><p data-i18n-html="faq.a5">See our <a href="refund.html">Refund Policy</a>. In short: if RobotPulse Pro doesn't save you time in the first 14 days, contact us.</p></div>
+      <div class="qa"><h3 data-i18n="faq.q6">Will you add a cloud backend or a data flywheel later? Does that break the zero-upload promise?</h3><p data-i18n="faq.a6">The promise is about your raw data, and it does not change: your files are never uploaded. If we add cloud features, they handle only optional, opt-in, de-identified judgment signals — for example, "this rule was a false positive", a few bytes at most. Rules and thresholds flow the other way, from us down to your device. There is no path by which your MCAP files, images or point clouds are sent to a server.</p></div>
+      <div class="qa"><h3 data-i18n="faq.q7">How does data actually flow, then?</h3><p data-i18n-html="faq.a7">Three separate channels. <strong>Data plane:</strong> your raw files — always local, never uploaded. <strong>Control plane:</strong> diagnostic rules and thresholds — downloaded to your device, one-way. <strong>Feedback plane:</strong> optional, off-by-default, tiny judgment signals you choose to share so the rules get better. Your datasets are never part of the last two channels.</p></div>
     </div>
   </div>
 </section>
