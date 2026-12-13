@@ -166,13 +166,14 @@
     if (!ctx) return;
     var W = c.width, H = c.height;
     ctx.fillStyle = '#0c1626'; ctx.fillRect(0, 0, W, H);
-    var start = Math.max(0, this.idx - 120);
+    var idx = this.idx;
+    var start = Math.max(0, idx - 120);
 
     function line(series, color, scale, base) {
       ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath();
       var first = true;
-      for (var i = start; i <= this.idx; i++) {
-        var x = (i - start) / Math.max(1, this.idx - start) * W;
+      for (var i = start; i <= idx; i++) {
+        var x = (i - start) / Math.max(1, idx - start) * W;
         var y = base - series(i) * scale;
         if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
       }

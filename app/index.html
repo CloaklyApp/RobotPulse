@@ -17,6 +17,9 @@
   </div>
   <div class="top-actions">
     <span class="pill-local" title="All parsing runs locally in your browser">🔒 <span data-i18n="t.local">Data never leaves your device</span></span>
+    <a class="pill-account" id="accountChip" href="../account.html" title="Account &amp; subscription">
+      <span class="acct-dot"></span><span id="accountChipText">Sign in</span>
+    </a>
     <select class="lang-select" id="langToggle" aria-label="Language"></select>
     <button class="btn" id="btnSample" data-i18n="t.demo">Load demo</button>
     <label class="btn btn-primary file-label"><span data-i18n="t.open">Open .mcap</span><input type="file" id="fileInput" accept=".mcap" multiple hidden></label>
@@ -74,12 +77,15 @@
     <div class="panel-head">
       <h3 data-i18n="t.report">Health report</h3>
       <div class="panel-actions">
+        <button class="btn-mini" id="btnPack" data-i18n="t.pack">Rules pack</button>
         <button class="btn-mini" id="btnRules" data-i18n="t.rules">Why?</button>
         <button class="btn-mini" id="btnShare" data-i18n="t.share">Share</button>
         <button class="btn-mini" id="btnFeedback" data-i18n="t.feedback">Feedback</button>
         <button class="btn-mini" id="btnExport" data-i18n="t.export">Export JSON</button>
+        <button class="btn-mini" id="btnSign" data-i18n="t.sign">Signed export</button>
       </div>
     </div>
+    <div class="rules-src" id="rulesSrc">Static reference thresholds</div>
     <div class="rules-note" id="rulesNote" hidden></div>
     <div class="radar-wrap"><canvas id="radarCanvas" width="300" height="240"></canvas></div>
     <div class="metrics" id="metrics"></div>
@@ -110,6 +116,7 @@
       <span class="tag" data-i18n="t.batchtag">Team / CI · roadmap to revenue</span>
     </div>
     <p class="convert-desc" data-i18n="t.batchd">Open multiple .mcap files at once (or add them above) to screen a whole batch, then export a version-controlled quality contract your team and CI can share.</p>
+    <div class="gate-config" id="batchQuota">Free plan: up to 2 files per batch</div>
     <div class="convert-row">
       <button class="btn" id="btnBatchRun" data-i18n="t.batchrun">Run batch check</button>
       <button class="btn" id="btnBatchContract" data-i18n="t.batchcontract">Download .robotpulse.yml</button>
@@ -167,6 +174,8 @@
 </div>
 
 <script src="../assets/lang.js"></script>
+<script src="../assets/config.js"></script>
+<script src="js/entitlement.js"></script>
 <script src="js/mcap-lite.js"></script>
 <script src="js/demo-data.js"></script>
 <script src="js/diagnostics.js"></script>

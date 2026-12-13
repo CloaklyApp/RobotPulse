@@ -27,6 +27,31 @@
   }
   function clamp(v) { return Math.max(0, Math.min(100, v)); }
 
+  // 现场校准阈值的默认基线。付费规则包（pro-v1/team-v1）可覆盖这些值。
+  // 每条 key 对应一个 rule id；字段设计成与规则包 threshold 对象一致。
+  var DEFAULT_THRESHOLDS = {
+    'time-sync': { skewMs: 50 },
+    'frame-drop': { maxGapMultiplier: 2 },
+    'calib-drift': { residualPx: 5 },
+    'topic-missing': { minRatio: 0.99 },
+    'duplicate': { minFrames: 4 }
+  };
+  var activeThresholds = null; // 加载规则包后注入
+  function setThresholds(pack) {
+    if (!pack || !Array.isArray(pack.items)) { activeThresholds = null; return false; }
+    var th = {};
+    pack.items.forEach(function (it) {
+      if (it && it.rule && it.threshold) th[it.rule] = Object.assign({}, DEFAULT_THRESHOLDS[it.rule] || {}, it.threshold);
+    });
+    activeThresholds = th;
+    return true;
+  }
+  function thFor(rule) {
+    var base = DEFAULT_THRESHOLDS[rule] || {};
+    return (activeThresholds && activeThresholds[rule]) ? activeThresholds[rule] : base;
+  }
+  function activePackId() { return activeThresholds ? 'calibrated' : 'default'; }
+
   function finding(frame, msg, msgEn, detail, detailEn) {
     return { frame: frame ? frame.i : null, timeUs: frame ? frame.t : null,
       message: msg, messageEn: msgEn, detail: detail || '', detailEn: detailEn || '' };
@@ -35,31 +60,34 @@
   // —— 1. 时间同步偏差：相邻话题时间戳差分布 ——
   function timeSync(ds) {
     var f = ds.frames, out = [], bad = 0, maxSkew = 0;
+    var th = thFor('time-sync').skewMs * 1000; // ms -> us
+    var thLabel = (th / 1000).toFixed(th < 1000 ? 1 : 0);
     for (var i = 0; i < f.length; i++) {
       var skew = Math.abs(f[i].cameraT - f[i].t); // 相机相对主时钟的偏差
       if (skew > maxSkew) maxSkew = skew;
-      if (skew > 50000) { // >50ms 报警
+      if (skew > th) {
         bad++;
         if (out.length < 8) out.push(finding(f[i],
           '相机时间戳偏移 ' + (skew / 1000).toFixed(0) + 'ms',
           'Camera timestamp offset ' + (skew / 1000).toFixed(0) + 'ms',
-          '超过 50ms 阈值', 'Exceeds 50ms threshold'));
+          '超过 ' + thLabel + 'ms 阈值', 'Exceeds ' + thLabel + 'ms threshold'));
       }
     }
     var ratio = bad / f.length;
     var score = clamp(100 - ratio * 160);
     return { id: 'time-sync', name: '时间同步偏差', nameEn: 'Time sync offset', score: Math.round(score), severity: sev(score),
-      summary: bad ? (bad + ' 帧时间戳偏移 >50ms，最大 ' + (maxSkew / 1000).toFixed(0) + 'ms') : '时间戳对齐良好',
-      summaryEn: bad ? (bad + ' frames with timestamp offset >50ms, max ' + (maxSkew / 1000).toFixed(0) + 'ms') : 'Timestamps well aligned',
+      summary: bad ? (bad + ' 帧时间戳偏移 >' + thLabel + 'ms，最大 ' + (maxSkew / 1000).toFixed(0) + 'ms') : '时间戳对齐良好',
+      summaryEn: bad ? (bad + ' frames with timestamp offset >' + thLabel + 'ms, max ' + (maxSkew / 1000).toFixed(0) + 'ms') : 'Timestamps well aligned',
       findings: out, affected: bad };
   }
 
   // —— 2. 丢帧 / 空缺：时间戳间隔 > 2× 预期周期 ——
   function frameDrop(ds) {
     var f = ds.frames, out = [], bad = 0, period = ds.cameraPeriodUs;
+    var mult = thFor('frame-drop').maxGapMultiplier;
     for (var i = 1; i < f.length; i++) {
       var gap = f[i].t - f[i - 1].t;
-      if (gap > period * 2) {
+      if (gap > period * mult) {
         bad++;
         if (out.length < 8) out.push(finding(f[i],
           '采样间隔 ' + (gap / 1000).toFixed(0) + 'ms（预期 ' + (period / 1000).toFixed(0) + 'ms）',
@@ -78,35 +106,38 @@
   // —— 3. 标定漂移：投影残差 > 5px ——
   function calibDrift(ds) {
     var f = ds.frames, out = [], bad = 0, maxR = 0;
+    var px = thFor('calib-drift').residualPx;
+    var pxLabel = String(px);
     for (var i = 0; i < f.length; i++) {
       var r = f[i].projResidual;
       if (r > maxR) maxR = r;
-      if (r > 5) {
+      if (r > px) {
         bad++;
         if (out.length < 8) out.push(finding(f[i],
           '投影残差 ' + r.toFixed(1) + 'px',
           'Projection residual ' + r.toFixed(1) + 'px',
-          '>5px 阈值，建议重新标定', '>5px threshold, recalibration advised'));
+          '>' + pxLabel + 'px 阈值，建议重新标定', '>' + pxLabel + 'px threshold, recalibration advised'));
       }
     }
     var ratio = bad / f.length;
     var score = clamp(100 - ratio * 130);
     return { id: 'calib-drift', name: '标定漂移', nameEn: 'Calibration drift', score: Math.round(score), severity: sev(score),
-      summary: bad ? (bad + ' 帧残差 >5px，峰值 ' + maxR.toFixed(1) + 'px') : '标定稳定',
-      summaryEn: bad ? (bad + ' frames with residual >5px, peak ' + maxR.toFixed(1) + 'px') : 'Calibration stable',
+      summary: bad ? (bad + ' 帧残差 >' + pxLabel + 'px，峰值 ' + maxR.toFixed(1) + 'px') : '标定稳定',
+      summaryEn: bad ? (bad + ' frames with residual >' + pxLabel + 'px, peak ' + maxR.toFixed(1) + 'px') : 'Calibration stable',
       findings: out, affected: bad };
   }
 
   // —— 4. 话题缺失：关键话题是否全程在线 ——
   function topicMissing(ds) {
     var f = ds.frames, out = [], missing = [];
+    var minRatio = thFor('topic-missing').minRatio;
     ds.channels.forEach(function (ch) {
       var alive = f.filter(function (x) {
         if (ch.name === '/force_torque') return x.hasForce;
         return true;
       }).length;
       var ratio = alive / f.length;
-      if (ratio < 0.99) {
+      if (ratio < minRatio) {
         missing.push(ch.name);
         out.push(finding(f[Math.floor(f.length * ratio)],
           ch.name + ' 仅 ' + (ratio * 100).toFixed(0) + '% 时间在线',
@@ -124,16 +155,17 @@
   // —— 5. 数据重复：感知哈希相同的连续帧 ——
   function duplicate(ds) {
     var f = ds.frames, out = [], runs = [], cur = null;
+    var minFrames = thFor('duplicate').minFrames;
     for (var i = 0; i < f.length; i++) {
       if (f[i].imageHash === f[i - 1 === -1 ? 0 : i - 1].imageHash) {
         if (!cur) cur = { start: i - 1, hash: f[i].imageHash, n: 2 };
         else cur.n++;
       } else {
-        if (cur && cur.n >= 4) runs.push(cur);
+        if (cur && cur.n >= minFrames) runs.push(cur);
         cur = null;
       }
     }
-    if (cur && cur.n >= 4) runs.push(cur);
+    if (cur && cur.n >= minFrames) runs.push(cur);
     runs.forEach(function (r) {
       out.push(finding(f[r.start],
         '连续 ' + r.n + ' 帧画面哈希相同',
@@ -189,6 +221,7 @@
       dataset: ds.meta.name,
       generatedAt: new Date().toISOString(),
       toolVersion: '0.1.0',
+      ruleSet: activePackId(),
       healthScore: healthScore,
       grade: grade,
       metrics: metrics,
@@ -198,5 +231,5 @@
     };
   }
 
-  RO.diagnostics = { run: run, METRICS: METRICS, sev: sev };
+  RO.diagnostics = { run: run, METRICS: METRICS, sev: sev, setThresholds: setThresholds, activePackId: activePackId };
 })(typeof window !== 'undefined' ? window : globalThis);

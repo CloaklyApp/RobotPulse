@@ -23,6 +23,17 @@
 .lang-select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:8px;cursor:pointer;font-family:inherit;line-height:1.4}
 .lang-select option{background:var(--card);color:var(--text)}
 
+/* 账号徽标 */
+.pill-account{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:5px 13px;background:var(--bg2);text-decoration:none;transition:.18s;cursor:pointer}
+.pill-account:hover{border-color:var(--teal-d);color:var(--teal);text-decoration:none}
+.acct-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+.pill-account.pro .acct-dot{background:var(--teal)}
+.pill-account.team .acct-dot{background:#5b8def}
+/* 规则包来源提示 */
+.rules-src{font-size:11px;color:var(--dim);padding:2px 0 8px;letter-spacing:.2px}
+.rules-src.active{color:var(--teal)}
+/* 签名导出按钮锁定态 */
+.btn-mini.locked{opacity:.45;cursor:not-allowed}
 /* 提示条 */
 .notice{max-width:1280px;margin:16px auto 0;padding:12px 18px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;background:linear-gradient(100deg,rgba(34,211,166,.18),rgba(34,211,166,.05) 55%,rgba(34,211,166,0));border:1px solid rgba(34,211,166,.22);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .notice-ico{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(34,211,166,.14);color:var(--teal);font-size:16px;line-height:1}

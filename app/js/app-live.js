@@ -25,7 +25,18 @@
       't.batchrun':'Run batch check','t.batchcontract':'Download .robotpulse.yml','t.batchci':'Download CI workflow',
       't.batchempty':'Load 2+ .mcap files, then run the batch check to see a PASS/FAIL verdict per file.',
       // explainability + share
-      't.rules':'Why?','t.share':'Share link',
+      't.rules':'Why?','t.share':'Share link','t.export':'Export JSON',
+      't.signin':'Sign in','t.planFree':'Free','t.planPro':'Pro','t.planTeam':'Team',
+      't.pack':'Rules pack','t.packDefault':'Static reference thresholds',
+      't.packActive':'Calibrated rules active','t.packLoad':'Using static defaults',
+      't.packPro':'Load calibrated pack','t.packNone':'No pack for this plan',
+      't.packLoaded':'Calibrated rule pack applied','t.packFail':'Could not load rule pack',
+      't.sign':'Signed export','t.signed':'Signed report exported',
+      't.signFail':'Signing requires Pro','t.signNoData':'Load data first',
+      't.batchQuota':'Free plan: up to 2 files per batch',
+      't.batchQuotaPro':'Pro plan: up to 50 files per batch',
+      't.batchQuotaTeam':'Team plan: unlimited files per batch',
+      't.batchLimit':'Batch limit reached — upgrade to analyze more files',
       't.rulesHint':'Audit trail — every rule, threshold and fix, fully open.',
       'r.shareCopied':'Share link copied (no data uploaded)','r.shareFail':'Could not copy link',
       // regression diff
@@ -81,7 +92,18 @@
       'r.needFirst':'请先执行①导出 .mcap','r.noData':'请先载入数据','r.batchNeed':'请载入 2 个以上文件再运行批量体检',
       'r.batchDone':'批量体检完成','r.contractDone':'质量契约已下载','r.ciDone':'CI workflow 已下载',
       // 可解释性 + 分享
-      't.rules':'依据','t.share':'分享链接',
+      't.rules':'依据','t.share':'分享链接','t.export':'导出 JSON',
+      't.signin':'登录','t.planFree':'免费','t.planPro':'Pro','t.planTeam':'Team',
+      't.pack':'规则包','t.packDefault':'静态参考阈值',
+      't.packActive':'已启用现场校准规则','t.packLoad':'使用静态默认阈值',
+      't.packPro':'加载校准规则包','t.packNone':'当前方案暂无规则包',
+      't.packLoaded':'校准规则包已应用','t.packFail':'规则包加载失败',
+      't.sign':'签名导出','t.signed':'签名报告已导出',
+      't.signFail':'签名导出需要 Pro 方案','t.signNoData':'请先载入数据',
+      't.batchQuota':'免费方案：每批最多 2 个文件',
+      't.batchQuotaPro':'Pro 方案：每批最多 50 个文件',
+      't.batchQuotaTeam':'Team 方案：批量文件数不限',
+      't.batchLimit':'已达批量上限——升级以分析更多文件',
       't.rulesHint':'审计轨迹——每条规则、阈值、修复建议全部公开。',
       'r.shareCopied':'分享链接已复制（数据未上传）','r.shareFail':'复制失败',
       // 回归对比
@@ -173,13 +195,98 @@
   }
   function loadDemo() { loadDataset(RO.demo.generate(30)); }
 
+  // ---------- 订阅权益：账号徽标 / 规则包 / 签名导出 / 批量上限 ----------
+  function planLabel() {
+    var p = global.RO.ent ? global.RO.ent.plan() : 'free';
+    return t(p === 'team' ? 't.planTeam' : p === 'pro' ? 't.planPro' : 't.planFree');
+  }
+  function applyEntitlement() {
+    var ent = global.RO.ent;
+    var plan = ent ? ent.plan() : 'free';
+    // 账号徽标
+    var chipText = $('accountChipText');
+    if (chipText) chipText.textContent = ent && ent.state.email ? planLabel() : t('t.signin');
+    var chip = $('accountChip');
+    if (chip) {
+      chip.title = ent && ent.state.email ? (ent.state.email + ' · ' + planLabel()) : (t('t.signin') + ' / Pro');
+      chip.classList.toggle('pro', plan === 'pro');
+      chip.classList.toggle('team', plan === 'team');
+    }
+    // 批量配额提示
+    var quota = $('batchQuota');
+    if (quota) quota.textContent = t(plan === 'team' ? 't.batchQuotaTeam' : plan === 'pro' ? 't.batchQuotaPro' : 't.batchQuota');
+    // 规则包来源 + 签名按钮状态
+    refreshRuleSource();
+    refreshSignButton();
+  }
+  function refreshRuleSource() {
+    var el = $('rulesSrc'); if (!el) return;
+    var calibrated = RO.diagnostics.activePackId() === 'calibrated';
+    el.textContent = calibrated ? t('t.packActive') : t('t.packDefault');
+    el.classList.toggle('active', calibrated);
+  }
+  function refreshSignButton() {
+    var btn = $('btnSign'); if (!btn) return;
+    var plan = global.RO.ent ? global.RO.ent.plan() : 'free';
+    var can = plan === 'pro' || plan === 'team';
+    btn.classList.toggle('locked', !can);
+    btn.title = can ? '' : t('t.signFail');
+  }
+  function loadRulePack() {
+    var ent = global.RO.ent;
+    if (!ent || !ent.API) { toast(t('t.packFail'), true); return; }
+    var packs = ent.packs();
+    var id = packs.indexOf('team-v1') >= 0 ? 'team-v1' : packs.indexOf('pro-v1') >= 0 ? 'pro-v1' : null;
+    if (!id) { toast(t('t.packNone'), true); return; }
+    var tk = ent.token();
+    fetch(ent.API + '/rules/' + id, { headers: { authorization: 'Bearer ' + tk } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.ok || !RO.diagnostics.setThresholds(data.rules)) { toast(t('t.packFail'), true); return; }
+        // 用新阈值重算当前报告
+        if (state.ds) {
+          state.report = RO.diagnostics.run(state.ds);
+          renderBanner(); renderRadar(); renderMetrics();
+          if (rulesOn) renderRulesContent();
+        }
+        refreshRuleSource();
+        toast(t('t.packLoaded'));
+      })
+      .catch(function () { toast(t('t.packFail'), true); });
+  }
+  function signedExport() {
+    if (!state.report) { toast(t('t.signNoData'), true); return; }
+    var ent = global.RO.ent;
+    var plan = ent ? ent.plan() : 'free';
+    if (plan !== 'pro' && plan !== 'team') { toast(t('t.signFail'), true); return; }
+    var report = JSON.parse(JSON.stringify(state.report));
+    ent.signReport(report).then(function (sig) {
+      report.signature = sig;
+      download('health-report-signed-' + (state.ds.meta.name || 'dataset').replace(/\W/g, '_') + '.json',
+        JSON.stringify(report, null, 2), 'application/json');
+      toast(t('t.signed'));
+    }).catch(function (e) {
+      toast(e && e.message === 'plan_required' ? t('t.signFail') : t('t.packFail'), true);
+    });
+  }
+  function enforceBatchLimit(extra) {
+    var ent = global.RO.ent;
+    var limit = ent ? ent.batchLimit() : 2;
+    var want = state.files.length + (extra || 0);
+    if (want > limit) { toast(t('t.batchLimit'), true); return false; }
+    return true;
+  }
+
   function handleFiles(fileList) {
     var arr = Array.prototype.slice.call(fileList || []).filter(function (f) { return /\.mcap$/i.test(f.name); });
     if (!arr.length) { toast(t('r.selectmcap'), true); return; }
-    // 追加到批量文件池
-    arr.forEach(function (f) {
-      if (!state.files.some(function (x) { return x.name === f.name && x.size === f.size; })) state.files.push(f);
+    // 仅统计真正新增的文件，再按套餐上限拦截
+    var fresh = arr.filter(function (f) {
+      return !state.files.some(function (x) { return x.name === f.name && x.size === f.size; });
     });
+    if (!enforceBatchLimit(fresh.length)) return;
+    // 追加到批量文件池
+    fresh.forEach(function (f) { state.files.push(f); });
     var first = arr[0];
     var reader = new FileReader();
     reader.onload = function (e) {
@@ -402,6 +509,7 @@
   }
   function runBatch() {
     if (state.files.length < 2) { toast(t('r.batchNeed'), true); return; }
+    if (!enforceBatchLimit(0)) return;
     Promise.all(state.files.map(readMcapReport)).then(function (entries) {
       batchResult = RO.gate.batchCheck(entries, RO.gate.DEFAULT_GATE);
       renderBatch();
@@ -620,6 +728,8 @@
     $('btnNext').onclick = function () { state.engine && state.engine.step(1); };
     $('selSpeed').onchange = function (e) { if (state.engine) state.engine.speed = parseFloat(e.target.value); };
     $('btnExport').onclick = exportReport;
+    $('btnSign').onclick = signedExport;
+    $('btnPack').onclick = loadRulePack;
     $('btnExportMcap').onclick = exportMcap;
     $('btnRecoverDemo').onclick = recoverDemo;
     $('btnCrcCheck').onclick = crcCheck;
@@ -647,13 +757,19 @@
     // 语言切换统一由 lang.js 的下拉框派发事件驱动
     document.addEventListener('robotpulse:langchange', function (e) {
       var next = e.detail && e.detail.lang;
-      if (next && next !== lang) { lang = next; applyLang(); }
+      if (next && next !== lang) { lang = next; applyLang(); applyEntitlement(); }
     });
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();
   }
+  // 权益刷新由独立事件驱动，避免被 init 中的其他异常阻断
+  document.addEventListener('robotpulse:entitlement', function () { applyEntitlement(); });
+  function kickEntitlement() { if (global.RO.ent) global.RO.ent.load(); else applyEntitlement(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kickEntitlement);
+  else kickEntitlement();
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  global.RO_live = { state: state, loadDemo: loadDemo, setLang: function (l) {
+  global.RO_live = { state: state, loadDemo: loadDemo, applyEntitlement: applyEntitlement, setLang: function (l) {
     if (global.RobotPulseLang) global.RobotPulseLang.set(l); else { lang = l; applyLang(); }
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
