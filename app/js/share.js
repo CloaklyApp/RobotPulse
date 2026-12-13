@@ -32,13 +32,13 @@
       d: report.dataset,
       s: report.healthScore,
       g: report.grade,
-      v: report.verdict,
+      v: report.verdict, ve: report.verdictEn,
       t: report.totalFindings,
       m: (report.metrics || []).map(function (m) {
         return {
-          i: m.id, n: m.name, s: m.score, sv: m.severity, su: m.summary,
+          i: m.id, n: m.name, ne: m.nameEn, s: m.score, sv: m.severity, su: m.summary, sue: m.summaryEn,
           f: (m.findings || []).slice(0, 8).map(function (f) {
-            return { fr: f.frame, tm: f.timeUs, m: f.message, dt: f.detail };
+            return { fr: f.frame, tm: f.timeUs, m: f.message, me: f.messageEn, dt: f.detail, dte: f.detailEn };
           })
         };
       })
@@ -46,13 +46,13 @@
   }
   function expand(c) {
     return {
-      dataset: c.d, healthScore: c.s, grade: c.g, verdict: c.v,
+      dataset: c.d, healthScore: c.s, grade: c.g, verdict: c.v, verdictEn: c.ve,
       totalFindings: c.t, generatedAt: null, toolVersion: 'shared',
       metrics: (c.m || []).map(function (m) {
         return {
-          id: m.i, name: m.n, score: m.s, severity: m.sv, summary: m.su,
+          id: m.i, name: m.n, nameEn: m.ne, score: m.s, severity: m.sv, summary: m.su, summaryEn: m.sue,
           findings: (m.f || []).map(function (f) {
-            return { frame: f.fr, timeUs: f.tm, message: f.m, detail: f.dt };
+            return { frame: f.fr, timeUs: f.tm, message: f.m, messageEn: f.me, detail: f.dt, detailEn: f.dte };
           })
         };
       })

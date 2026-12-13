@@ -123,12 +123,14 @@
       meta: {
         name: clean ? 'demo_arm_pick_30s_clean.mcap' : 'demo_arm_pick_30s.mcap',
         format: 'mcap (仿真)',
+        formatEn: 'mcap (simulated)',
         durationUs: seconds * US,
         startTime: 0,
         endTime: seconds * US,
         messageCount: frames.length * 4 + frames.length / 2,
         size: 0,
-        note: clean ? '程序化生成的干净基线数据（无缺陷），用于回归对比演示' : '程序化生成的机械臂抓取日志，内含 5 类注入缺陷，仅供演示'
+        note: clean ? '程序化生成的干净基线数据（无缺陷），用于回归对比演示' : '程序化生成的机械臂抓取日志，内含 5 类注入缺陷，仅供演示',
+        noteEn: clean ? 'Procedurally generated clean baseline (no defects), for regression comparison demo' : 'Procedurally generated robot arm pick log with 5 injected defects, for demo only'
       },
       channels: chanDefs,
       frames: frames,

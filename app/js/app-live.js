@@ -86,6 +86,8 @@
   };
   var lang = 'en';
   function t(k) { return (DICT[lang] && DICT[lang][k]) || (DICT.en[k]) || k; }
+  // 在双语数据字段间选择：英文模式优先英文字段，缺失则回退中文字段
+  function tx(zh, en) { return lang === 'en' ? (en || zh) : (zh || en); }
 
   // 体检引擎输出为中文（面向演示），英文模式下翻译关键 UI 文案
   function applyLang() {
@@ -174,9 +176,9 @@
     var r = state.report, m = (state.ds && state.ds.meta) || {};
     $('scoreVal').textContent = r.healthScore;
     $('grade').textContent = r.grade;
-    $('verdict').textContent = r.verdict;
+    $('verdict').textContent = tx(r.verdict, r.verdictEn);
     var framesN = state.ds && state.ds.frames ? state.ds.frames.length : null;
-    $('metaLine').textContent = (m.name || r.dataset || '—') + ' · ' + (m.format || '') +
+    $('metaLine').textContent = (m.name || r.dataset || '—') + ' · ' + tx(m.format, m.formatEn) +
       (framesN != null ? ' · ' + framesN + (lang === 'zh' ? ' 帧 · ' : ' frames · ') : '') +
       (m.durationUs != null ? (m.durationUs / RO.demo.US).toFixed(1) + 's' : '');
     $('stScore').textContent = r.healthScore;
@@ -207,7 +209,7 @@
       ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,7);ctx.fill();
     });
     ctx.font='10px sans-serif';ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.textBaseline='middle';
-    metrics.forEach(function (m,i){var p=pt(i,R+18);ctx.fillText(m.name,p[0],p[1]);});
+    metrics.forEach(function (m,i){var p=pt(i,R+18);ctx.fillText(tx(m.name, m.nameEn),p[0],p[1]);});
   }
 
   // ---------- 指标清单 ----------
@@ -215,22 +217,22 @@
     var box = $('metrics'), html = '';
     state.report.metrics.forEach(function (m) {
       html += '<div class="metric"><div class="metric-head">' +
-        '<span class="metric-dot ' + m.severity + '"></span><span class="metric-name">' + m.name + '</span>' +
+        '<span class="metric-dot ' + m.severity + '"></span><span class="metric-name">' + tx(m.name, m.nameEn) + '</span>' +
         '<span class="metric-score ' + m.severity + '">' + m.score + '</span></div>' +
-        '<div class="metric-sum">' + m.summary + '</div>';
+        '<div class="metric-sum">' + tx(m.summary, m.summaryEn) + '</div>';
       if (rulesOn && global.RO.rules) {
         var rule = global.RO.rules.get(m.id);
         if (rule) {
           html += '<div class="metric-detail"><span class="rule-code">' + rule.code + '</span>' +
-            '<b>' + (lang === 'zh' ? '信号' : 'Signal') + ':</b> ' + rule.signal + ' · ' +
-            '<b>' + (lang === 'zh' ? '阈值' : 'Threshold') + ':</b> ' + rule.threshold + '<br>' +
-            '<b>' + (lang === 'zh' ? '修复' : 'Fix') + ':</b> ' + rule.fix + '<br>' +
+            '<b>' + (lang === 'zh' ? '信号' : 'Signal') + ':</b> ' + tx(rule.signal, rule.signalEn) + ' · ' +
+            '<b>' + (lang === 'zh' ? '阈值' : 'Threshold') + ':</b> ' + tx(rule.threshold, rule.thresholdEn) + '<br>' +
+            '<b>' + (lang === 'zh' ? '修复' : 'Fix') + ':</b> ' + tx(rule.fix, rule.fixEn) + '<br>' +
             '<span class="rule-topics">' + rule.topics.join('  ') + '</span></div>';
         }
       }
       m.findings.forEach(function (f) {
         var tm = f.timeUs != null ? (f.timeUs / RO.demo.US).toFixed(2) + 's' : '—';
-        html += '<div class="finding" data-frame="' + (f.frame != null ? f.frame : '') + '"><span class="ft">' + tm + '</span>' + f.message + '</div>';
+        html += '<div class="finding" data-frame="' + (f.frame != null ? f.frame : '') + '"><span class="ft">' + tm + '</span>' + tx(f.message, f.messageEn) + '</div>';
       });
       html += '</div>';
     });
@@ -394,8 +396,8 @@
     if (state.report && global.RO.rules) {
       state.report.metrics.forEach(function (m) {
         var r = global.RO.rules.get(m.id);
-        if (r) note.innerHTML += '<div class="rule-row"><span class="rule-code">' + r.code + '</span><b>' + m.name + '</b> — ' +
-          r.why + '<br><span class="rule-fix">' + (lang === 'zh' ? '修复' : 'Fix') + ': ' + r.fix + '</span> ' +
+        if (r) note.innerHTML += '<div class="rule-row"><span class="rule-code">' + r.code + '</span><b>' + tx(m.name, m.nameEn) + '</b> — ' +
+          tx(r.why, r.whyEn) + '<br><span class="rule-fix">' + (lang === 'zh' ? '修复' : 'Fix') + ': ' + tx(r.fix, r.fixEn) + '</span> ' +
           '<span class="rule-topics">' + r.topics.join(' ') + '</span></div>';
       });
     }
@@ -470,7 +472,7 @@
     d.perMetric.forEach(function (m) {
       var dcls = m.delta > 0 ? 'delta-up' : m.delta < 0 ? 'delta-down' : 'delta-flat';
       var ds = (m.delta > 0 ? '+' : '') + m.delta;
-      h += '<tr><td class="dname">' + m.name + '</td><td>' + m.baselineScore + '</td><td>' + m.candidateScore + '</td>' +
+      h += '<tr><td class="dname">' + tx(m.name, m.nameEn) + '</td><td>' + m.baselineScore + '</td><td>' + m.candidateScore + '</td>' +
         '<td class="' + dcls + '">' + ds + '</td><td class="' + dcls + '">' + t('t.state.' + m.status) + '</td></tr>';
     });
     h += '</tbody></table>';

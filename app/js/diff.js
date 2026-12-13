@@ -75,6 +75,7 @@
       return {
         id: id,
         name: (c || b).name,
+        nameEn: (c || b).nameEn || (c || b).name,
         baselineScore: bs,
         candidateScore: cs,
         delta: delta,
@@ -131,16 +132,20 @@
       newCriticalCount: newCritical.length,
       verdict: verdict,
       passed: passed,
-      reasons: buildReasons(scoreRegressed, regressions, criticalRegressed, scoreDelta)
+      reasons: buildReasons(scoreRegressed, regressions, criticalRegressed, scoreDelta, false),
+      reasonsEn: buildReasons(scoreRegressed, regressions, criticalRegressed, scoreDelta, true)
     };
   }
 
-  function buildReasons(scoreRegressed, regressions, criticalRegressed, scoreDelta) {
+  function buildReasons(scoreRegressed, regressions, criticalRegressed, scoreDelta, en) {
     var r = [];
-    if (scoreRegressed) r.push('总分下降 ' + Math.abs(scoreDelta) + ' 分');
-    regressions.forEach(function (m) { r.push(m.name + ' 下降 ' + Math.abs(m.delta) + ' 分'); });
-    if (criticalRegressed) r.push('新增 critical 级问题');
-    if (!r.length) r.push('未检测到显著回归');
+    function mn(m) { return en ? (m.nameEn || m.name) : m.name; }
+    if (scoreRegressed) r.push(en ? ('Total score dropped by ' + Math.abs(scoreDelta)) : ('总分下降 ' + Math.abs(scoreDelta) + ' 分'));
+    regressions.forEach(function (m) {
+      r.push(en ? (mn(m) + ' dropped by ' + Math.abs(m.delta)) : (mn(m) + ' 下降 ' + Math.abs(m.delta) + ' 分'));
+    });
+    if (criticalRegressed) r.push(en ? 'New critical-severity issues' : '新增 critical 级问题');
+    if (!r.length) r.push(en ? 'No significant regression detected' : '未检测到显著回归');
     return r;
   }
 
