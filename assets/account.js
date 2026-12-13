@@ -30,7 +30,8 @@
       signedInAs: 'Signed in as', downloadErr: 'Download failed — your plan may not include this pack.',
       upgradeHintFree: 'Upgrade to Pro to unlock calibrated rule packs you can drop into the checker.',
       upgradeHintPaid: 'Thanks for subscribing. Your packs download as JSON you can load into the checker.',
-      signedOut: 'Signed out.'
+      signedOut: 'Signed out.',
+      linkExpired: 'That sign-in link has expired or was already used. Enter your email to get a fresh one.'
     },
     zh: {
       loginTitle: '登录', loginSub: '输入邮箱，我们会发送一次性登录链接，无需密码。',
@@ -49,7 +50,8 @@
       signedInAs: '已登录', downloadErr: '下载失败——当前方案可能不包含该规则包。',
       upgradeHintFree: '升级到 Pro 解锁可导入体检工具的校准规则包。',
       upgradeHintPaid: '感谢订阅。规则包以 JSON 下载，可直接导入体检工具。',
-      signedOut: '已退出登录。'
+      signedOut: '已退出登录。',
+      linkExpired: '登录链接已失效或已被使用，请重新输入邮箱获取新的链接。'
     }
   };
 
@@ -231,7 +233,16 @@
       history.replaceState(null, '', location.pathname);
     }
     applyLang();
-    if (!getToken()) { showLogin(); return; }
+    var errParam = '';
+    try { errParam = (new URLSearchParams(location.search).get('err') || '').toLowerCase(); } catch (_) {}
+    if (!getToken()) {
+      showLogin();
+      if (errParam === 'expired') {
+        setMsg($('loginMsg'), t('linkExpired'), true);
+        $('emailInput').focus();
+      }
+      return;
+    }
     try {
       var out = await api('/me');
       if (out.res.ok && out.data && out.data.ok) {

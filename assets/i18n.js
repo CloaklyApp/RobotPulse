@@ -156,7 +156,8 @@
       'refund.h7': '6. Contact', 'refund.p7': 'Questions about a charge? Reach us at <a href="mailto:support@robotpulse.ai">support@robotpulse.ai</a>.',
 
       'success.h1': 'Thank you for subscribing.',
-      'success.p': 'Your RobotPulse subscription is being activated. If you don\'t receive an access email within a few minutes, contact us and we\'ll sort it out right away.',
+      'success.p': 'Your subscription is active. Sign in with the email you used at checkout to see your plan and download your rule packs.',
+      'success.btnAccount': 'Go to your account',
       'success.btn': 'Back to RobotPulse', 'success.help': 'Need help?', 'success.contact': 'Contact support'
     },
 
@@ -306,7 +307,8 @@
       'refund.h7': '6. 联系', 'refund.p7': '对扣款有疑问？联系我们：<a href="mailto:support@robotpulse.ai">support@robotpulse.ai</a>。',
 
       'success.h1': '感谢你的订阅。',
-      'success.p': '你的 RobotPulse 订阅正在开通。如果几分钟内没收到开通邮件，请联系我们，我们会立刻处理。',
+      'success.p': '订阅已生效。用结账时填写的邮箱登录，就能看到当前方案并下载规则包。',
+      'success.btnAccount': '进入我的账户',
       'success.btn': '返回 RobotPulse', 'success.help': '需要帮助？', 'success.contact': '联系支持'
     }
   };
