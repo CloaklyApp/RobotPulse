@@ -33,8 +33,10 @@
       signedOut: 'Signed out.',
       linkExpired: 'That sign-in link has expired or was already used. Enter your email to get a fresh one.',
       googleBtn: 'Continue with Google',
+      githubBtn: 'Continue with GitHub',
       orText: 'or',
-      googleErr: 'Google sign-in did not complete. Try again, or use an email link below.'
+      googleErr: 'Google sign-in did not complete. Try again, or use an email link below.',
+      githubErr: 'GitHub sign-in did not complete. Try again, or use an email link below.'
     },
     zh: {
       loginTitle: '登录', loginSub: '输入邮箱，我们会发送一次性登录链接，无需密码。',
@@ -56,8 +58,10 @@
       signedOut: '已退出登录。',
       linkExpired: '登录链接已失效或已被使用，请重新输入邮箱获取新的链接。',
       googleBtn: '用 Google 账号继续',
+      githubBtn: '用 GitHub 账号继续',
       orText: '或',
-      googleErr: 'Google 登录未完成，请重试，或改用下方的邮箱链接。'
+      googleErr: 'Google 登录未完成，请重试，或改用下方的邮箱链接。',
+      githubErr: 'GitHub 登录未完成，请重试，或改用下方的邮箱链接。'
     }
   };
 
@@ -85,6 +89,7 @@
     $('logoutBtn').textContent = L.logoutBtn;
     $('packEmpty').textContent = L.empty;
     var gbt = $('googleBtnText'); if (gbt) gbt.textContent = L.googleBtn;
+    var ghbt = $('githubBtnText'); if (ghbt) ghbt.textContent = L.githubBtn;
     var ort = $('orText'); if (ort) ort.textContent = L.orText;
     var tb = $('langToggle'); if (tb) tb.textContent = lang() === 'zh' ? 'EN' : '中文';
     // Re-render dynamic parts under new language.
@@ -232,12 +237,12 @@
     applyLang();
   });
 
-  // Google sign-in is only shown once the Worker has OAuth credentials configured.
-  function setupGoogle() {
-    var btn = $('googleBtn');
+  // Social sign-in buttons only appear once the Worker has OAuth credentials configured.
+  function setupOAuth(id, provider) {
+    var btn = $(id);
     if (!btn || !API) return;
-    btn.href = API + '/auth/google/start';
-    fetch(API + '/auth/google/status')
+    btn.href = API + '/auth/' + provider + '/start';
+    fetch(API + '/auth/' + provider + '/status')
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.available) {
@@ -257,7 +262,8 @@
       history.replaceState(null, '', location.pathname);
     }
     applyLang();
-    setupGoogle();
+    setupOAuth('googleBtn', 'google');
+    setupOAuth('githubBtn', 'github');
     var errParam = '';
     try { errParam = (new URLSearchParams(location.search).get('err') || '').toLowerCase(); } catch (_) {}
     if (!getToken()) {
@@ -267,6 +273,8 @@
         $('emailInput').focus();
       } else if (errParam === 'google') {
         setMsg($('loginMsg'), t('googleErr'), true);
+      } else if (errParam === 'github') {
+        setMsg($('loginMsg'), t('githubErr'), true);
       }
       return;
     }
