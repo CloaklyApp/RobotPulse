@@ -31,7 +31,10 @@
       upgradeHintFree: 'Upgrade to Pro to unlock calibrated rule packs you can drop into the checker.',
       upgradeHintPaid: 'Thanks for subscribing. Your packs download as JSON you can load into the checker.',
       signedOut: 'Signed out.',
-      linkExpired: 'That sign-in link has expired or was already used. Enter your email to get a fresh one.'
+      linkExpired: 'That sign-in link has expired or was already used. Enter your email to get a fresh one.',
+      googleBtn: 'Continue with Google',
+      orText: 'or',
+      googleErr: 'Google sign-in did not complete. Try again, or use an email link below.'
     },
     zh: {
       loginTitle: '登录', loginSub: '输入邮箱，我们会发送一次性登录链接，无需密码。',
@@ -51,7 +54,10 @@
       upgradeHintFree: '升级到 Pro 解锁可导入体检工具的校准规则包。',
       upgradeHintPaid: '感谢订阅。规则包以 JSON 下载，可直接导入体检工具。',
       signedOut: '已退出登录。',
-      linkExpired: '登录链接已失效或已被使用，请重新输入邮箱获取新的链接。'
+      linkExpired: '登录链接已失效或已被使用，请重新输入邮箱获取新的链接。',
+      googleBtn: '用 Google 账号继续',
+      orText: '或',
+      googleErr: 'Google 登录未完成，请重试，或改用下方的邮箱链接。'
     }
   };
 
@@ -78,6 +84,8 @@
     $('upgradeBtn').textContent = L.upgradeBtn;
     $('logoutBtn').textContent = L.logoutBtn;
     $('packEmpty').textContent = L.empty;
+    var gbt = $('googleBtnText'); if (gbt) gbt.textContent = L.googleBtn;
+    var ort = $('orText'); if (ort) ort.textContent = L.orText;
     var tb = $('langToggle'); if (tb) tb.textContent = lang() === 'zh' ? 'EN' : '中文';
     // Re-render dynamic parts under new language.
     if (state.me) renderAccount();
@@ -224,6 +232,17 @@
     applyLang();
   });
 
+  // Google sign-in is only shown once the Worker has OAuth credentials configured.
+  function setupGoogle() {
+    var btn = $('googleBtn');
+    if (!btn || !API) return;
+    btn.href = API + '/auth/google/start';
+    fetch(API + '/auth/google/status')
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.available) btn.classList.remove('hidden'); })
+      .catch(function () {});
+  }
+
   // On load: capture token from hash (magic-link redirect), then verify session.
   (async function init() {
     var hash = location.hash || '';
@@ -233,6 +252,7 @@
       history.replaceState(null, '', location.pathname);
     }
     applyLang();
+    setupGoogle();
     var errParam = '';
     try { errParam = (new URLSearchParams(location.search).get('err') || '').toLowerCase(); } catch (_) {}
     if (!getToken()) {
@@ -240,6 +260,8 @@
       if (errParam === 'expired') {
         setMsg($('loginMsg'), t('linkExpired'), true);
         $('emailInput').focus();
+      } else if (errParam === 'google') {
+        setMsg($('loginMsg'), t('googleErr'), true);
       }
       return;
     }
