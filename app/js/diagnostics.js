@@ -292,6 +292,9 @@
         verdict: rep.verdict,
         verdictEn: rep.verdictEn,
         topIssues: topIssues,
+        // 缺陷特征向量：6 维各自的"问题强度"(100 - score)，供本地相似片段检索用。
+        // 用问题构成而非总分做相似度，才能找到"同类失败"而非"同样高分"。
+        features: rep.metrics.map(function (m) { return 100 - m.score; }),
         keep: keep,
         dropReason: dropReason,
         dropReasonEn: dropReasonEn || null

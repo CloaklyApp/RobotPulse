@@ -40,6 +40,24 @@
       't.epKeep':'kept','t.epDrop':'rejected','t.epSummary':'{0}/{1} clips usable · {2}% of frames kept',
       't.epExported':'Clean dataset manifest exported','t.epNoData':'Load data first',
       't.epFrame':'frames',
+      // industry benchmark
+      't.benchTitle':'Industry benchmark','t.benchImport':'Import baseline',
+      't.benchIllus':'Illustrative data — import a real benchmark for meaningful percentiles',
+      't.benchReal':'Real baseline · {0} samples','t.benchOverall':'Your score sits at the {0}th percentile',
+      't.benchImportOk':'Baseline imported','t.benchImportBad':'Invalid benchmark file',
+      't.benchReset':'Use reference','t.benchSource':'source',
+      // policy outcome
+      't.policyTitle':'Does data quality pay off?','t.policyDemo':'Run demo','t.policyImport':'Import outcomes',
+      't.policyTip':'Compare task success between a policy trained on rejected clips vs kept clips. Demo uses an illustrative proxy; import your own evaluation data for a real conclusion.',
+      't.policyLow':'Rejected-data policy','t.policyHigh':'Kept-data policy','t.policyGain':'Relative gain',
+      't.policyEffect':'Effect size (Cohen’s d)','t.policyNeed':'Load data & grade clips first',
+      't.policyImportOk':'Outcomes compared','t.policyImportBad':'Invalid outcomes file',
+      't.policyIllus':'Illustrative proxy — not real training results',
+      // similarity search
+      't.simTitle':'Repeated failure patterns','t.simClear':'Clear',
+      't.simClusters':'{0} recurring pattern(s) across rejected clips',
+      't.simFor':'Clips similar to {0}','t.simShared':'shared defect','t.simBack':'Back to patterns',
+      't.simNone':'No recurring pattern detected',
       't.batchQuota':'Free plan: up to 2 files per batch',
       't.batchQuotaPro':'Pro plan: up to 50 files per batch',
       't.batchQuotaTeam':'Team plan: unlimited files per batch',
@@ -114,6 +132,24 @@
       't.epKeep':'保留','t.epDrop':'剔除','t.epSummary':'{0}/{1} 段可用 · 保留 {2}% 帧',
       't.epExported':'干净数据集清单已导出','t.epNoData':'请先载入数据',
       't.epFrame':'帧',
+      // 行业对标
+      't.benchTitle':'行业对标分位','t.benchImport':'导入基准',
+      't.benchIllus':'示例数据——导入真实基准后分位才有参考意义',
+      't.benchReal':'真实基准 · {0} 个样本','t.benchOverall':'你的总分处于第 {0} 百分位',
+      't.benchImportOk':'基准已导入','t.benchImportBad':'基准文件格式无效',
+      't.benchReset':'用参考分布','t.benchSource':'来源',
+      // 策略效果对照
+      't.policyTitle':'数据质量真的有用吗？','t.policyDemo':'运行演示','t.policyImport':'导入评估结果',
+      't.policyTip':'对比"用被剔除片段训练"与"用保留片段训练"的策略任务成功率。演示为说明性代理指标；导入你自己的评估数据才可得到有效结论。',
+      't.policyLow':'低质数据策略','t.policyHigh':'优质数据策略','t.policyGain':'相对提升',
+      't.policyEffect':'效应量（Cohen’s d）','t.policyNeed':'请先载入数据并完成逐段分级',
+      't.policyImportOk':'对照完成','t.policyImportBad':'评估结果文件格式无效',
+      't.policyIllus':'说明性代理指标——非真实训练结果',
+      // 相似检索
+      't.simTitle':'重复出现的失败模式','t.simClear':'清除',
+      't.simClusters':'被剔除片段中有 {0} 类反复出现的模式',
+      't.simFor':'与 {0} 相似的片段','t.simShared':'共同缺陷','t.simBack':'返回模式列表',
+      't.simNone':'未发现重复模式',
       't.batchQuota':'免费方案：每批最多 2 个文件',
       't.batchQuotaPro':'Pro 方案：每批最多 50 个文件',
       't.batchQuotaTeam':'Team 方案：批量文件数不限',
@@ -204,7 +240,7 @@
     state.engine = new RO.ReplayEngine({
       dataset: ds, imageCanvas: $('imgCanvas'), cloudCanvas: $('cloudCanvas'), chartCanvas: $('chartCanvas'), onFrame: updateTransport
     });
-    renderBanner(); renderRadar(); renderMetrics(); renderEpisodes(); renderTimeline();
+    renderBanner(); renderRadar(); renderMetrics(); renderEpisodes(); renderBenchmark(); renderTimeline();
     state.engine.seek(0);
     toast(t('r.loaded') + ': ' + ds.meta.name);
   }
@@ -214,6 +250,14 @@
   function planLabel() {
     var p = global.RO.ent ? global.RO.ent.plan() : 'free';
     return t(p === 'team' ? 't.planTeam' : p === 'pro' ? 't.planPro' : 't.planFree');
+  }
+  // Pro-level capability check: server-declared flags when available, plan fallback otherwise.
+  function proFeature(key) {
+    var ent = global.RO.ent;
+    if (!ent) return false;
+    if (ent.can && ent.state.ready && ent.state.role !== 'viewer') return ent.can(key);
+    var p = ent.plan();
+    return p === 'pro' || p === 'team';
   }
   function applyEntitlement() {
     var ent = global.RO.ent;
@@ -235,8 +279,9 @@
     refreshSignButton();
     var clean = $('btnCleanExport');
     if (clean) {
-      clean.classList.toggle('locked', !(plan === 'pro' || plan === 'team'));
-      clean.title = (plan === 'pro' || plan === 'team') ? '' : t('t.epExportLocked');
+      var canClean = proFeature('clean');
+      clean.classList.toggle('locked', !canClean);
+      clean.title = canClean ? '' : t('t.epExportLocked');
     }
   }
   function refreshRuleSource() {
@@ -248,7 +293,7 @@
   function refreshSignButton() {
     var btn = $('btnSign'); if (!btn) return;
     var plan = global.RO.ent ? global.RO.ent.plan() : 'free';
-    var can = plan === 'pro' || plan === 'team';
+    var can = proFeature('sign');
     btn.classList.toggle('locked', !can);
     btn.title = can ? '' : t('t.signFail');
   }
@@ -277,8 +322,7 @@
   function signedExport() {
     if (!state.report) { toast(t('t.signNoData'), true); return; }
     var ent = global.RO.ent;
-    var plan = ent ? ent.plan() : 'free';
-    if (plan !== 'pro' && plan !== 'team') { toast(t('t.signFail'), true); return; }
+    if (!proFeature('sign')) { toast(t('t.signFail'), true); return; }
     var report = JSON.parse(JSON.stringify(state.report));
     ent.signReport(report).then(function (sig) {
       report.signature = sig;
@@ -435,7 +479,7 @@
       var color = e.healthScore >= 90 ? '#22d3a6' : e.healthScore >= 75 ? '#f5a623' : '#ef4444';
       var why = e.keep ? (t('t.epKeep') + ' · ' + e.grade)
         : (e.topIssues.length ? tx(e.topIssues[0].name, e.topIssues[0].nameEn) : t('t.epDrop'));
-      html += '<div class="episode ' + cls + '" data-frame="' + e.startFrame + '" title="' +
+      html += '<div class="episode ' + cls + '" data-frame="' + e.startFrame + '" data-index="' + e.index + '" title="' +
         (e.dropReason ? (tx(e.dropReason, e.dropReasonEn)) : (e.grade + ' · ' + fmt('t.epFrame', e.frameCount) + ' ' + t('t.epFrame'))) + '">' +
         '<span class="ep-id">' + e.id + '</span>' +
         '<span class="ep-bar"><i style="width:' + e.healthScore + '%;background:' + color + '"></i></span>' +
@@ -447,8 +491,11 @@
       el.onclick = function () {
         var v = el.getAttribute('data-frame');
         if (v !== '' && state.engine) { state.engine.pause(); state.engine.seek(parseInt(v, 10)); toast(t('r.located') + ' ' + v); }
+        var idx = parseInt(el.getAttribute('data-index'), 10);
+        if (!isNaN(idx)) renderSimFor(idx);
       };
     });
+    renderSimClusters();
     var kept = eps.filter(function (e) { return e.keep; }).length;
     var totalFrames = eps.reduce(function (s, e) { return s + e.frameCount; }, 0);
     var keptFrames = eps.filter(function (e) { return e.keep; }).reduce(function (s, e) { return s + e.frameCount; }, 0);
@@ -464,8 +511,8 @@
   }
   function exportCleanSet() {
     if (!state.ds || !state.episodes.length) { toast(t('t.epNoData'), true); return; }
-    var ent = global.RO.ent, plan = ent ? ent.plan() : 'free';
-    if (plan !== 'pro' && plan !== 'team') { toast(t('t.epExportLocked'), true); return; }
+    var ent = global.RO.ent;
+    if (!proFeature('clean')) { toast(t('t.epExportLocked'), true); return; }
     var sel = global.RO.diagnostics.buildCleanSelection(state.ds, state.episodes, state.epThreshold);
     // 报告签名：对清单摘要签名（仍只上传哈希，不泄露数据）
     var payload = JSON.parse(JSON.stringify(sel));
@@ -482,6 +529,146 @@
     download('clean-selection-' + (state.ds.meta.name || 'dataset').replace(/\W/g, '_') + '.json',
       JSON.stringify(payload, null, 2), 'application/json');
     toast(t('t.epExported'));
+  }
+
+  // ---------- 行业对标分位 ----------
+  function renderBenchmark() {
+    var body = $('benchBody'), note = $('benchNote'); if (!body) return;
+    if (!global.RO.benchmark || !state.report) { body.innerHTML = '—'; return; }
+    var cmp = global.RO.benchmark.compare(state.report);
+    if (!cmp) { body.innerHTML = '—'; return; }
+    if (note) {
+      note.textContent = cmp.benchmark.illustrative ? t('t.benchIllus')
+        : fmt('t.benchReal', cmp.benchmark.sampleCount);
+      note.classList.toggle('illus', cmp.benchmark.illustrative);
+    }
+    var overall = cmp.overall;
+    var html = '<div class="bench-overall"><span class="bo-score">' + overall.score + '</span>' +
+      '<span class="bo-pct">P' + overall.percentile + '</span>' +
+      '<span class="bo-label">' + fmt('t.benchOverall', overall.percentile) + '</span></div>';
+    html += '<div class="bench-dims">';
+    cmp.dimensions.forEach(function (d) {
+      html += '<div class="bench-dim"><span class="bd-name">' + tx(d.name, d.nameEn) + '</span>' +
+        '<span class="bd-bar"><i style="width:' + d.percentile + '%"></i></span>' +
+        '<span class="bd-pct">P' + d.percentile + '</span></div>';
+    });
+    html += '</div>';
+    body.innerHTML = html;
+  }
+  function importBenchmark(file) {
+    if (!file || !global.RO.benchmark) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var obj;
+      try { obj = JSON.parse(reader.result); } catch (e) { toast(t('t.benchImportBad'), true); return; }
+      var v = global.RO.benchmark.validate(obj);
+      if (!v.ok) { toast(t('t.benchImportBad'), true); return; }
+      obj.source = obj.source || 'local-import';
+      obj.label = obj.label || ('Imported baseline (' + v.count + ' samples)');
+      obj.labelZh = obj.labelZh || ('导入基准（' + v.count + ' 个样本）');
+      if (!global.RO.benchmark.save(obj)) { toast(t('t.benchImportBad'), true); return; }
+      if (state.report) renderBenchmark();
+      toast(t('t.benchImportOk'));
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- policy-outcome 对照验证 ----------
+  function renderPolicy(result) {
+    var body = $('policyBody'); if (!body) return;
+    if (!result) { body.innerHTML = '<div class="policy-empty">' + t('t.policyNeed') + '</div>'; return; }
+    var gainPct = Math.round(result.relativeGain * 100);
+    var pos = result.relativeGain >= 0;
+    var d = result.cohensD;
+    var html = '<div class="policy-grid">' +
+      '<div class="pcard low"><span class="pc-tag">' + t('t.policyLow') + '</span>' +
+        '<span class="pc-val">' + result.lowQuality.mean.toFixed(1) + '%</span>' +
+        '<span class="pc-sub">n=' + result.lowQuality.n + ' · ±' + result.lowQuality.sd.toFixed(1) + '</span></div>' +
+      '<div class="pcard high"><span class="pc-tag">' + t('t.policyHigh') + '</span>' +
+        '<span class="pc-val">' + result.highQuality.mean.toFixed(1) + '%</span>' +
+        '<span class="pc-sub">n=' + result.highQuality.n + ' · ±' + result.highQuality.sd.toFixed(1) + '</span></div>' +
+      '</div>' +
+      '<div class="policy-gain ' + (pos ? 'up' : 'down') + '"><span class="pg-tag">' + t('t.policyGain') + '</span>' +
+        '<span class="pg-val">' + (pos ? '+' : '') + gainPct + '%</span>' +
+        '<span class="pg-eff">' + t('t.policyEffect') + ': ' + d.toFixed(2) + ' · ' + tx(result.interpretation.en, result.interpretation.zh) + '</span></div>';
+    if (result.demo) html += '<div class="policy-illus">' + t('t.policyIllus') + '</div>';
+    body.innerHTML = html;
+  }
+  function runPolicyDemo() {
+    if (!global.RO.policy || !state.episodes.length) { toast(t('t.policyNeed'), true); return; }
+    var r = global.RO.policy.demoCompare(state.episodes, 12);
+    renderPolicy(r);
+  }
+  function importPolicy(file) {
+    if (!file || !global.RO.policy) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var obj;
+      try { obj = JSON.parse(reader.result); } catch (e) { toast(t('t.policyImportBad'), true); return; }
+      // 接受 { low: [...], high: [...] } 或 { rejected: [...], kept: [...] }
+      var a = obj.low || obj.rejected, b = obj.high || obj.kept;
+      var r = global.RO.policy.compare(a, b);
+      if (!r) { toast(t('t.policyImportBad'), true); return; }
+      renderPolicy(r);
+      toast(t('t.policyImportOk'));
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- 本地相似失败场景检索 ----------
+  function renderSimClusters() {
+    var body = $('simFindBody'), title = $('simFindTitle'), clear = $('btnSimClear');
+    if (!body || !global.RO.similarity) return;
+    if (title) title.textContent = t('t.simTitle');
+    if (clear) clear.hidden = true;
+    var groups = global.RO.similarity.clusters(state.episodes, 0.9);
+    if (!groups.length) { body.innerHTML = '<div class="sim-empty">' + t('t.simNone') + '</div>'; return; }
+    var html = '<div class="sim-lead">' + fmt('t.simClusters', groups.length) + '</div>';
+    groups.slice(0, 6).forEach(function (g) {
+      var issueNames = g.issues.map(function (id) {
+        var rule = (global.RO.rules && global.RO.rules.get(id));
+        return tx(rule ? rule.name : id, rule ? rule.nameEn : id);
+      }).join(' + ');
+      html += '<div class="sim-row" data-members="' + g.members.join(',') + '">' +
+        '<span class="sim-count">×' + g.ids.length + '</span>' +
+        '<span class="sim-issues">' + issueNames + '</span>' +
+        '<span class="sim-ids">' + g.ids.slice(0, 4).join(' ') + (g.ids.length > 4 ? '…' : '') + '</span></div>';
+    });
+    body.innerHTML = html;
+    body.querySelectorAll('.sim-row').forEach(function (el) {
+      el.onclick = function () {
+        var members = el.getAttribute('data-members').split(',').map(function (x) { return parseInt(x, 10); });
+        renderSimList(members, t('t.simTitle'));
+      };
+    });
+  }
+  function renderSimFor(idx) {
+    var ep = state.episodes[idx]; if (!ep || !global.RO.similarity) return;
+    var sims = global.RO.similarity.similar(state.episodes, idx, 6);
+    var members = [idx].concat(sims.map(function (s) { return s.index; }));
+    renderSimList(members, fmt('t.simFor', ep.id));
+  }
+  function renderSimList(members, heading) {
+    var body = $('simFindBody'), title = $('simFindTitle'), clear = $('btnSimClear');
+    if (!body) return;
+    if (title) title.textContent = heading;
+    if (clear) clear.hidden = false;
+    var html = '';
+    members.forEach(function (i) {
+      var e = state.episodes[i]; if (!e) return;
+      var why = e.topIssues.length ? tx(e.topIssues[0].name, e.topIssues[0].nameEn) : (e.keep ? t('t.epKeep') : e.grade);
+      html += '<div class="sim-row" data-frame="' + e.startFrame + '">' +
+        '<span class="sim-count ' + (e.keep ? 'ok' : '') + '">' + (e.keep ? '✓' : '✕') + '</span>' +
+        '<span class="sim-issues">' + e.id + ' · ' + why + '</span>' +
+        '<span class="sim-ids">P' + e.healthScore + '</span></div>';
+    });
+    body.innerHTML = html;
+    body.querySelectorAll('.sim-row').forEach(function (el) {
+      el.onclick = function () {
+        var v = el.getAttribute('data-frame');
+        if (v !== null && state.engine) { state.engine.pause(); state.engine.seek(parseInt(v, 10)); toast(t('r.located') + ' ' + v); }
+      };
+    });
   }
 
   // ---------- 时间轴 ----------
@@ -818,6 +1005,16 @@
     $('btnSign').onclick = signedExport;
     if ($('epThresh')) $('epThresh').oninput = onEpThreshold;
     if ($('btnCleanExport')) $('btnCleanExport').onclick = exportCleanSet;
+    if ($('btnImportBench') && $('benchFile')) {
+      $('btnImportBench').onclick = function () { $('benchFile').click(); };
+      $('benchFile').onchange = function (e) { if (e.target.files.length) importBenchmark(e.target.files[0]); };
+    }
+    if ($('btnSimClear')) $('btnSimClear').onclick = renderSimClusters;
+    if ($('btnPolicyDemo')) $('btnPolicyDemo').onclick = runPolicyDemo;
+    if ($('btnPolicyImport') && $('policyFile')) {
+      $('btnPolicyImport').onclick = function () { $('policyFile').click(); };
+      $('policyFile').onchange = function (e) { if (e.target.files.length) importPolicy(e.target.files[0]); };
+    }
     $('btnPack').onclick = loadRulePack;
     $('btnExportMcap').onclick = exportMcap;
     $('btnRecoverDemo').onclick = recoverDemo;
@@ -846,7 +1043,7 @@
     // 语言切换统一由 lang.js 的下拉框派发事件驱动
     document.addEventListener('robotpulse:langchange', function (e) {
       var next = e.detail && e.detail.lang;
-      if (next && next !== lang) { lang = next; applyLang(); applyEntitlement(); }
+      if (next && next !== lang) { lang = next; applyLang(); applyEntitlement(); if (state.ds) { renderEpisodes(); renderBenchmark(); } }
     });
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();

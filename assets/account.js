@@ -17,7 +17,8 @@
       loginTitle: 'Sign in', loginSub: "Enter your email and we'll send you a one-time sign-in link. No password.",
       sendBtn: 'Send link', emailPh: 'you@company.com',
       loginNote: 'Your account manages your subscription, devices and rule-pack downloads.',
-      acctTitle: 'Your account', kPlan: 'Plan', kPacks: 'Rule packs', packsTitle: 'Rule packs',
+      acctTitle: 'Your account', kPlan: 'Plan', kRole: 'Seat role', kPacks: 'Rule packs', packsTitle: 'Rule packs',
+      roleViewer: 'Viewer — inspect only', roleDeveloper: 'Developer — full access', roleAdmin: 'Admin — team owner',
       upgradeBtn: 'Upgrade', logoutBtn: 'Sign out',
       empty: 'No rule packs yet. Upgrade to Pro to unlock the dynamic rule pack.',
       packProName: 'Dynamic rule pack', packProDesc: 'Field-calibrated thresholds, continuously updated from opt-in feedback.',
@@ -42,7 +43,8 @@
       loginTitle: '登录', loginSub: '输入邮箱，我们会发送一次性登录链接，无需密码。',
       sendBtn: '发送链接', emailPh: 'you@company.com',
       loginNote: '账户用于管理订阅、设备与规则包下载。',
-      acctTitle: '我的账户', kPlan: '方案', kPacks: '规则包', packsTitle: '规则包',
+      acctTitle: '我的账户', kPlan: '方案', kRole: '席位角色', kPacks: '规则包', packsTitle: '规则包',
+      roleViewer: '查看者——仅查看', roleDeveloper: '开发者——完整权限', roleAdmin: '管理员——团队所有者',
       upgradeBtn: '升级', logoutBtn: '退出登录',
       empty: '暂无规则包。升级到 Pro 解锁动态规则包。',
       packProName: '动态规则包', packProDesc: '依据 opt-in 反馈持续校准的现场阈值。',
@@ -82,6 +84,7 @@
     $('loginNote').textContent = L.loginNote;
     $('acctTitle').textContent = L.acctTitle;
     $('kPlan').textContent = L.kPlan;
+    if ($('kRole')) $('kRole').textContent = L.kRole;
     $('kPacks').textContent = L.kPacks;
     $('packsTitle').textContent = L.packsTitle;
     $('upgradeBtn').textContent = L.upgradeBtn;
@@ -132,6 +135,10 @@
     var planLabel = me.plan === 'team' ? t('planTeam') : me.plan === 'pro' ? t('planPro') : t('planFree');
     $('planBadge').textContent = planLabel.toUpperCase();
     $('vPlan').textContent = planLabel;
+    if ($('vRole')) {
+      var role = me.role || (me.plan === 'team' ? 'admin' : me.plan === 'pro' ? 'developer' : 'viewer');
+      $('vRole').textContent = t('role' + role.charAt(0).toUpperCase() + role.slice(1));
+    }
     var packs = me.packs || [];
     $('vPacks').textContent = String(packs.length);
     $('upgradeHint').textContent = me.plan === 'free' ? t('upgradeHintFree') : t('upgradeHintPaid');

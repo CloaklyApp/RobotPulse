@@ -96,10 +96,34 @@
       </div>
       <p class="episodes-tip" data-i18n="t.episodesTip">Each clip is scored independently. One critical defect rejects the whole clip, even if the average looks fine.</p>
       <div class="episodes-grid" id="episodesGrid"></div>
+      <div class="simfind" id="simFind">
+        <div class="simfind-head"><span id="simFindTitle" data-i18n="t.simTitle">Repeated failure patterns</span>
+          <button class="btn-mini" id="btnSimClear" data-i18n="t.simClear" hidden>Clear</button></div>
+        <div class="simfind-body" id="simFindBody"></div>
+      </div>
       <div class="episodes-foot">
         <span class="episodes-summary" id="episodesSummary">—</span>
         <button class="btn-mini locked" id="btnCleanExport" data-i18n="t.epExport">Export clean set</button>
       </div>
+    </div>
+    <div class="bench" id="bench">
+      <div class="bench-head">
+        <h4 data-i18n="t.benchTitle">Industry benchmark</h4>
+        <button class="btn-mini" id="btnImportBench" data-i18n="t.benchImport">Import baseline</button>
+        <input type="file" id="benchFile" accept=".json,application/json" hidden>
+      </div>
+      <div class="bench-note" id="benchNote"></div>
+      <div class="bench-body" id="benchBody"></div>
+    </div>
+    <div class="policy" id="policy">
+      <div class="policy-head">
+        <h4 data-i18n="t.policyTitle">Does data quality pay off?</h4>
+        <button class="btn-mini" id="btnPolicyDemo" data-i18n="t.policyDemo">Run demo</button>
+        <button class="btn-mini" id="btnPolicyImport" data-i18n="t.policyImport">Import outcomes</button>
+        <input type="file" id="policyFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="policy-tip" data-i18n="t.policyTip">Compare task success between a policy trained on rejected clips vs kept clips. Demo uses an illustrative proxy; import your own evaluation data for a real conclusion.</p>
+      <div class="policy-body" id="policyBody"></div>
     </div>
   </aside>
 </main>
@@ -191,6 +215,9 @@
 <script src="js/mcap-lite.js"></script>
 <script src="js/demo-data.js"></script>
 <script src="js/diagnostics.js"></script>
+<script src="js/benchmark.js"></script>
+<script src="js/policy.js"></script>
+<script src="js/similarity.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/wasm-core-inline.js"></script>
 <script src="js/wasm-core.js"></script>

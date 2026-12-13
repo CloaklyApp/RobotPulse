@@ -15,7 +15,8 @@
   // 每档的批量分析上限；team 用一个足够大的数表示"不限"
   var BATCH_LIMITS = { free: 2, pro: 50, team: 500 };
 
-  var state = { plan: 'free', packs: [], email: '', ready: false };
+  var state = { plan: 'free', role: 'viewer', packs: [], email: '', ready: false,
+    capabilities: { canBatch: false, canRules: false, canSign: false, canExportClean: false, batchLimit: 2 } };
 
   function token() {
     try { return global.localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
@@ -24,10 +25,30 @@
   function apply(me) {
     if (me && me.ok) {
       state.plan = me.plan === 'team' ? 'team' : me.plan === 'pro' ? 'pro' : 'free';
+      state.role = me.role === 'admin' ? 'admin' : me.role === 'developer' ? 'developer' : 'viewer';
       state.packs = Array.isArray(me.packs) ? me.packs : [];
       state.email = (me.user && me.user.email) || '';
+      // Prefer server-declared capabilities; fall back to plan-derived values.
+      if (me.capabilities && typeof me.capabilities === 'object') {
+        var c = me.capabilities;
+        state.capabilities = {
+          canBatch: !!c.canBatch, canRules: !!c.canRules,
+          canSign: !!c.canSign, canExportClean: !!c.canExportClean,
+          batchLimit: c.batchLimit || state.capabilities.batchLimit
+        };
+      } else {
+        var full = state.plan === 'pro' || state.plan === 'team';
+        state.capabilities = { canBatch: full, canRules: full, canSign: full,
+          canExportClean: full, batchLimit: state.plan === 'team' ? 500 : state.plan === 'pro' ? 50 : 2 };
+      }
     }
     state.ready = true;
+  }
+  function can(key) {
+    // sign / clean export / rules / batch map to capability flags.
+    var map = { sign: 'canSign', clean: 'canExportClean', rules: 'canRules', batch: 'canBatch' };
+    if (map[key]) return !!state.capabilities[map[key]];
+    return false;
   }
 
   function load() {
@@ -46,7 +67,7 @@
   }
 
   function hasPack(id) { return state.packs.indexOf(id) >= 0; }
-  function batchLimit() { return BATCH_LIMITS[state.plan] || BATCH_LIMITS.free; }
+  function batchLimit() { return state.capabilities.batchLimit || BATCH_LIMITS[state.plan] || BATCH_LIMITS.free; }
 
   // 报告签名：本地算 SHA-256，只把摘要发给后端；返回签名块附到报告上。
   async function signReport(report) {
@@ -75,6 +96,9 @@
   RO.ent = {
     state: state, load: load, token: token,
     plan: function () { return state.plan; },
+    role: function () { return state.role; },
+    capabilities: function () { return Object.assign({}, state.capabilities); },
+    can: can,
     packs: function () { return state.packs.slice(); },
     hasPack: hasPack, batchLimit: batchLimit,
     signReport: signReport, API: API, TOKEN_KEY: TOKEN_KEY
