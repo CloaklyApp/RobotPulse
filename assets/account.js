@@ -66,8 +66,7 @@
   };
 
   function lang() {
-    var l = localStorage.getItem('robotpulse-lang');
-    return l === 'zh' ? 'zh' : 'en';
+    return window.RobotPulseLang ? window.RobotPulseLang.get() : (localStorage.getItem('robotpulse-lang') === 'zh' ? 'zh' : 'en');
   }
   function t(key) { var d = DICT[lang()] || DICT.en; return d[key] || DICT.en[key] || key; }
 
@@ -91,7 +90,6 @@
     var gbt = $('googleBtnText'); if (gbt) gbt.textContent = L.googleBtn;
     var ghbt = $('githubBtnText'); if (ghbt) ghbt.textContent = L.githubBtn;
     var ort = $('orText'); if (ort) ort.textContent = L.orText;
-    var tb = $('langToggle'); if (tb) tb.textContent = lang() === 'zh' ? 'EN' : '中文';
     // Re-render dynamic parts under new language.
     if (state.me) renderAccount();
   }
@@ -232,10 +230,8 @@
     setMsg($('loginMsg'), t('signedOut'), false);
   });
 
-  $('langToggle').addEventListener('click', function () {
-    localStorage.setItem('robotpulse-lang', lang() === 'zh' ? 'en' : 'zh');
-    applyLang();
-  });
+  // 语言切换统一由 lang.js 的下拉框派发事件驱动
+  document.addEventListener('robotpulse:langchange', function () { applyLang(); });
 
   // Social sign-in buttons only appear once the Worker has OAuth credentials configured.
   function setupOAuth(id, provider) {

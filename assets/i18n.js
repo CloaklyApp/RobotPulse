@@ -355,15 +355,17 @@
       if (v3 !== k3) els[i].setAttribute('content', v3);
     }
 
-    var toggle = document.getElementById('langToggle');
-    if (toggle) toggle.textContent = t('lang.toggle');
-
     try { localStorage.setItem(KEY, lang); } catch (e) {}
     document.dispatchEvent(new CustomEvent('robotpulse:langchange', { detail: { lang: lang } }));
   }
 
+  // 字典里有没有这个语言；没有则回退英文（新增语言时应在 DICT 补齐）
+  function supports(lang) { return Boolean(DICT[lang]); }
+
   function set(lang) {
-    current = (lang === 'zh') ? 'zh' : 'en';
+    lang = (window.RobotPulseLang ? window.RobotPulseLang.normalize(lang) : (lang === 'zh' ? 'zh' : 'en'));
+    if (!supports(lang)) lang = 'en';
+    current = lang;
     apply();
   }
 
@@ -372,13 +374,14 @@
   window.RobotPulseI18n = { t: t, set: set, get: function () { return current; }, refresh: refresh };
 
   function boot() {
+    // 与统一组件对齐初始语言
+    if (window.RobotPulseLang) current = window.RobotPulseLang.get();
     apply();
-    var toggle = document.getElementById('langToggle');
-    if (toggle) {
-      toggle.addEventListener('click', function () {
-        set(current === 'en' ? 'zh' : 'en');
-      });
-    }
+    // 所有切换都走统一下拉框派发的事件；只在事件里响应，不再绑按钮点击
+    document.addEventListener('robotpulse:langchange', function (e) {
+      var lang = e.detail && e.detail.lang;
+      if (lang && lang !== current) set(lang);
+    });
   }
 
   if (document.readyState === 'loading') {

@@ -17,7 +17,7 @@
   </div>
   <div class="top-actions">
     <span class="pill-local" title="All parsing runs locally in your browser">🔒 <span data-i18n="t.local">Data never leaves your device</span></span>
-    <button class="lang-toggle" id="langToggle" type="button">中文</button>
+    <select class="lang-select" id="langToggle" aria-label="Language"></select>
     <button class="btn" id="btnSample" data-i18n="t.demo">Load demo</button>
     <label class="btn btn-primary file-label"><span data-i18n="t.open">Open .mcap</span><input type="file" id="fileInput" accept=".mcap" multiple hidden></label>
   </div>
@@ -166,6 +166,7 @@
   </div>
 </div>
 
+<script src="../assets/lang.js"></script>
 <script src="js/mcap-lite.js"></script>
 <script src="js/demo-data.js"></script>
 <script src="js/diagnostics.js"></script>

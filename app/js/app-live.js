@@ -110,7 +110,7 @@
       'PASS':'通过','FAIL':'未通过'
     }
   };
-  var lang = 'en';
+  var lang = (global.RobotPulseLang ? global.RobotPulseLang.get() : 'en');
   function t(k) { return (DICT[lang] && DICT[lang][k]) || (DICT.en[k]) || k; }
   // 在双语数据字段间选择：英文模式优先英文字段，缺失则回退中文字段
   function tx(zh, en) { return lang === 'en' ? (en || zh) : (zh || en); }
@@ -126,7 +126,6 @@
     document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
       el.innerHTML = t(el.getAttribute('data-i18n-html'));
     });
-    $('langToggle').textContent = lang === 'en' ? '中文' : 'EN';
     if (state.report) { renderMetrics(); renderBanner(); }
     if (batchResult) renderBatch();
     if (diffResult) renderDiff();
@@ -614,7 +613,6 @@
 
   // ---------- 事件绑定 ----------
   function bind() {
-    $('langToggle').onclick = function () { lang = lang === 'en' ? 'zh' : 'en'; applyLang(); };
     $('btnSample').onclick = loadDemo;
     $('fileInput').onchange = function (e) { handleFiles(e.target.files); };
     $('btnPlay').onclick = function () { if (!state.engine) return; state.engine.toggle(); $('btnPlay').textContent = state.engine.playing ? '❚❚' : '▶'; };
@@ -646,9 +644,16 @@
   }
   function init() {
     bind(); initWasm(); applyLang();
+    // 语言切换统一由 lang.js 的下拉框派发事件驱动
+    document.addEventListener('robotpulse:langchange', function (e) {
+      var next = e.detail && e.detail.lang;
+      if (next && next !== lang) { lang = next; applyLang(); }
+    });
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  global.RO_live = { state: state, loadDemo: loadDemo, setLang: function(l){lang=l;applyLang();} };
+  global.RO_live = { state: state, loadDemo: loadDemo, setLang: function (l) {
+    if (global.RobotPulseLang) global.RobotPulseLang.set(l); else { lang = l; applyLang(); }
+  } };
 })(typeof window !== 'undefined' ? window : globalThis);

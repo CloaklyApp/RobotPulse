@@ -30,6 +30,10 @@ a:hover{text-decoration:underline}
 .btn-nav:hover{background:var(--teal-dim);text-decoration:none}
 .lang-toggle{border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:8px;cursor:pointer;transition:.18s;font-family:inherit;letter-spacing:.3px}
 .lang-toggle:hover{border-color:var(--teal-d);color:var(--teal);background:var(--teal-dim)}
+.lang-select{appearance:none;-webkit-appearance:none;border:1px solid var(--line2);background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2393A4BE' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 10px center;color:var(--muted);font-size:12.5px;font-weight:600;padding:7px 30px 7px 13px;border-radius:8px;cursor:pointer;transition:.18s;font-family:inherit;letter-spacing:.3px;line-height:1.4}
+.lang-select:hover{border-color:var(--teal-d);color:var(--teal);background-color:var(--teal-dim)}
+.lang-select:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--teal-dim)}
+.lang-select option{background:var(--card2);color:var(--txt)}
 html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 
 /* hero */

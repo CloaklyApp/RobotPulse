@@ -34,11 +34,8 @@
       .catch(function () {});
   }
 
-  // Language toggle rewrites labels via i18n; re-apply ours right after.
-  var toggle = document.getElementById('langToggle');
-  if (toggle) {
-    toggle.addEventListener('click', function () {
-      setTimeout(function () { paint(current); }, 0);
-    });
-  }
+  // 语言切换统一由 lang.js 派发事件；i18n 重绘后我们重贴账户标签
+  document.addEventListener('robotpulse:langchange', function () {
+    setTimeout(function () { paint(current); }, 0);
+  });
 })();
