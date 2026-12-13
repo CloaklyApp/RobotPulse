@@ -183,8 +183,12 @@
         <div class="pop" data-i18n="plan.pro.pop">MOST POPULAR</div>
         <h3>Pro</h3>
         <div class="desc" data-i18n="plan.pro.desc">For engineers who ship robot data every week.</div>
-        <div class="price">$19<small> /mo</small></div>
-        <div class="per" data-i18n="plan.pro.per">or $99/year · save 57%</div>
+        <div class="cycle-switch" role="group" aria-label="Billing cycle">
+          <button type="button" class="cycle-opt active" data-cycle="monthly" data-i18n="cycle.monthly">Monthly</button>
+          <button type="button" class="cycle-opt" data-cycle="yearly" data-i18n="cycle.yearly">Yearly <span class="cycle-save" data-i18n="cycle.save">−57%</span></button>
+        </div>
+        <div class="price"><span id="proPriceNum">19</span><small id="proPriceUnit"> /mo</small></div>
+        <div class="per" id="proPer" data-i18n="plan.pro.per">billed monthly · cancel anytime</div>
         <ul>
           <li><span class="c">✓</span> <span data-i18n="plan.pro.f1">Live rule pack — recalibrated monthly</span></li>
           <li><span class="c">✓</span> <span data-i18n="plan.pro.f2">Everything in Free</span></li>
@@ -192,7 +196,7 @@
           <li><span class="c">✓</span> <span data-i18n="plan.pro.f4">Signed & verifiable reports</span></li>
           <li><span class="c">✓</span> <span data-i18n="plan.pro.f5">WASM repair & MCAP converter</span></li>
         </ul>
-        <button class="btn btn-primary buy" data-plan="pro_yearly" data-i18n="buy.pro_yearly">Get Pro yearly</button>
+        <button class="btn btn-primary buy" data-plan="pro_monthly" data-i18n="buy.pro_monthly">Get Pro monthly</button>
       </div>
       <div class="plan">
         <h3>Team</h3>

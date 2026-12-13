@@ -12,7 +12,8 @@
     en: {
       't.brand':'ROBOTPULSE · LIVE CHECKER','t.brandsub':'Zero-upload · browser-local · neutral third party',
       't.local':'Data never leaves your device','t.demo':'Load demo','t.open':'Open .mcap',
-      't.hint':'Demo data loaded with 5 injected defects. Drop your own .mcap anywhere, or open several files for a batch check.',
+      't.hint':'Drop your own .mcap anywhere, or open several files for a batch check.',
+      't.hintTag':'DEMO', 't.hintTitle':'Demo dataset loaded · 5 injected defects',
       't.score':'SCORE','t.stScore':'Health','t.stTopics':'Topics','t.stMsgs':'Messages','t.stFinds':'Issues',
       't.replay':'Synchronized replay','t.camera':'Camera /camera/color','t.cloud':'Point cloud /camera/depth (top)',
       't.chart':'Time series /imu · /joint_states','t.speed':'Speed','t.ok':'OK','t.warn':'Warning','t.crit':'Critical',
@@ -62,7 +63,8 @@
     zh: {
       't.brand':'ROBOTPULSE · 在线体检','t.brandsub':'零上传 · 浏览器本地 · 中立第三方',
       't.local':'数据不出本机','t.demo':'载入演示数据','t.open':'打开 .mcap',
-      't.hint':'已载入含 5 类缺陷的演示数据。把你的 .mcap 拖到任意位置，或一次打开多个文件做批量体检。',
+      't.hint':'把你的 .mcap 拖到任意位置，或一次打开多个文件做批量体检。',
+      't.hintTag':'演示数据', 't.hintTitle':'已载入演示数据 · 含 5 类注入缺陷',
       't.score':'健康分','t.stScore':'健康分','t.stTopics':'话题数','t.stMsgs':'消息数','t.stFinds':'问题数',
       't.replay':'多模态同步回放','t.camera':'相机 /camera/color','t.cloud':'点云 /camera/depth（俯视）',
       't.chart':'时序曲线 /imu · /joint_states','t.speed':'速度','t.ok':'正常','t.warn':'告警','t.crit':'严重',
@@ -130,9 +132,16 @@
     if (diffResult) renderDiff();
     if (rulesOn) renderRulesContent();
     if (!$('fbMask').hidden) renderFeedback();
+    if (state.shared) applySharedNotice();
+  }
+  function applySharedNotice() {
+    $('noticeTitle').textContent = t('t.sharedView');
+    $('noticeText').textContent = t('t.sharedHint');
+    var tag = $('noticeTag'); if (tag) { tag.textContent = lang === 'zh' ? '只读' : 'READ ONLY'; tag.style.background = 'var(--blue)'; }
+    var ico = $('notice .notice-ico'); if (ico) ico.textContent = '↗';
   }
 
-  var state = { ds: null, report: null, engine: null, files: [] };
+  var state = { ds: null, report: null, engine: null, files: [], shared: false };
   var batchResult = null;
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
@@ -145,7 +154,15 @@
   }
 
   // ---------- 载入数据集 ----------
+  function resetNotice() {
+    state.shared = false;
+    var tag = $('noticeTag'); if (tag) { tag.textContent = t('t.hintTag'); tag.style.background = ''; }
+    var ico = $('notice .notice-ico'); if (ico) ico.textContent = '✦';
+    $('noticeTitle').textContent = t('t.hintTitle');
+    $('noticeText').textContent = t('t.hint');
+  }
   function loadDataset(ds) {
+    resetNotice();
     state.ds = ds;
     state.report = RO.diagnostics.run(ds);
     state.engine = new RO.ReplayEngine({
@@ -452,7 +469,8 @@
     // 只读展示：复用现有渲染，但不接入回放引擎（无原始帧）
     state.ds = null; state.engine = null;
     state.report = rep;
-    $('notice').textContent = t('t.sharedView') + ' — ' + t('t.sharedHint');
+    state.shared = true;
+    applySharedNotice();
     renderBanner(); renderMetrics();
     try { renderRadar(); } catch (e) {}
     $('stTopics').textContent = (rep.metrics || []).length;
