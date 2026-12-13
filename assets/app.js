@@ -44,7 +44,7 @@
     var priceUnit = document.getElementById("proPriceUnit");
     var per = document.getElementById("proPer");
     var buy = document.querySelector('.plan.featured [data-plan]');
-    if (priceNum) priceNum.textContent = monthly ? "19" : "8.25";
+    if (priceNum) priceNum.textContent = monthly ? "$19" : "$8.25";
     if (priceUnit) priceUnit.textContent = " /mo";
     if (per) per.setAttribute("data-i18n", monthly ? "plan.pro.perMonthly" : "plan.pro.perYearly");
     if (per) per.textContent = tr(monthly ? "plan.pro.perMonthly" : "plan.pro.perYearly", "");

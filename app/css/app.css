@@ -5,14 +5,26 @@
 .brand .home-link img{width:100%;height:100%;object-fit:contain;padding:3px;display:block}
 .brand .home-link:hover{text-decoration:none;background:#fff}
 
-/* 顶部语言切换下拉框 */
-.top-actions .lang-select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 9px center;color:var(--muted);font-size:12.5px;font-weight:600;padding:8px 28px 8px 11px;border-radius:8px;cursor:pointer;transition:.18s;font-family:inherit;line-height:1.4}
-.top-actions .lang-select:hover{border-color:var(--teal-d);color:var(--teal)}
-.top-actions .lang-select:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px rgba(13,148,136,.2)}
-.top-actions .lang-select option{background:var(--card);color:var(--text)}
+/* 顶部语言切换：与官网统一样式的自绘菜单 */
+.lang-menu{position:relative;display:inline-flex;align-items:center}
+.lang-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:80px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:8px;cursor:pointer;transition:.18s;font-family:inherit;letter-spacing:.3px;line-height:1.4}
+.lang-trigger:hover,.lang-trigger[aria-expanded="true"]{border-color:var(--teal-d);color:var(--teal);background:var(--teal-dim)}
+.lang-trigger:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--teal-dim)}
+.lang-caret{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.lang-trigger[aria-expanded="true"] .lang-caret{transform:rotate(180deg)}
+.lang-options{position:absolute;top:calc(100% + 8px);right:0;z-index:80;min-width:150px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 45px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}
+.lang-options[hidden]{display:none}
+.lang-option{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 11px;border-radius:7px;cursor:pointer;transition:.15s;white-space:nowrap}
+.lang-option:hover{background:var(--teal-dim);color:var(--teal)}
+.lang-option.selected{background:var(--teal-dim);color:var(--teal)}
+.lang-option .lang-opt-check{color:var(--teal);font-size:12px;opacity:0}
+.lang-option.selected .lang-opt-check{opacity:1}
+/* JS 未加载时的原生 select 降级样式 */
+.lang-select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:8px;cursor:pointer;font-family:inherit;line-height:1.4}
+.lang-select option{background:var(--card);color:var(--text)}
 
 /* 提示条 */
-.notice{max-width:1280px;margin:16px auto 0;padding:12px 18px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;background:linear-gradient(100deg,rgba(13,148,136,.18),rgba(13,148,136,.05) 55%,rgba(13,148,136,0));border:1px solid rgba(34,211,166,.22);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.notice{max-width:1280px;margin:16px auto 0;padding:12px 18px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;background:linear-gradient(100deg,rgba(34,211,166,.18),rgba(34,211,166,.05) 55%,rgba(34,211,166,0));border:1px solid rgba(34,211,166,.22);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .notice-ico{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(34,211,166,.14);color:var(--teal);font-size:16px;line-height:1}
 .notice-tag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.9px;color:#05130f;background:var(--teal);padding:3px 8px;border-radius:5px}
 .notice-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -64,9 +76,9 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .diff-row{justify-content:flex-start}
 .diff-result{margin-top:14px}
 .diff-verdict{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:750;padding:9px 18px;border-radius:10px;border:1px solid currentColor;margin-bottom:14px}
-.dv-regressed{color:var(--red);background:rgba(239,68,68,.08)}
+.dv-regressed{color:var(--red);background:rgba(240,112,122,.08)}
 .dv-improved{color:var(--teal);background:var(--teal-dim)}
-.dv-stable{color:var(--amber);background:rgba(245,166,35,.08)}
+.dv-stable{color:var(--amber);background:rgba(245,183,78,.08)}
 .diff-scores{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .diff-score{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 18px;text-align:center;min-width:110px}
 .diff-score b{display:block;font-size:24px;font-weight:750;line-height:1.1}
@@ -79,7 +91,7 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .diff-table td.dname{color:var(--txt)}
 .diff-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .diff-chip{font-size:11.5px;padding:5px 11px;border-radius:100px;border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
-.diff-chip.new{color:var(--red);border-color:rgba(239,68,68,.5)}
+.diff-chip.new{color:var(--red);border-color:rgba(240,112,122,.5)}
 .diff-chip.resolved{color:var(--teal);border-color:var(--teal-d)}
 
 /* 反馈通道弹窗 */
@@ -99,7 +111,7 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .fb-pick{display:flex;gap:5px}
 .fb-pick button{font-size:11px;padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--dim);cursor:pointer;transition:.15s;font-family:inherit}
 .fb-pick button:hover{border-color:var(--teal-d);color:var(--teal)}
-.fb-pick button.fp-on{background:rgba(239,68,68,.14);border-color:var(--red);color:var(--red)}
+.fb-pick button.fp-on{background:rgba(240,112,122,.14);border-color:var(--red);color:var(--red)}
 .fb-pick button.use-on{background:var(--teal-dim);border-color:var(--teal);color:var(--teal)}
 .fb-empty{font-size:12.5px;color:var(--dim);padding:12px;text-align:center}
 .fb-audit{margin:4px 0 16px}

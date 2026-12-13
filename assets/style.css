@@ -9,7 +9,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
   background:var(--bg);color:var(--txt);line-height:1.6;font-size:15px;
   -webkit-font-smoothing:antialiased;
 }
@@ -34,6 +34,20 @@ a:hover{text-decoration:underline}
 .lang-select:hover{border-color:var(--teal-d);color:var(--teal);background-color:var(--teal-dim)}
 .lang-select:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--teal-dim)}
 .lang-select option{background:var(--card2);color:var(--txt)}
+/* 统一语言下拉（自绘菜单，避免系统原生弹层的蓝色高亮破坏深色风格） */
+.lang-menu{position:relative;display:inline-flex;align-items:center}
+.lang-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:80px;border:1px solid var(--line2);background:var(--bg2);color:var(--muted);font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:8px;cursor:pointer;transition:.18s;font-family:inherit;letter-spacing:.3px;line-height:1.4}
+.lang-trigger:hover,.lang-trigger[aria-expanded="true"]{border-color:var(--teal-d);color:var(--teal);background:var(--teal-dim)}
+.lang-trigger:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--teal-dim)}
+.lang-caret{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.lang-trigger[aria-expanded="true"] .lang-caret{transform:rotate(180deg)}
+.lang-options{position:absolute;top:calc(100% + 8px);right:0;z-index:80;min-width:150px;padding:5px;background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 18px 45px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}
+.lang-options[hidden]{display:none}
+.lang-option{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 11px;border-radius:7px;cursor:pointer;transition:.15s;white-space:nowrap}
+.lang-option:hover{background:var(--teal-dim);color:var(--teal)}
+.lang-option.selected{background:var(--teal-dim);color:var(--teal)}
+.lang-option .lang-opt-check{color:var(--teal);font-size:12px;opacity:0}
+.lang-option.selected .lang-opt-check{opacity:1}
 html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 
 /* hero */
