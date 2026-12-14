@@ -63,7 +63,8 @@
     }
     var strength = Math.abs(d) >= 0.8 ? 'large' : Math.abs(d) >= 0.5 ? 'medium' : Math.abs(d) >= 0.2 ? 'small' : 'negligible';
     var dir = rel > 0 ? 'positive' : rel < 0 ? 'negative' : 'flat';
-    return { en: 'Effect ' + strength + ', ' + dir + ' relative change.', zh: '效应量' +
+    var cap = strength.charAt(0).toUpperCase() + strength.slice(1);
+    return { en: cap + ' effect, ' + dir + ' relative change.', zh: '效应量' +
       ({ large: '大', medium: '中', small: '小', negligible: '可忽略' }[strength]) +
       '，相对变化' + ({ positive: '正向', negative: '负向', flat: '持平' }[dir]) + '。' };
   }

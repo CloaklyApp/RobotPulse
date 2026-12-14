@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Did your data curation actually work? — RobotPulse</title>
+<meta name="description" content="Paste two sets of task success rates and see whether the difference is real: absolute gain, relative gain and Cohen's d. Runs entirely in your browser — nothing uploaded.">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.pc-main{padding:52px 0 90px}
+.pc-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.4px;color:var(--teal);background:var(--teal-dim);border:1px solid rgba(34,211,166,.3);padding:6px 13px;border-radius:20px;margin-bottom:20px}
+.pc-main h1{font-size:34px;line-height:1.25;letter-spacing:-.3px;margin:0 0 14px;max-width:760px}
+.pc-lead{color:var(--muted);font-size:16px;max-width:720px;margin:0 0 28px}
+.pc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px}
+.pc-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pc-field{display:flex;flex-direction:column;gap:7px}
+.pc-field span{font-size:13px;font-weight:600;color:var(--muted)}
+.pc-field textarea{width:100%;min-height:88px;resize:vertical;padding:11px 13px;border:1px solid var(--line2);border-radius:9px;background:var(--bg2);color:var(--txt);font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.5}
+.pc-field textarea:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--teal-dim)}
+.pc-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.pc-btn{background:var(--teal);color:#06231c;border:none;border-radius:9px;padding:11px 22px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.18s}
+.pc-btn:hover{background:var(--teal-d);color:#fff}
+.pc-hint{font-size:12.5px;color:var(--dim);flex:1 1 220px;line-height:1.5}
+.pc-err{font-size:13px;color:var(--red);font-weight:600}
+.pc-res{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.pc-box{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:16px 18px}
+.pc-box .tag{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
+.pc-box .val{display:block;font-size:29px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0 2px;line-height:1.1}
+.pc-box.low .val{color:var(--red)}
+.pc-box.high .val{color:var(--teal)}
+.pc-box .sub{font-size:12px;color:var(--dim)}
+.pc-gain{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--teal-d);border-radius:11px;padding:16px 18px;margin-bottom:16px}
+.pc-gain.neg{border-left-color:var(--red)}
+.pc-gain .grow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.pc-gain .glabel{font-size:12.5px;color:var(--muted);font-weight:600}
+.pc-gain .gval{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--teal)}
+.pc-gain.neg .gval{color:var(--red)}
+.pc-gain .gpp{font-size:16px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.pc-gain .geff{font-size:13px;color:var(--muted);margin-top:9px;line-height:1.55}
+.pc-warn{font-size:12.5px;color:var(--amber);margin-top:9px;line-height:1.5}
+.pc-note{font-size:13px;color:var(--dim);line-height:1.65;max-width:760px;margin:0 0 26px}
+.pc-foot{border-top:1px solid var(--line);padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pc-foot p{font-size:14px;color:var(--muted);margin:0}
+.pc-foot a.btn-ghost{border:1px solid var(--line2);color:var(--txt);padding:10px 20px;border-radius:9px;font-weight:600;font-size:14px;text-decoration:none;transition:.18s}
+.pc-foot a.btn-ghost:hover{border-color:var(--teal-d);color:var(--teal)}
+@media(max-width:720px){
+  .pc-main h1{font-size:26px}
+  .pc-row,.pc-res{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand" style="color:var(--txt);text-decoration:none">
+      <img class="logo" src="assets/logo.png" alt="RobotPulse">
+      <div>RobotPulse<small>DATA HEALTH</small></div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="app/index.html" data-i18n="nav.checker">Live checker</a>
+      <span id="langToggle"></span>
+    </div>
+  </div>
+</nav>
+
+<main class="pc-main">
+  <div class="wrap">
+    <div class="pc-eyebrow" data-i18n="pc.eyebrow">Outcome check · runs locally · nothing uploaded</div>
+    <h1 data-i18n="pc.title">Did cleaning your data actually make the policy better?</h1>
+    <p class="pc-lead" data-i18n="pc.lead">A high detection score does not mean better training. Paste your baseline and curated success rates — one number per rollout — and see the absolute gain, relative gain and effect size. This is the check that matters.</p>
+
+    <div class="pc-card">
+      <div class="pc-row">
+        <label class="pc-field"><span data-i18n="pc.low">Baseline success rate (%)</span>
+          <textarea id="pcLow" placeholder="3, 3, 3, 3, 3, 3, 3, 3, 3, 3"></textarea></label>
+        <label class="pc-field"><span data-i18n="pc.high">Curated success rate (%)</span>
+          <textarea id="pcHigh" placeholder="93, 93, 93, 93, 93, 93, 93, 93, 90, 90"></textarea></label>
+      </div>
+      <div class="pc-actions">
+        <button class="pc-btn" id="pcCompare" data-i18n="pc.btn">Compare</button>
+        <span class="pc-hint" data-i18n="pc.hint">Commas, spaces or new lines all work. At least 2 numbers per group so a spread can be computed.</span>
+        <span class="pc-err" id="pcErr" hidden></span>
+      </div>
+    </div>
+
+    <div id="pcResult"></div>
+
+    <p class="pc-note" data-i18n="pc.note">What this does and does not tell you: it quantifies how separated the two groups are (Cohen's d) and how large the change is. It does not prove the data caused the difference — that requires a controlled comparison with the same policy, seed count and evaluation protocol. Treat a large effect as a signal worth confirming, not as a result.</p>
+
+    <div class="pc-foot">
+      <p data-i18n="pc.foot">Want to know which specific clips in your recording are broken?</p>
+      <a class="btn-ghost" href="app/index.html" data-i18n="pc.footCta">Open the live checker →</a>
+    </div>
+  </div>
+</main>
+
+<script src="assets/lang.js"></script>
+<script src="app/js/policy.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DICT = {
+    en: {
+      'nav.home': 'Home', 'nav.checker': 'Live checker',
+      'pc.eyebrow': 'Outcome check · runs locally · nothing uploaded',
+      'pc.title': 'Did cleaning your data actually make the policy better?',
+      'pc.lead': 'A high detection score does not mean better training. Paste your baseline and curated success rates — one number per rollout — and see the absolute gain, relative gain and effect size. This is the check that matters.',
+      'pc.low': 'Baseline success rate (%)', 'pc.high': 'Curated success rate (%)',
+      'pc.btn': 'Compare',
+      'pc.hint': 'Commas, spaces or new lines all work. At least 2 numbers per group so a spread can be computed.',
+      'pc.note': "What this does and does not tell you: it quantifies how separated the two groups are (Cohen's d) and how large the change is. It does not prove the data caused the difference — that requires a controlled comparison with the same policy, seed count and evaluation protocol. Treat a large effect as a signal worth confirming, not as a result.",
+      'pc.foot': 'Want to know which specific clips in your recording are broken?',
+      'pc.footCta': 'Open the live checker →',
+      'r.low': 'Baseline', 'r.high': 'Curated', 'r.gain': 'Relative change',
+      'r.eff': "Effect size (Cohen's d)", 'r.need': 'Need at least 2 numbers in each group.',
+      'r.zeroVar': 'No variance within groups — effect size is undefined. Judge by the percentage-point difference.',
+      'r.smallN': 'Small sample — effect size estimates are unstable below about 5 runs per group.',
+      'r.lowBase': 'Low baseline inflates the relative change — compare the percentage-point difference too.'
+    },
+    zh: {
+      'nav.home': '首页', 'nav.checker': '在线体检',
+      'pc.eyebrow': '结果对照 · 本地计算 · 不上传数据',
+      'pc.title': '清洗完数据，策略真的变好了吗？',
+      'pc.lead': '检测分数高，不等于训练效果更好。把你基线组和策展组的成功率贴进来——每次 rollout 一个数字——看绝对增益、相对变化和效应量。这才是真正该做的检验。',
+      'pc.low': '基线成功率（%）', 'pc.high': '策展后成功率（%）',
+      'pc.btn': '对比',
+      'pc.hint': '逗号、空格、换行都行。每组至少 2 个数字，才能算出离散程度。',
+      'pc.note': '这个工具能告诉你什么、不能告诉你什么：它量化两组数据的分离程度（Cohen\'s d）和变化幅度。它不能证明是数据导致了差异——那需要同策略、同种子数、同评测协议的受控对照。把大效应量当成一个值得确认的信号，而不是结论。',
+      'pc.foot': '想知道你这段录制里具体哪几段坏了？',
+      'pc.footCta': '打开在线体检工具 →',
+      'r.low': '基线组', 'r.high': '策展组', 'r.gain': '相对变化',
+      'r.eff': '效应量（Cohen\'s d）', 'r.need': '每组至少需要 2 个数字。',
+      'r.zeroVar': '组内无方差——效应量无定义，请改用百分点差值判断。',
+      'r.smallN': '样本量偏小——每组少于约 5 次运行时，效应量估计不稳定。',
+      'r.lowBase': '低基线会放大相对变化——请同时看百分点差值。'
+    }
+  };
+  var lang = 'en';
+  function t(k) { return (DICT[lang] && DICT[lang][k]) || (DICT.en[k] || k); }
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    var err = document.getElementById('pcErr');
+    if (err && !err.hidden) err.textContent = t('r.need');
+    if (last) render(last);
+  }
+  function parseNumList(s) {
+    if (!s) return [];
+    return String(s).replace(/%/g, ' ').split(/[^0-9.]+/).map(parseFloat)
+      .filter(function (v) { return isFinite(v); });
+  }
+  var last = null;
+  function render(r) {
+    var host = document.getElementById('pcResult'); if (!host) return;
+    var pos = r.relativeGain >= 0;
+    var d = r.cohensD;
+    var dTxt = (d === null || d === undefined) ? 'n/a' : d.toFixed(2);
+    var pp = r.absoluteGain;
+    var html = '<div class="pc-res">' +
+      '<div class="pc-box low"><span class="tag">' + t('r.low') + '</span>' +
+        '<span class="val">' + r.lowQuality.mean.toFixed(1) + '%</span>' +
+        '<span class="sub">n=' + r.lowQuality.n + ' · ±' + r.lowQuality.sd.toFixed(1) + '</span></div>' +
+      '<div class="pc-box high"><span class="tag">' + t('r.high') + '</span>' +
+        '<span class="val">' + r.highQuality.mean.toFixed(1) + '%</span>' +
+        '<span class="sub">n=' + r.highQuality.n + ' · ±' + r.highQuality.sd.toFixed(1) + '</span></div>' +
+      '</div>' +
+      '<div class="pc-gain ' + (pos ? '' : 'neg') + '">' +
+        '<div class="grow"><span class="glabel">' + t('r.gain') + '</span>' +
+        '<span class="gval">' + (pos ? '+' : '') + Math.round(r.relativeGain * 100) + '%</span>' +
+        '<span class="gpp">' + (pp >= 0 ? '+' : '') + pp.toFixed(1) + ' pp</span></div>' +
+        '<div class="geff">' + t('r.eff') + ': ' + dTxt + ' · ' + (lang === 'zh' ? r.interpretation.zh : r.interpretation.en) + '</div>';
+    if (r.zeroVariance) html += '<div class="pc-warn">' + t('r.zeroVar') + '</div>';
+    if (r.lowQuality.n < 5 || r.highQuality.n < 5) html += '<div class="pc-warn">' + t('r.smallN') + '</div>';
+    if (Math.abs(r.relativeGain) > 2) html += '<div class="pc-warn">' + t('r.lowBase') + '</div>';
+    html += '</div>';
+    host.innerHTML = html;
+  }
+  function go() {
+    var err = document.getElementById('pcErr');
+    var a = parseNumList(document.getElementById('pcLow').value);
+    var b = parseNumList(document.getElementById('pcHigh').value);
+    if (a.length < 2 || b.length < 2) { err.hidden = false; err.textContent = t('r.need'); return; }
+    err.hidden = true;
+    var r = window.RO && window.RO.policy ? window.RO.policy.compare(a, b) : null;
+    if (!r) { err.hidden = false; err.textContent = t('r.need'); return; }
+    last = r; render(r);
+    var host = document.getElementById('pcResult');
+    if (host && host.scrollIntoView) host.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  document.addEventListener('robotpulse:langchange', function (e) {
+    var next = e.detail && e.detail.lang;
+    if (next && next !== lang) { lang = next; applyLang(); }
+  });
+  try { lang = (window.RobotPulseLang && window.RobotPulseLang.get()) || 'en'; } catch (e2) {}
+  document.getElementById('pcCompare').onclick = go;
+  applyLang();
+})();
+</script>
+</body>
+</html>

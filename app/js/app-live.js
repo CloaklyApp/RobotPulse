@@ -56,6 +56,7 @@
       't.policyEffect':'Effect size (Cohen’s d)','t.policyNeed':'Load data & grade clips first',
       't.policyImportOk':'Outcomes compared','t.policyImportBad':'Invalid outcomes file',
       't.policyBaselineWarn':'Low baseline inflates the relative gain — compare the percentage-point difference too.',
+      't.policySmallN':'Small sample — effect size estimates are unstable below about 5 runs per group.',
       't.policyIllus':'Illustrative proxy — not real training results',
       // similarity search
       't.simTitle':'Repeated failure patterns','t.simClear':'Clear',
@@ -152,6 +153,7 @@
       't.policyEffect':'效应量（Cohen’s d）','t.policyNeed':'请先载入数据并完成逐段分级',
       't.policyImportOk':'对照完成','t.policyImportBad':'评估结果文件格式无效',
       't.policyBaselineWarn':'低基线会放大相对提升——请同时看百分点差值。',
+      't.policySmallN':'样本量偏小——每组少于约 5 次运行时，效应量估计不稳定。',
       't.policyIllus':'说明性代理指标——非真实训练结果',
       // 相似检索
       't.simTitle':'重复出现的失败模式','t.simClear':'清除',
@@ -604,6 +606,7 @@
         '<span class="pg-abs">' + ppTxt + '</span>' +
         '<span class="pg-eff">' + t('t.policyEffect') + ': ' + dTxt + ' · ' + tx(result.interpretation.en, result.interpretation.zh) + '</span></div>';
     // 低基线会把相对提升放得很大（3%→93% 显示 +3000%），提示同时看 pp
+    if (result.lowQuality.n < 5 || result.highQuality.n < 5) html += '<div class="policy-illus">' + t('t.policySmallN') + '</div>';
     if (Math.abs(result.relativeGain) > 2) html += '<div class="policy-illus">' + t('t.policyBaselineWarn') + '</div>';
     if (result.demo) html += '<div class="policy-illus">' + t('t.policyIllus') + '</div>';
     body.innerHTML = html;
