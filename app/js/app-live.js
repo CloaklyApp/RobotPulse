@@ -48,10 +48,14 @@
       't.benchReset':'Use reference','t.benchSource':'source',
       // policy outcome
       't.policyTitle':'Does data quality pay off?','t.policyDemo':'Run demo','t.policyImport':'Import outcomes',
+      't.policyPaste':'Paste numbers','t.ppLow':'Baseline success (%)','t.ppHigh':'Curated success (%)',
+      't.ppCompare':'Compare','t.ppHint':'One number per rollout, separated by commas, spaces or new lines. Nothing is uploaded.',
+      't.ppNeedTwo':'Need at least 2 numbers in each group','t.ppOk':'Comparison ready — scroll up to see the effect size',
       't.policyTip':'Compare task success between a policy trained on rejected clips vs kept clips. Demo uses an illustrative proxy; import your own evaluation data for a real conclusion.',
       't.policyLow':'Rejected-data policy','t.policyHigh':'Kept-data policy','t.policyGain':'Relative gain',
       't.policyEffect':'Effect size (Cohen’s d)','t.policyNeed':'Load data & grade clips first',
       't.policyImportOk':'Outcomes compared','t.policyImportBad':'Invalid outcomes file',
+      't.policyBaselineWarn':'Low baseline inflates the relative gain — compare the percentage-point difference too.',
       't.policyIllus':'Illustrative proxy — not real training results',
       // similarity search
       't.simTitle':'Repeated failure patterns','t.simClear':'Clear',
@@ -140,10 +144,14 @@
       't.benchReset':'用参考分布','t.benchSource':'来源',
       // 策略效果对照
       't.policyTitle':'数据质量真的有用吗？','t.policyDemo':'运行演示','t.policyImport':'导入评估结果',
+      't.policyPaste':'粘贴数字','t.ppLow':'基线成功率（%）','t.ppHigh':'策展后成功率（%）',
+      't.ppCompare':'对比','t.ppHint':'每次 rollout 一个数字，用逗号、空格或换行分隔。不上传任何数据。',
+      't.ppNeedTwo':'每组至少需要 2 个数字','t.ppOk':'对照完成——向上滚动查看效应量',
       't.policyTip':'对比"用被剔除片段训练"与"用保留片段训练"的策略任务成功率。演示为说明性代理指标；导入你自己的评估数据才可得到有效结论。',
       't.policyLow':'低质数据策略','t.policyHigh':'优质数据策略','t.policyGain':'相对提升',
       't.policyEffect':'效应量（Cohen’s d）','t.policyNeed':'请先载入数据并完成逐段分级',
       't.policyImportOk':'对照完成','t.policyImportBad':'评估结果文件格式无效',
+      't.policyBaselineWarn':'低基线会放大相对提升——请同时看百分点差值。',
       't.policyIllus':'说明性代理指标——非真实训练结果',
       // 相似检索
       't.simTitle':'重复出现的失败模式','t.simClear':'清除',
@@ -580,6 +588,9 @@
     var gainPct = Math.round(result.relativeGain * 100);
     var pos = result.relativeGain >= 0;
     var d = result.cohensD;
+    var dTxt = (d === null || d === undefined) ? 'n/a' : d.toFixed(2);
+    var pp = result.absoluteGain;
+    var ppTxt = (pp >= 0 ? '+' : '') + pp.toFixed(1) + ' pp';
     var html = '<div class="policy-grid">' +
       '<div class="pcard low"><span class="pc-tag">' + t('t.policyLow') + '</span>' +
         '<span class="pc-val">' + result.lowQuality.mean.toFixed(1) + '%</span>' +
@@ -590,7 +601,10 @@
       '</div>' +
       '<div class="policy-gain ' + (pos ? 'up' : 'down') + '"><span class="pg-tag">' + t('t.policyGain') + '</span>' +
         '<span class="pg-val">' + (pos ? '+' : '') + gainPct + '%</span>' +
-        '<span class="pg-eff">' + t('t.policyEffect') + ': ' + d.toFixed(2) + ' · ' + tx(result.interpretation.en, result.interpretation.zh) + '</span></div>';
+        '<span class="pg-abs">' + ppTxt + '</span>' +
+        '<span class="pg-eff">' + t('t.policyEffect') + ': ' + dTxt + ' · ' + tx(result.interpretation.en, result.interpretation.zh) + '</span></div>';
+    // 低基线会把相对提升放得很大（3%→93% 显示 +3000%），提示同时看 pp
+    if (Math.abs(result.relativeGain) > 2) html += '<div class="policy-illus">' + t('t.policyBaselineWarn') + '</div>';
     if (result.demo) html += '<div class="policy-illus">' + t('t.policyIllus') + '</div>';
     body.innerHTML = html;
   }
@@ -613,6 +627,29 @@
       toast(t('t.policyImportOk'));
     };
     reader.readAsText(file);
+  }
+
+  // 手动粘贴两组成功率：把门槛从「准备 JSON 文件」降到「复制粘贴」
+  function togglePolicyPaste() {
+    var el = $('policyPaste'); if (!el) return;
+    el.hidden = !el.hidden;
+    if (!el.hidden && $('ppLow')) $('ppLow').focus();
+  }
+  function parseNumList(s) {
+    if (!s) return [];
+    return String(s).replace(/%/g, ' ').split(/[^0-9.]+/).map(parseFloat)
+      .filter(function (v) { return isFinite(v); });
+  }
+  function comparePasted() {
+    if (!global.RO.policy) return;
+    var low = parseNumList($('ppLow') ? $('ppLow').value : '');
+    var high = parseNumList($('ppHigh') ? $('ppHigh').value : '');
+    if (low.length < 2 || high.length < 2) { toast(t('t.ppNeedTwo'), true); return; }
+    var r = global.RO.policy.compare(low, high);
+    if (!r) { toast(t('t.policyImportBad'), true); return; }
+    renderPolicy(r);
+    if ($('policyPaste')) $('policyPaste').hidden = true;
+    toast(t('t.ppOk'));
   }
 
   // ---------- 本地相似失败场景检索 ----------
@@ -1011,6 +1048,8 @@
     }
     if ($('btnSimClear')) $('btnSimClear').onclick = renderSimClusters;
     if ($('btnPolicyDemo')) $('btnPolicyDemo').onclick = runPolicyDemo;
+    if ($('btnPolicyPaste')) $('btnPolicyPaste').onclick = togglePolicyPaste;
+    if ($('btnPPCompare')) $('btnPPCompare').onclick = comparePasted;
     if ($('btnPolicyImport') && $('policyFile')) {
       $('btnPolicyImport').onclick = function () { $('policyFile').click(); };
       $('policyFile').onchange = function (e) { if (e.target.files.length) importPolicy(e.target.files[0]); };

@@ -119,11 +119,24 @@
     <div class="policy" id="policy">
       <div class="policy-head">
         <h4 data-i18n="t.policyTitle">Does data quality pay off?</h4>
+        <button class="btn-mini" id="btnPolicyPaste" data-i18n="t.policyPaste">Paste numbers</button>
         <button class="btn-mini" id="btnPolicyDemo" data-i18n="t.policyDemo">Run demo</button>
         <button class="btn-mini" id="btnPolicyImport" data-i18n="t.policyImport">Import outcomes</button>
         <input type="file" id="policyFile" accept=".json,application/json" hidden>
       </div>
       <p class="policy-tip" data-i18n="t.policyTip">Compare task success between a policy trained on rejected clips vs kept clips. Demo uses an illustrative proxy; import your own evaluation data for a real conclusion.</p>
+      <div class="policy-paste" id="policyPaste" hidden>
+        <div class="pp-row">
+          <label class="pp-field"><span data-i18n="t.ppLow">Baseline success (%)</span>
+            <textarea id="ppLow" rows="3" placeholder="50, 55, 48, 52, 47, 53"></textarea></label>
+          <label class="pp-field"><span data-i18n="t.ppHigh">Curated success (%)</span>
+            <textarea id="ppHigh" rows="3" placeholder="70, 68, 72, 69, 71, 73"></textarea></label>
+        </div>
+        <div class="pp-foot">
+          <button class="btn-mini primary" id="btnPPCompare" data-i18n="t.ppCompare">Compare</button>
+          <span class="pp-hint" data-i18n="t.ppHint">One number per rollout, separated by commas, spaces or new lines. Nothing is uploaded.</span>
+        </div>
+      </div>
       <div class="policy-body" id="policyBody"></div>
     </div>
   </aside>

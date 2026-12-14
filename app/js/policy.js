@@ -35,9 +35,11 @@
       return Math.sqrt(arr.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (arr.length - 1));
     }
     var ma = mean(a), mb = mean(b), sa = sd(a), sb = sd(b);
-    // Cohen's d（合并标准差）
+    // Cohen's d（合并标准差）。注意：当两组内部都没有方差（sd 全为 0）时 d 在数学上无定义，
+    // 此时必须返回 null 而不是 0 —— 否则会把「3% → 93%」这种 +90pp 的巨大差异报成「效应量可忽略」，
+    // 恰好会误导第一次使用本工具的人。
     var pooled = Math.sqrt(((sa * sa) + (sb * sb)) / 2);
-    var d = pooled > 0 ? (mb - ma) / pooled : 0;
+    var d = pooled > 1e-9 ? (mb - ma) / pooled : null;
     var rel = ma !== 0 ? (mb - ma) / Math.abs(ma) : 0;
     return {
       schema: 'robotpulse-policy-outcome/v1',
@@ -46,12 +48,19 @@
       highQuality: { n: bv.length, mean: +mb.toFixed(3), sd: +sb.toFixed(3) },
       absoluteGain: +(mb - ma).toFixed(3),
       relativeGain: +rel.toFixed(3),
-      cohensD: +d.toFixed(3),
+      cohensD: d === null ? null : +d.toFixed(3),
+      zeroVariance: d === null,
       interpretation: interpretation(d, rel)
     };
   }
 
   function interpretation(d, rel) {
+    if (d === null || d === undefined) {
+      return {
+        en: 'Undefined — no variance within groups; judge by the absolute percentage-point difference instead.',
+        zh: '无定义——组内无方差；请改用绝对百分点差值判断。'
+      };
+    }
     var strength = Math.abs(d) >= 0.8 ? 'large' : Math.abs(d) >= 0.5 ? 'medium' : Math.abs(d) >= 0.2 ? 'small' : 'negligible';
     var dir = rel > 0 ? 'positive' : rel < 0 ? 'negative' : 'flat';
     return { en: 'Effect ' + strength + ', ' + dir + ' relative change.', zh: '效应量' +
