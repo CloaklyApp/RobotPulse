@@ -220,6 +220,12 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .pp-foot .btn-mini.primary{background:var(--teal);border-color:var(--teal);color:#06231c;font-weight:700}
 .pp-foot .btn-mini.primary:hover{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
 .pp-hint{font-size:10px;color:var(--dim);flex:1 1 160px}
+.pp-examples{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.pp-ex-lbl{font-size:10px;color:var(--dim);font-weight:600}
+.pp-ex{font:inherit;font-size:10.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer;font-variant-numeric:tabular-nums;transition:.15s}
+.pp-ex:hover{border-color:var(--teal-d);color:var(--teal)}
+.policy-src{font-size:10px;color:var(--dim);line-height:1.55;margin-top:8px}
+.policy-src a{color:var(--teal);text-decoration:none}
 @media(max-width:640px){.pp-row{grid-template-columns:1fr}}
 
 @media(max-width:900px){

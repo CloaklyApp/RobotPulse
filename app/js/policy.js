@@ -101,5 +101,47 @@
     return result;
   }
 
-  RO.policy = { compare: compareOutcomes, demoCompare: demoCompare, interpretation: interpretation };
+  /**
+   * 已发表的对照示例（arXiv:2606.10229 表 II）—— 让第一次来的人不用先准备数据。
+   * 编码方式：每组记录「每个 seed 里成功的 rollout 数」，3 seeds × 30 rollouts。
+   * 按此展开成 0/100 数组后，均值与跨种子标准差能精确复现论文报告值。
+   * ⚠️ 这不是作者的原始逐次日志，是重构数组；UI 必须同时披露来源与局限。
+   */
+  var PER_SEED = 30;
+  var EXAMPLES = {
+    oracle:   { low: [1, 1, 1], high: [28, 28, 28] },
+    ensemble: { low: [1, 1, 1], high: [27, 27, 28] },
+    metric:   { low: [0, 4, 9], high: [27, 27, 27] }
+  };
+  function expand(counts, per) {
+    per = per || PER_SEED;
+    var out = [];
+    for (var i = 0; i < counts.length; i++) {
+      for (var k = 0; k < per; k++) out.push(k < counts[i] ? 100 : 0);
+    }
+    return out;
+  }
+  function loadExample(id) {
+    var ex = EXAMPLES[id];
+    if (!ex) return null;
+    return {
+      id: id,
+      low: expand(ex.low),
+      high: expand(ex.high),
+      perSeed: PER_SEED,
+      seeds: { low: ex.low.slice(), high: ex.high.slice() },
+      citation: 'Aarav Bedi 2026, arXiv:2606.10229, Table II',
+      url: 'https://arxiv.org/abs/2606.10229',
+      reconstructed: true
+    };
+  }
+
+  RO.policy = {
+    compare: compareOutcomes,
+    demoCompare: demoCompare,
+    interpretation: interpretation,
+    exampleIds: Object.keys(EXAMPLES),
+    loadExample: loadExample,
+    perSeed: PER_SEED
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

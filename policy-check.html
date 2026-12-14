@@ -19,6 +19,7 @@
 .pc-field span{font-size:13px;font-weight:600;color:var(--muted)}
 .pc-field textarea{width:100%;min-height:88px;resize:vertical;padding:11px 13px;border:1px solid var(--line2);border-radius:9px;background:var(--bg2);color:var(--txt);font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.5}
 .pc-field textarea:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--teal-dim)}
+.pc-field textarea.filled{min-height:168px}
 .pc-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
 .pc-btn{background:var(--teal);color:#06231c;border:none;border-radius:9px;padding:11px 22px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.18s}
 .pc-btn:hover{background:var(--teal-d);color:#fff}
@@ -40,6 +41,17 @@
 .pc-gain .gpp{font-size:16px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .pc-gain .geff{font-size:13px;color:var(--muted);margin-top:9px;line-height:1.55}
 .pc-warn{font-size:12.5px;color:var(--amber);margin-top:9px;line-height:1.5}
+.pc-examples{display:flex;flex-wrap:wrap;align-items:stretch;gap:9px;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
+.pc-examples .lbl{font-size:12.5px;color:var(--dim);font-weight:600;align-self:center;margin-right:2px}
+.pc-chip{display:inline-flex;flex-direction:column;gap:3px;text-align:left;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:9px 13px;color:var(--txt);cursor:pointer;font-family:inherit;transition:.16s}
+.pc-chip:hover{border-color:var(--teal-d);background:var(--card2)}
+.pc-chip b{font-size:12.8px;font-weight:700;line-height:1.3}
+.pc-chip small{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;line-height:1.3}
+.pc-chip small .pp{color:var(--teal);font-weight:600}
+.pc-src{display:none;font-size:12px;color:var(--dim);line-height:1.65;margin:14px 0 0}
+.pc-src.on{display:block}
+.pc-src a{color:var(--teal);text-decoration:none}
+.pc-src a:hover{text-decoration:underline}
 .pc-note{font-size:13px;color:var(--dim);line-height:1.65;max-width:760px;margin:0 0 26px}
 .pc-foot{border-top:1px solid var(--line);padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pc-foot p{font-size:14px;color:var(--muted);margin:0}
@@ -85,6 +97,22 @@
         <span class="pc-hint" data-i18n="pc.hint">Commas, spaces or new lines all work. At least 2 numbers per group so a spread can be computed.</span>
         <span class="pc-err" id="pcErr" hidden></span>
       </div>
+      <div class="pc-examples">
+        <span class="lbl" data-i18n="pc.try">Or load a published result:</span>
+        <button class="pc-chip" type="button" data-ex="oracle">
+          <b data-i18n="ex.oracle">No curation vs oracle (upper bound)</b>
+          <small>3.3% → 93.3% <span class="pp">+90.0 pp</span> · d≈4.1</small>
+        </button>
+        <button class="pc-chip" type="button" data-ex="ensemble">
+          <b data-i18n="ex.ensemble">No curation vs best practical method</b>
+          <small>3.3% → 91.1% <span class="pp">+87.8 pp</span> · d≈3.7</small>
+        </button>
+        <button class="pc-chip" type="button" data-ex="metric">
+          <b data-i18n="ex.metric">Wrong detector vs right detector</b>
+          <small>14.4% → 90.0% <span class="pp">+75.6 pp</span> · d≈2.3</small>
+        </button>
+      </div>
+      <p class="pc-src" id="pcSrc" data-i18n="pc.src"></p>
     </div>
 
     <div id="pcResult"></div>
@@ -112,10 +140,16 @@
       'pc.low': 'Baseline success rate (%)', 'pc.high': 'Curated success rate (%)',
       'pc.btn': 'Compare',
       'pc.hint': 'Commas, spaces or new lines all work. At least 2 numbers per group so a spread can be computed.',
+      'pc.try': 'Or load a published result:',
+      'ex.oracle': 'No curation vs oracle (upper bound)',
+      'ex.ensemble': 'No curation vs best practical method',
+      'ex.metric': 'Wrong detector vs right detector',
+      'pc.src': 'Source: Aarav Bedi 2026, <a href="https://arxiv.org/abs/2606.10229" target="_blank" rel="noopener">arXiv:2606.10229</a>, Table II. The two arrays are reconstructed from the reported mean and cross-seed SD (3 seeds × 30 rollouts) — they are not the authors\' raw per-rollout logs. Single-author preprint, one task, 80% contamination: read it as an upper bound, not a benchmark.',
       'pc.note': "What this does and does not tell you: it quantifies how separated the two groups are (Cohen's d) and how large the change is. It does not prove the data caused the difference — that requires a controlled comparison with the same policy, seed count and evaluation protocol. Treat a large effect as a signal worth confirming, not as a result.",
       'pc.foot': 'Want to know which specific clips in your recording are broken?',
       'pc.footCta': 'Open the live checker →',
       'r.low': 'Baseline', 'r.high': 'Curated', 'r.gain': 'Relative change',
+      'r.gainPp': 'Gain in success rate',
       'r.eff': "Effect size (Cohen's d)", 'r.need': 'Need at least 2 numbers in each group.',
       'r.zeroVar': 'No variance within groups — effect size is undefined. Judge by the percentage-point difference.',
       'r.smallN': 'Small sample — effect size estimates are unstable below about 5 runs per group.',
@@ -129,10 +163,16 @@
       'pc.low': '基线成功率（%）', 'pc.high': '策展后成功率（%）',
       'pc.btn': '对比',
       'pc.hint': '逗号、空格、换行都行。每组至少 2 个数字，才能算出离散程度。',
+      'pc.try': '或者，直接载入一篇已发表的结果：',
+      'ex.oracle': '不策展 vs Oracle（上限）',
+      'ex.ensemble': '不策展 vs 最佳实用方法',
+      'ex.metric': '选错检测器 vs 选对检测器',
+      'pc.src': '数据来源：Aarav Bedi 2026，<a href="https://arxiv.org/abs/2606.10229" target="_blank" rel="noopener">arXiv:2606.10229</a> 表 II。两组数组按论文报告的均值与跨种子标准差重构（3 seeds × 30 rollouts），并非作者原始逐次日志。单作者预印本、单一任务、80% 污染：请当作上限参考，而不是基准。',
       'pc.note': '这个工具能告诉你什么、不能告诉你什么：它量化两组数据的分离程度（Cohen\'s d）和变化幅度。它不能证明是数据导致了差异——那需要同策略、同种子数、同评测协议的受控对照。把大效应量当成一个值得确认的信号，而不是结论。',
       'pc.foot': '想知道你这段录制里具体哪几段坏了？',
       'pc.footCta': '打开在线体检工具 →',
       'r.low': '基线组', 'r.high': '策展组', 'r.gain': '相对变化',
+      'r.gainPp': '成功率提升',
       'r.eff': '效应量（Cohen\'s d）', 'r.need': '每组至少需要 2 个数字。',
       'r.zeroVar': '组内无方差——效应量无定义，请改用百分点差值判断。',
       'r.smallN': '样本量偏小——每组少于约 5 次运行时，效应量估计不稳定。',
@@ -144,7 +184,11 @@
   function applyLang() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     var nodes = document.querySelectorAll('[data-i18n]');
-    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      if (k === 'pc.src') nodes[i].innerHTML = t(k);
+      else nodes[i].textContent = t(k);
+    }
     var err = document.getElementById('pcErr');
     if (err && !err.hidden) err.textContent = t('r.need');
     if (last) render(last);
@@ -154,6 +198,28 @@
     return String(s).replace(/%/g, ' ').split(/[^0-9.]+/).map(parseFloat)
       .filter(function (v) { return isFinite(v); });
   }
+  var srcShown = false;
+  function setSrc(on) {
+    var el = document.getElementById('pcSrc');
+    if (!el) return;
+    srcShown = on;
+    if (on) el.classList.add('on'); else el.classList.remove('on');
+  }
+  // Published example, arXiv:2606.10229 Table II — encoded and expanded in
+  // policy.js (RO.policy.loadExample) so the tool page and this page share one
+  // source of truth for the numbers.
+  function applyExample(id) {
+    var p = window.RO && window.RO.policy;
+    var ex = p && p.loadExample ? p.loadExample(id) : null;
+    if (!ex) return false;
+    document.getElementById('pcLow').value = ex.low.join(', ');
+    document.getElementById('pcHigh').value = ex.high.join(', ');
+    document.getElementById('pcLow').classList.add('filled');
+    document.getElementById('pcHigh').classList.add('filled');
+    setSrc(true);
+    go(false);
+    return true;
+  }
   var last = null;
   function render(r) {
     var host = document.getElementById('pcResult'); if (!host) return;
@@ -161,6 +227,17 @@
     var d = r.cohensD;
     var dTxt = (d === null || d === undefined) ? 'n/a' : d.toFixed(2);
     var pp = r.absoluteGain;
+    var relTxt = (pos ? '+' : '') + Math.round(r.relativeGain * 100) + '%';
+    var ppTxt = (pp >= 0 ? '+' : '') + pp.toFixed(1) + ' pp';
+    // A near-zero baseline makes the relative change explode (3.3% -> 93.3% is
+    // "+2700%"), which reads as clickbait. Lead with the percentage points and
+    // express the ratio as a fold-change instead.
+    var useFold = Math.abs(r.relativeGain) > 2;
+    var fold = r.lowQuality.mean > 0 ? r.highQuality.mean / r.lowQuality.mean : null;
+    var hero = useFold ? ppTxt : relTxt;
+    var sub2 = useFold
+      ? (fold !== null ? (lang === 'zh' ? '= ' + fold.toFixed(0) + '× 基线（' + relTxt + '）' : '= ' + fold.toFixed(0) + '× baseline (' + relTxt + ')') : relTxt)
+      : ppTxt;
     var html = '<div class="pc-res">' +
       '<div class="pc-box low"><span class="tag">' + t('r.low') + '</span>' +
         '<span class="val">' + r.lowQuality.mean.toFixed(1) + '%</span>' +
@@ -170,17 +247,17 @@
         '<span class="sub">n=' + r.highQuality.n + ' · ±' + r.highQuality.sd.toFixed(1) + '</span></div>' +
       '</div>' +
       '<div class="pc-gain ' + (pos ? '' : 'neg') + '">' +
-        '<div class="grow"><span class="glabel">' + t('r.gain') + '</span>' +
-        '<span class="gval">' + (pos ? '+' : '') + Math.round(r.relativeGain * 100) + '%</span>' +
-        '<span class="gpp">' + (pp >= 0 ? '+' : '') + pp.toFixed(1) + ' pp</span></div>' +
+        '<div class="grow"><span class="glabel">' + t(useFold ? 'r.gainPp' : 'r.gain') + '</span>' +
+        '<span class="gval">' + hero + '</span>' +
+        '<span class="gpp">' + sub2 + '</span></div>' +
         '<div class="geff">' + t('r.eff') + ': ' + dTxt + ' · ' + (lang === 'zh' ? r.interpretation.zh : r.interpretation.en) + '</div>';
     if (r.zeroVariance) html += '<div class="pc-warn">' + t('r.zeroVar') + '</div>';
     if (r.lowQuality.n < 5 || r.highQuality.n < 5) html += '<div class="pc-warn">' + t('r.smallN') + '</div>';
-    if (Math.abs(r.relativeGain) > 2) html += '<div class="pc-warn">' + t('r.lowBase') + '</div>';
+    if (useFold) html += '<div class="pc-warn">' + t('r.lowBase') + '</div>';
     html += '</div>';
     host.innerHTML = html;
   }
-  function go() {
+  function go(scroll) {
     var err = document.getElementById('pcErr');
     var a = parseNumList(document.getElementById('pcLow').value);
     var b = parseNumList(document.getElementById('pcHigh').value);
@@ -190,15 +267,40 @@
     if (!r) { err.hidden = false; err.textContent = t('r.need'); return; }
     last = r; render(r);
     var host = document.getElementById('pcResult');
-    if (host && host.scrollIntoView) host.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (scroll !== false && host && host.scrollIntoView) host.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   document.addEventListener('robotpulse:langchange', function (e) {
     var next = e.detail && e.detail.lang;
     if (next && next !== lang) { lang = next; applyLang(); }
   });
   try { lang = (window.RobotPulseLang && window.RobotPulseLang.get()) || 'en'; } catch (e2) {}
-  document.getElementById('pcCompare').onclick = go;
-  applyLang();
+  document.getElementById('pcCompare').onclick = function () { go(); };
+  var chips = document.querySelectorAll('.pc-chip');
+  for (var ci = 0; ci < chips.length; ci++) {
+    chips[ci].onclick = function () { applyExample(this.getAttribute('data-ex')); };
+  }
+  // Editing the numbers by hand invalidates the published-source disclaimer.
+  ['pcLow', 'pcHigh'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      if (srcShown) setSrc(false);
+      el.classList.remove('filled');
+    });
+  });  applyLang();
+  // Deep link: policy-check.html?example=oracle|ensemble|metric pre-fills and runs.
+  try {
+    var q = (location.search.match(/[?&]example=([a-z]+)/i) || [])[1];
+    if (q && applyExample(q.toLowerCase())) {
+      // Land on the inputs, not on the numbers — visitors arriving from an
+      // article still need to see what was filled in.
+      var card = document.querySelector('.pc-card');
+      if (card) {
+        var top = card.getBoundingClientRect().top + (window.pageYOffset || 0) - 74;
+        window.scrollTo(0, top > 0 ? top : 0);
+      }
+    }
+  } catch (e3) {}
 })();
 </script>
 </body>

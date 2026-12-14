@@ -58,6 +58,8 @@
       't.policyBaselineWarn':'Low baseline inflates the relative gain — compare the percentage-point difference too.',
       't.policySmallN':'Small sample — effect size estimates are unstable below about 5 runs per group.',
       't.policyIllus':'Illustrative proxy — not real training results',
+      't.policyGainPp':'Gain in success rate','t.ppExample':'Or load a published example:',
+      't.policySrc':'Source: Aarav Bedi 2026, <a href="https://arxiv.org/abs/2606.10229" target="_blank" rel="noopener">arXiv:2606.10229</a>, Table II — reconstructed from the reported mean and cross-seed SD (3 seeds × 30 rollouts), not the authors\' raw per-rollout logs. Single-author preprint, one task, 80% contamination: read it as an upper bound, not a benchmark.',
       // similarity search
       't.simTitle':'Repeated failure patterns','t.simClear':'Clear',
       't.simClusters':'{0} recurring pattern(s) across rejected clips',
@@ -155,6 +157,8 @@
       't.policyBaselineWarn':'低基线会放大相对提升——请同时看百分点差值。',
       't.policySmallN':'样本量偏小——每组少于约 5 次运行时，效应量估计不稳定。',
       't.policyIllus':'说明性代理指标——非真实训练结果',
+      't.policyGainPp':'成功率提升','t.ppExample':'或者载入已发表示例：',
+      't.policySrc':'数据来源：Aarav Bedi 2026，<a href="https://arxiv.org/abs/2606.10229" target="_blank" rel="noopener">arXiv:2606.10229</a> 表 II——按论文报告的均值与跨种子标准差重构（3 seeds × 30 rollouts），并非作者原始逐次日志。单作者预印本、单一任务、80% 污染：请当作上限参考，而不是基准。',
       // 相似检索
       't.simTitle':'重复出现的失败模式','t.simClear':'清除',
       't.simClusters':'被剔除片段中有 {0} 类反复出现的模式',
@@ -586,13 +590,23 @@
   // ---------- policy-outcome 对照验证 ----------
   function renderPolicy(result) {
     var body = $('policyBody'); if (!body) return;
-    if (!result) { body.innerHTML = '<div class="policy-empty">' + t('t.policyNeed') + '</div>'; return; }
+    if (!result) { state.policyResult = null; body.innerHTML = '<div class="policy-empty">' + t('t.policyNeed') + '</div>'; return; }
+    state.policyResult = result;
     var gainPct = Math.round(result.relativeGain * 100);
     var pos = result.relativeGain >= 0;
     var d = result.cohensD;
     var dTxt = (d === null || d === undefined) ? 'n/a' : d.toFixed(2);
     var pp = result.absoluteGain;
     var ppTxt = (pp >= 0 ? '+' : '') + pp.toFixed(1) + ' pp';
+    var relTxt = (pos ? '+' : '') + gainPct + '%';
+    // 低基线会把相对提升放大成「+2700%」，读起来像标题党：改用百分点做主数，
+    // 比率改写成倍数辅注（3.3%→93.3% = 28× 基线）。
+    var useFold = Math.abs(result.relativeGain) > 2;
+    var fold = result.lowQuality.mean > 0 ? result.highQuality.mean / result.lowQuality.mean : null;
+    var heroTxt = useFold ? ppTxt : relTxt;
+    var subTxt = useFold
+      ? (fold !== null ? tx('= ' + fold.toFixed(0) + '× 基线（' + relTxt + '）', '= ' + fold.toFixed(0) + '× baseline (' + relTxt + ')') : relTxt)
+      : ppTxt;
     var html = '<div class="policy-grid">' +
       '<div class="pcard low"><span class="pc-tag">' + t('t.policyLow') + '</span>' +
         '<span class="pc-val">' + result.lowQuality.mean.toFixed(1) + '%</span>' +
@@ -601,15 +615,28 @@
         '<span class="pc-val">' + result.highQuality.mean.toFixed(1) + '%</span>' +
         '<span class="pc-sub">n=' + result.highQuality.n + ' · ±' + result.highQuality.sd.toFixed(1) + '</span></div>' +
       '</div>' +
-      '<div class="policy-gain ' + (pos ? 'up' : 'down') + '"><span class="pg-tag">' + t('t.policyGain') + '</span>' +
-        '<span class="pg-val">' + (pos ? '+' : '') + gainPct + '%</span>' +
-        '<span class="pg-abs">' + ppTxt + '</span>' +
-        '<span class="pg-eff">' + t('t.policyEffect') + ': ' + dTxt + ' · ' + tx(result.interpretation.en, result.interpretation.zh) + '</span></div>';
-    // 低基线会把相对提升放得很大（3%→93% 显示 +3000%），提示同时看 pp
+      '<div class="policy-gain ' + (pos ? 'up' : 'down') + '"><span class="pg-tag">' + t(useFold ? 't.policyGainPp' : 't.policyGain') + '</span>' +
+        '<span class="pg-val">' + heroTxt + '</span>' +
+        '<span class="pg-abs">' + subTxt + '</span>' +
+        '<span class="pg-eff">' + t('t.policyEffect') + ': ' + dTxt + ' · ' + tx(result.interpretation.zh, result.interpretation.en) + '</span></div>';
     if (result.lowQuality.n < 5 || result.highQuality.n < 5) html += '<div class="policy-illus">' + t('t.policySmallN') + '</div>';
-    if (Math.abs(result.relativeGain) > 2) html += '<div class="policy-illus">' + t('t.policyBaselineWarn') + '</div>';
+    if (useFold) html += '<div class="policy-illus">' + t('t.policyBaselineWarn') + '</div>';
     if (result.demo) html += '<div class="policy-illus">' + t('t.policyIllus') + '</div>';
+    if (result.exampleSource) html += '<div class="policy-src">' + t('t.policySrc') + '</div>';
     body.innerHTML = html;
+  }
+  // 载入已发表示例（arXiv:2606.10229 表 II），让没有现成数据的人也能先看到结论
+  function loadPolicyExample(id) {
+    if (!global.RO.policy || !global.RO.policy.loadExample) return;
+    var ex = global.RO.policy.loadExample(id);
+    if (!ex) return;
+    if ($('ppLow')) $('ppLow').value = ex.low.join(', ');
+    if ($('ppHigh')) $('ppHigh').value = ex.high.join(', ');
+    var r = global.RO.policy.compare(ex.low, ex.high);
+    if (!r) return;
+    r.exampleSource = true;
+    renderPolicy(r);
+    toast(t('t.policyImportOk'));
   }
   function runPolicyDemo() {
     if (!global.RO.policy || !state.episodes.length) { toast(t('t.policyNeed'), true); return; }
@@ -1053,6 +1080,10 @@
     if ($('btnPolicyDemo')) $('btnPolicyDemo').onclick = runPolicyDemo;
     if ($('btnPolicyPaste')) $('btnPolicyPaste').onclick = togglePolicyPaste;
     if ($('btnPPCompare')) $('btnPPCompare').onclick = comparePasted;
+    var exBtns = document.querySelectorAll('.pp-ex');
+    for (var ei = 0; ei < exBtns.length; ei++) {
+      exBtns[ei].onclick = function () { loadPolicyExample(this.getAttribute('data-ex')); };
+    }
     if ($('btnPolicyImport') && $('policyFile')) {
       $('btnPolicyImport').onclick = function () { $('policyFile').click(); };
       $('policyFile').onchange = function (e) { if (e.target.files.length) importPolicy(e.target.files[0]); };
@@ -1085,7 +1116,7 @@
     // 语言切换统一由 lang.js 的下拉框派发事件驱动
     document.addEventListener('robotpulse:langchange', function (e) {
       var next = e.detail && e.detail.lang;
-      if (next && next !== lang) { lang = next; applyLang(); applyEntitlement(); if (state.ds) { renderEpisodes(); renderBenchmark(); } }
+      if (next && next !== lang) { lang = next; applyLang(); applyEntitlement(); if (state.ds) { renderEpisodes(); renderBenchmark(); } if (state.policyResult) renderPolicy(state.policyResult); }
     });
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();
