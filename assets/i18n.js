@@ -23,7 +23,7 @@
       'hero.cta1': 'Try the live checker →',
       'demo.kicker': 'LIVE DEMO · NO SIGNUP',
       'demo.title': 'Not a screenshot. A real data health check.',
-      'demo.sub': 'Open the checker, drop in your own MCAP file (or load the built-in demo), and watch a six-dimension health report build on your own machine. Nothing is uploaded.',
+      'demo.sub': 'Load the built-in demo and watch a full six-dimension health report build on your own machine. Your own .mcap is parsed locally for file structure, timing and integrity. Nothing is uploaded.',
       'demo.btn': 'Open the live checker →',
       'demo.b1': 'Zero upload', 'demo.b2': 'Runs offline', 'demo.b3': 'Auditable core',
       'loop.kicker': 'THE DATA LOOP',
@@ -50,7 +50,7 @@
 
       'hero.eyebrow': 'Raw data never uploaded · browser-local · neutral third party',
       'hero.h1': 'Know exactly<br>what\'s wrong with<br><span class="grad">your robot data.</span>',
-      'hero.lead': 'RobotPulse turns messy multi-modal logs into a quantified health report — six diagnostic dimensions, a 0–100 score, and one-click jump to the exact bad frame. Your raw data never leaves your machine. No upload, no backend.',
+      'hero.lead': 'RobotPulse is a browser-local robot data health checker — six diagnostic dimensions, a 0–100 score, and one-click jumps to suspect frames. Load the built-in demo for the full report; your own .mcap is parsed locally for structure, timing and integrity. No upload, no backend, and your raw data never leaves the machine.',
       'hero.cta1': 'Get RobotPulse Pro →', 'hero.cta2': 'See how it works',
       'hero.note1': 'Works offline', 'hero.note2': 'MCAP native', 'hero.note3': 'Raw data stays on device',
 
@@ -99,14 +99,14 @@
 
       'faq.kicker': 'FAQ', 'faq.title': 'Questions, answered',
       'faq.q1': 'Does my data leave my computer?', 'faq.a1': 'No. Your raw data — MCAP files, logs, images and point clouds — never leaves your computer. All parsing, diagnostics and conversion run locally in your browser via WebAssembly. There is no upload step and no backend that stores your raw files.',
-      'faq.q2': 'What file formats do you support?', 'faq.a2': 'Native MCAP (ROS 2) is supported today. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.',
+      'faq.q2': 'What file formats do you support?', 'faq.a2': 'Native MCAP (ROS 2) is supported today: on-device parsing of file structure, message counts, time sync and integrity. The full six-dimension scoring is shown with the built-in demo; scoring your own file across all six dimensions needs the matching semantic channels. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.',
       'faq.q3': 'What does the health score mean?', 'faq.a3': 'It\'s a weighted 0–100 summary of six diagnostic dimensions. A higher score means fewer detected issues. It is a reference signal, not a certification.',
       'faq.q4': 'Can I cancel anytime?', 'faq.a4': 'Yes. Subscriptions are billed by the payment provider and can be cancelled from your account page at any time.',
       'faq.q5': 'How do refunds work?', 'faq.a5': 'See our <a href="refund.html">Refund Policy</a>. In short: if RobotPulse Pro doesn\'t save you time in the first 14 days, contact us.',
       'faq.q6': 'Will you add a cloud backend or a data flywheel later? Does that break the zero-upload promise?', 'faq.a6': 'The promise is about your raw data, and it does not change: your files are never uploaded. If we add cloud features, they handle only optional, opt-in, de-identified judgment signals — for example, "this rule was a false positive", a few bytes at most. Rules and thresholds flow the other way, from us down to your device. There is no path by which your MCAP files, images or point clouds are sent to a server.',
       'faq.q7': 'How does data actually flow, then?', 'faq.a7': 'Three separate channels. <strong>Data plane:</strong> your raw files — always local, never uploaded. <strong>Control plane:</strong> diagnostic rules and thresholds — downloaded to your device, one-way. <strong>Feedback plane:</strong> optional, off-by-default, tiny judgment signals you choose to share so the rules get better. Your datasets are never part of the last two channels.',
 
-      'cta.title': 'Stop guessing about data quality.', 'cta.sub': 'See a full health report on a real robotics log in under a minute.', 'cta.btn': 'Get RobotPulse Pro →',
+      'cta.title': 'Stop guessing about data quality.', 'cta.sub': 'See a full six-dimension health report on the built-in demo in under a minute — and check your own .mcap locally, anytime.', 'cta.btn': 'Get RobotPulse Pro →',
 
       'foot.tag': 'Built for robot data teams.',
       'foot.privacy': 'Privacy', 'foot.terms': 'Terms', 'foot.refund': 'Refund', 'foot.contact': 'Contact',
@@ -177,7 +177,7 @@
       'hero.cta1': '打开在线体检 →',
       'demo.kicker': '在线演示 · 免注册',
       'demo.title': '不是截图，是一次真实的数据体检。',
-      'demo.sub': '打开工具，拖入你自己的 MCAP 文件（或载入内置演示），六维体检报告就在你本机实时生成。什么都不上传。',
+      'demo.sub': '载入内置演示，完整六维体检报告就在你本机实时生成。你自己的 .mcap 在本地解析文件结构、时间同步与完整性。什么都不上传。',
       'demo.btn': '打开在线体检 →',
       'demo.b1': '零上传', 'demo.b2': '离线可用', 'demo.b3': '核心可审计',
       'loop.kicker': '数据闭环',
@@ -204,7 +204,7 @@
 
       'hero.eyebrow': '原始数据永不上传 · 浏览器本地 · 中立第三方',
       'hero.h1': '一眼看清<br>你的机器人数据<br><span class="grad">到底哪里不对。</span>',
-      'hero.lead': 'RobotPulse 把杂乱的多模态日志变成量化的健康报告——六个诊断维度、一个 0–100 分，并能一键跳到出问题的那一帧。原始数据永不离开本机，不上传、不依赖后端。',
+      'hero.lead': 'RobotPulse 是浏览器本地的机器人数据体检工具——六个诊断维度、一个 0–100 分，一键跳到可疑帧。载入内置演示查看完整报告；你自己的 .mcap 在本地解析文件结构、时间同步与完整性。不上传、无后端，原始数据永不离开本机。',
       'hero.cta1': '获取 RobotPulse Pro →', 'hero.cta2': '看看怎么用',
       'hero.note1': '离线可用', 'hero.note2': '原生支持 MCAP', 'hero.note3': '原始数据留在设备',
 
@@ -253,14 +253,14 @@
 
       'faq.kicker': '常见问题', 'faq.title': '你可能想问的',
       'faq.q1': '我的数据会离开电脑吗？', 'faq.a1': '不会。你的原始数据——MCAP 文件、日志、图像和点云——永不离开你的电脑。所有解析、诊断和转换都通过 WebAssembly 在浏览器本地完成，没有上传步骤，也没有存储原始文件的后端。',
-      'faq.q2': '支持哪些文件格式？', 'faq.a2': '目前原生支持 MCAP（ROS 2）。ROS 1 .bag、ROS 2 db3 与 HDF5 的读取在规划中。',
+      'faq.q2': '支持哪些文件格式？', 'faq.a2': '目前原生支持 MCAP（ROS 2）：在本地解析文件结构、消息数量、时间同步与完整性。完整六维评分通过内置演示展示；要对你自己的文件做全六维评分，需要文件包含对应的语义通道。ROS 1 .bag、ROS 2 db3 与 HDF5 的读取在规划中。',
       'faq.q3': '健康分代表什么？', 'faq.a3': '它是六个诊断维度加权得到的 0–100 参考分，分数越高表示发现的问题越少。这是参考信号，不是认证。',
       'faq.q4': '可以随时取消吗？', 'faq.a4': '可以。订阅由支付服务商计费，你可随时在账户页面取消。',
       'faq.q5': '退款怎么操作？', 'faq.a5': '见我们的 <a href="refund.html">退款政策</a>。简单说：如果 RobotPulse Pro 在前 14 天没帮你省时间，联系我们。',
       'faq.q6': '以后会上云端后端或数据飞轮吗？那不就违背零上传了吗？', 'faq.a6': '我们承诺的对象是原始数据，这一点不会变：你的文件永不上传。如果将来加入云功能，它只处理可选的、需主动开启的脱敏判断信号——例如"这条规则在我的环境里是误报"，最多几字节。规则与阈值则是反方向流动，从我们下发到你的设备。没有任何路径会把你的 MCAP 文件、图像或点云送到服务器。',
       'faq.q7': '那数据到底是怎么流动的？', 'faq.a7': '分三条通道。<strong>数据通道：</strong>你的原始文件——永远本地，永不上传。<strong>控制通道：</strong>诊断规则与阈值——单向从我们下发到你的设备。<strong>反馈通道：</strong>默认关闭、体积极小的判断信号，由你选择是否分享，用于让规则变得更好。你的数据集从不参与后两条通道。',
 
-      'cta.title': '别再靠猜来判断数据质量。', 'cta.sub': '不到一分钟，就能在真实机器人日志上看到完整健康报告。', 'cta.btn': '获取 RobotPulse Pro →',
+      'cta.title': '别再靠猜来判断数据质量。', 'cta.sub': '不到一分钟，就能在内置演示上看到完整六维健康报告——也可以随时在本地检查你自己的 .mcap。', 'cta.btn': '获取 RobotPulse Pro →',
 
       'foot.tag': '为机器人数据团队而生。',
       'foot.privacy': '隐私政策', 'foot.terms': '服务条款', 'foot.refund': '退款政策', 'foot.contact': '联系我们',

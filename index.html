@@ -35,7 +35,7 @@
     <div>
       <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Raw data never uploaded · browser-local · neutral third party</span></div>
       <h1 data-i18n-html="hero.h1">Know exactly<br>what's wrong with<br><span class="grad">your robot data.</span></h1>
-      <p class="lead" data-i18n="hero.lead">RobotPulse turns messy multi-modal logs into a quantified health report — six diagnostic dimensions, a 0–100 score, and one-click jump to the exact bad frame. Your raw data never leaves your machine. No upload, no backend.</p>
+      <p class="lead" data-i18n="hero.lead">RobotPulse is a browser-local robot data health checker — six diagnostic dimensions, a 0–100 score, and one-click jumps to suspect frames. Load the built-in demo for the full report; your own .mcap is parsed locally for structure, timing and integrity. No upload, no backend, and your raw data never leaves the machine.</p>
       <div class="hero-cta">
         <a href="app/index.html" class="btn btn-primary" data-i18n="hero.cta1">Try the live checker →</a>
         <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">See how it works</a>
@@ -85,7 +85,7 @@
     <div class="sec-head">
       <div class="sec-kicker" data-i18n="demo.kicker">LIVE DEMO · NO SIGNUP</div>
       <h2 data-i18n="demo.title">Not a screenshot. A real data health check.</h2>
-      <p class="sec-sub" data-i18n="demo.sub">Open the checker, drop in your own MCAP file (or load the built-in demo), and watch a six-dimension health report build on your own machine. Nothing is uploaded.</p>
+      <p class="sec-sub" data-i18n="demo.sub">Load the built-in demo and watch a full six-dimension health report build on your own machine. Your own .mcap is parsed locally for file structure, timing and integrity. Nothing is uploaded.</p>
     </div>
     <div class="demo-frame">
       <div class="demo-frame-bar"><i></i><i></i><i></i><span>app/index.html</span></div>
@@ -240,7 +240,7 @@
     </div>
     <div class="faq">
       <div class="qa"><h3 data-i18n="faq.q1">Does my data leave my computer?</h3><p data-i18n="faq.a1">No. Your raw data — MCAP files, logs, images and point clouds — never leaves your computer. All parsing, diagnostics and conversion run locally in your browser via WebAssembly. There is no upload step and no backend that stores your raw files.</p></div>
-      <div class="qa"><h3 data-i18n="faq.q2">What file formats do you support?</h3><p data-i18n="faq.a2">Native MCAP (ROS 2) is supported today. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.</p></div>
+      <div class="qa"><h3 data-i18n="faq.q2">What file formats do you support?</h3><p data-i18n="faq.a2">Native MCAP (ROS 2) is supported today: on-device parsing of file structure, message counts, time sync and integrity. The full six-dimension scoring is shown with the built-in demo; scoring your own file across all six dimensions needs the matching semantic channels. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.</p></div>
       <div class="qa"><h3 data-i18n="faq.q3">What does the health score mean?</h3><p data-i18n="faq.a3">It's a weighted 0–100 summary of six diagnostic dimensions. A higher score means fewer detected issues. It is a reference signal, not a certification.</p></div>
       <div class="qa"><h3 data-i18n="faq.q4">Can I cancel anytime?</h3><p data-i18n="faq.a4">Yes. Subscriptions are billed by the payment provider and can be cancelled from your account page at any time.</p></div>
       <div class="qa"><h3 data-i18n="faq.q5">How do refunds work?</h3><p data-i18n-html="faq.a5">See our <a href="refund.html">Refund Policy</a>. In short: if RobotPulse Pro doesn't save you time in the first 14 days, contact us.</p></div>
@@ -253,7 +253,7 @@
 <section class="cta-final">
   <div class="wrap">
     <h2 data-i18n="cta.title">Stop guessing about data quality.</h2>
-    <p data-i18n="cta.sub">See a full health report on a real robotics log in under a minute.</p>
+    <p data-i18n="cta.sub">See a full six-dimension health report on the built-in demo in under a minute — and check your own .mcap locally, anytime.</p>
     <a href="#pricing" class="btn btn-primary" data-i18n="cta.btn">Get RobotPulse Pro →</a>
   </div>
 </section>
