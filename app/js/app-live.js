@@ -335,6 +335,7 @@
   }
   function signedExport() {
     if (!state.report) { toast(t('t.signNoData'), true); return; }
+    if (RO.track) RO.track("export", "app");
     var ent = global.RO.ent;
     if (!proFeature('sign')) { toast(t('t.signFail'), true); return; }
     var report = JSON.parse(JSON.stringify(state.report));
@@ -525,6 +526,7 @@
   }
   function exportCleanSet() {
     if (!state.ds || !state.episodes.length) { toast(t('t.epNoData'), true); return; }
+    if (RO.track) RO.track("export", "app");
     var ent = global.RO.ent;
     if (!proFeature('clean')) { toast(t('t.epExportLocked'), true); return; }
     var sel = global.RO.diagnostics.buildCleanSelection(state.ds, state.episodes, state.epThreshold);
@@ -630,6 +632,7 @@
     if (!global.RO.policy || !global.RO.policy.loadExample) return;
     var ex = global.RO.policy.loadExample(id);
     if (!ex) return;
+    if (global.RO.track) global.RO.track("sample_chip", "app");
     if ($('ppLow')) $('ppLow').value = ex.low.join(', ');
     if ($('ppHigh')) $('ppHigh').value = ex.high.join(', ');
     var r = global.RO.policy.compare(ex.low, ex.high);
@@ -677,6 +680,7 @@
     if (low.length < 2 || high.length < 2) { toast(t('t.ppNeedTwo'), true); return; }
     var r = global.RO.policy.compare(low, high);
     if (!r) { toast(t('t.policyImportBad'), true); return; }
+    if (global.RO.track) global.RO.track("paste_numbers", "app");
     renderPolicy(r);
     if ($('policyPaste')) $('policyPaste').hidden = true;
     toast(t('t.ppOk'));
@@ -772,6 +776,7 @@
   }
   function exportReport() {
     if (!state.report) { toast(t('r.pleaseLoad'), true); return; }
+    if (RO.track) RO.track("export", "app");
     download('health-report-' + (state.ds.meta.name || 'dataset').replace(/\W/g, '_') + '.json', JSON.stringify(state.report, null, 2), 'application/json');
     toast(t('r.exported'));
   }
@@ -1062,7 +1067,7 @@
 
   // ---------- 事件绑定 ----------
   function bind() {
-    $('btnSample').onclick = loadDemo;
+    $('btnSample').onclick = function () { if (RO.track) RO.track("load_demo", "app"); loadDemo(); };
     $('fileInput').onchange = function (e) { handleFiles(e.target.files); };
     $('btnPlay').onclick = function () { if (!state.engine) return; state.engine.toggle(); $('btnPlay').textContent = state.engine.playing ? '❚❚' : '▶'; };
     $('btnPrev').onclick = function () { state.engine && state.engine.step(-1); };

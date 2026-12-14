@@ -126,6 +126,7 @@
   </div>
 </main>
 
+<script src="assets/track.js"></script>
 <script src="assets/lang.js"></script>
 <script src="app/js/policy.js"></script>
 <script>
@@ -212,6 +213,7 @@
     var p = window.RO && window.RO.policy;
     var ex = p && p.loadExample ? p.loadExample(id) : null;
     if (!ex) return false;
+    if (window.RO.track) window.RO.track('sample_chip', 'policy-check');
     document.getElementById('pcLow').value = ex.low.join(', ');
     document.getElementById('pcHigh').value = ex.high.join(', ');
     document.getElementById('pcLow').classList.add('filled');
@@ -274,7 +276,12 @@
     if (next && next !== lang) { lang = next; applyLang(); }
   });
   try { lang = (window.RobotPulseLang && window.RobotPulseLang.get()) || 'en'; } catch (e2) {}
-  document.getElementById('pcCompare').onclick = function () { go(); };
+  document.getElementById('pcCompare').onclick = function () {
+    // Only a real Compare click counts as pasting numbers — example chips call
+    // go(false) and must not inflate this signal.
+    if (window.RO.track) window.RO.track('paste_numbers', 'policy-check');
+    go();
+  };
   var chips = document.querySelectorAll('.pc-chip');
   for (var ci = 0; ci < chips.length; ci++) {
     chips[ci].onclick = function () { applyExample(this.getAttribute('data-ex')); };
