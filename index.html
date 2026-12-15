@@ -4,7 +4,105 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="title.index">RobotPulse — Robot data health checks, in your browser</title>
-<meta name="description" data-i18n-content="meta.desc" content="RobotPulse turns messy robotics logs into quantified, locatable health reports. Raw data never uploaded — browser-local MCAP analysis.">
+<meta name="description" data-i18n-content="meta.desc" content="RobotPulse is a browser-local robot data health checker — six diagnostic dimensions, a 0–100 score, and one-click jumps to suspect frames. Load the built-in demo for the full report; your own .mcap is parsed locally for structure, timing and integrity. No upload, no backend.">
+<link rel="canonical" href="https://robotpulse.ai/">
+<meta name="theme-color" content="#0B0F17">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+
+<!-- Open Graph / social + AI link previews -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RobotPulse">
+<meta property="og:url" content="https://robotpulse.ai/">
+<meta property="og:title" content="RobotPulse — Robot data health checks, in your browser">
+<meta property="og:description" content="Browser-local robot data health checks. Six dimensions, a 0–100 score, one-click jump to the bad frame. Raw data never uploaded.">
+<meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RobotPulse — Robot data health checks, in your browser">
+<meta name="twitter:description" content="Browser-local robot data health checks. Six dimensions, a 0–100 score, zero upload.">
+<meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://robotpulse.ai/#organization",
+      "name": "RobotPulse",
+      "url": "https://robotpulse.ai",
+      "description": "Browser-local robot data health checks. Raw data never uploaded.",
+      "email": "support@robotpulse.ai"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://robotpulse.ai/#website",
+      "url": "https://robotpulse.ai",
+      "name": "RobotPulse",
+      "publisher": { "@id": "https://robotpulse.ai/#organization" },
+      "inLanguage": ["en", "zh"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://robotpulse.ai/#app",
+      "name": "RobotPulse",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (runs in a modern web browser)",
+      "url": "https://robotpulse.ai/app/index.html",
+      "description": "Browser-local robot data health checker. Six diagnostic dimensions, a weighted 0–100 health score, synchronized replay and one-click jump to suspect frames. Raw MCAP data never leaves your machine.",
+      "publisher": { "@id": "https://robotpulse.ai/#organization" },
+      "offers": [
+        { "@type": "Offer", "name": "Open core", "price": "0", "priceCurrency": "USD", "description": "Full local engine, free and open source." },
+        { "@type": "Offer", "name": "Pro monthly", "price": "19", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Pro yearly", "price": "99", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Team", "price": "99", "priceCurrency": "USD" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://robotpulse.ai/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does my data leave my computer?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Your raw data — MCAP files, logs, images and point clouds — never leaves your computer. All parsing, diagnostics and conversion run locally in your browser via WebAssembly. There is no upload step and no backend that stores your raw files." }
+        },
+        {
+          "@type": "Question",
+          "name": "What file formats do you support?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Native MCAP (ROS 2) is supported today: on-device parsing of file structure, message counts, time sync and integrity. The full six-dimension scoring is shown with the built-in demo; scoring your own file across all six dimensions needs the matching semantic channels. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the health score mean?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It's a weighted 0–100 summary of six diagnostic dimensions. A higher score means fewer detected issues. It is a reference signal, not a certification." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I cancel anytime?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Subscriptions are billed by the payment provider and can be cancelled from your account page at any time." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do refunds work?",
+          "acceptedAnswer": { "@type": "Answer", "text": "See our Refund Policy. In short: if RobotPulse Pro doesn't save you time in the first 14 days, contact us." }
+        },
+        {
+          "@type": "Question",
+          "name": "Will you add a cloud backend or a data flywheel later? Does that break the zero-upload promise?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The promise is about your raw data, and it does not change: your files are never uploaded. If we add cloud features, they handle only optional, opt-in, de-identified judgment signals — for example, \"this rule was a false positive\", a few bytes at most. Rules and thresholds flow the other way, from us down to your device. There is no path by which your MCAP files, images or point clouds are sent to a server." }
+        },
+        {
+          "@type": "Question",
+          "name": "How does data actually flow, then?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Three separate channels. Data plane: your raw files — always local, never uploaded. Control plane: diagnostic rules and thresholds — downloaded to your device, one-way. Feedback plane: optional, off-by-default, tiny judgment signals you choose to share so the rules get better. Your datasets are never part of the last two channels." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="assets/style.css">

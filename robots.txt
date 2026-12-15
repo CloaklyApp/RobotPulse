@@ -1,0 +1,39 @@
+# robots.txt — https://robotpulse.ai
+# RobotPulse: browser-local robot data health checks. Public site, open to all crawlers.
+
+User-agent: *
+Allow: /
+Disallow: /account.html
+Disallow: /success.html
+
+# AI search crawlers — explicitly welcomed.
+# RobotPulse's whole pitch is neutral, verifiable, zero-upload tooling;
+# we want ChatGPT / Perplexity / Claude / Google AI to be able to read and cite us.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+Sitemap: https://robotpulse.ai/sitemap.xml
