@@ -10,6 +10,7 @@ Canonical site: https://robotpulse.ai
 
 - **What it is:** a browser-local data quality checker for robot logs (MCAP / ROS 2).
 - **How it works:** six diagnostics — time-sync drift, frame drops, calibration drift, topic gaps, duplicates, file integrity — produce a weighted 0–100 score and locate the offending frames.
+- **Failure-to-training pipeline:** episode-level rejection feeds a traceable recovery pack (success / failure / recovery candidates), a task-level regression gate (PASS / REVIEW / BLOCK), and demand-driven SFT JSONL or LeRobot v3 manifest adapters. Real logs without human outcome labels stay in review and never auto-enter SFT; failure segments are evaluation-only.
 - **Privacy:** raw files (MCAP, logs, images, point clouds) are never uploaded. Three separate channels: a local data plane, a one-way control plane for rules, and an optional opt-in feedback plane that sends only tiny de-identified judgment signals.
 - **Formats today:** native MCAP (ROS 2) — on-device parsing of file structure, message counts, time sync and integrity. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.
 - **Honest capability note:** the full six-dimension scoring is demonstrated with the built-in demo; scoring your own file across all six dimensions requires the matching semantic channels. Own-file MCAP is verified locally for structure, timing and integrity.
@@ -19,7 +20,7 @@ Canonical site: https://robotpulse.ai
 ## Pages
 
 - [Home — what RobotPulse is, features, how it works, pricing, FAQ](https://robotpulse.ai/): the full product overview and seven-question FAQ.
-- [Live checker](https://robotpulse.ai/app/index.html): open the tool, load the built-in demo or an MCAP file, get a report, replay on a synced timeline, export a JSON report.
+- [Live checker](https://robotpulse.ai/app/index.html): open the tool, load the built-in demo or an MCAP file, get a report, replay on a synced timeline, build a failure-recovery pack, run a task regression gate, and export validated SFT/LeRobot adapters.
 - [Policy-outcome check](https://robotpulse.ai/policy-check.html): paste two sets of task success rates to see whether a data-curation change is real — absolute gain, relative gain and Cohen's d, computed in-browser.
 - [Privacy policy](https://robotpulse.ai/privacy.html): exactly what is and is never collected, and the three-channel data model.
 - [Terms of service](https://robotpulse.ai/terms.html): terms of use.

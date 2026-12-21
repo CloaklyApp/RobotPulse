@@ -16,7 +16,8 @@
   var BATCH_LIMITS = { free: 2, pro: 50, team: 500 };
 
   var state = { plan: 'free', role: 'viewer', packs: [], email: '', ready: false,
-    capabilities: { canBatch: false, canRules: false, canSign: false, canExportClean: false, batchLimit: 2 } };
+    capabilities: { canBatch: false, canRules: false, canSign: false, canExportClean: false,
+      canRecoveryPack: false, canRegressionGate: false, canAdapters: false, batchLimit: 2 } };
 
   function token() {
     try { return global.localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
@@ -34,19 +35,23 @@
         state.capabilities = {
           canBatch: !!c.canBatch, canRules: !!c.canRules,
           canSign: !!c.canSign, canExportClean: !!c.canExportClean,
+          canRecoveryPack: !!c.canRecoveryPack, canRegressionGate: !!c.canRegressionGate,
+          canAdapters: !!c.canAdapters,
           batchLimit: c.batchLimit || state.capabilities.batchLimit
         };
       } else {
         var full = state.plan === 'pro' || state.plan === 'team';
         state.capabilities = { canBatch: full, canRules: full, canSign: full,
-          canExportClean: full, batchLimit: state.plan === 'team' ? 500 : state.plan === 'pro' ? 50 : 2 };
+          canExportClean: full, canRecoveryPack: full, canRegressionGate: full, canAdapters: full,
+          batchLimit: state.plan === 'team' ? 500 : state.plan === 'pro' ? 50 : 2 };
       }
     }
     state.ready = true;
   }
   function can(key) {
     // sign / clean export / rules / batch map to capability flags.
-    var map = { sign: 'canSign', clean: 'canExportClean', rules: 'canRules', batch: 'canBatch' };
+    var map = { sign: 'canSign', clean: 'canExportClean', rules: 'canRules', batch: 'canBatch',
+      recovery: 'canRecoveryPack', regression: 'canRegressionGate', adapters: 'canAdapters' };
     if (map[key]) return !!state.capabilities[map[key]];
     return false;
   }

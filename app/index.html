@@ -234,6 +234,62 @@
   </div>
 </section>
 
+<!-- 阶段 1：失败恢复数据包 -->
+<section class="bottom" id="recoverySection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.recoveryTitle">01 · Failure → recovery data pack</h3>
+      <span class="tag" data-i18n="t.recoveryTag">Traceable segments, not blind conversion</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.recoveryDesc">Turn rejected episodes into traceable success, failure and recovery candidates. Real logs stay in review until task outcomes are verified; failures never become SFT positives.</p>
+    <div class="convert-row diff-row">
+      <button class="btn btn-primary" id="btnBuildRecovery" data-i18n="t.recoveryBuild">Build recovery pack</button>
+      <button class="btn" id="btnImportLabels" data-i18n="t.recoveryLabels">Import outcome labels</button>
+      <input type="file" id="recoveryLabelsFile" accept=".json,application/json" hidden>
+      <button class="btn locked" id="btnExportRecovery" data-i18n="t.recoveryExport">Export recovery pack</button>
+    </div>
+    <div class="pipeline-examples"><a href="examples/recovery-labels.example.json" target="_blank" rel="noopener">labels JSON example</a></div>
+    <div class="pipeline-result" id="recoveryResult"><div class="empty-report" data-i18n="t.recoveryEmpty">Load a log, then build a recovery pack.</div></div>
+  </div>
+</section>
+
+<!-- 阶段 2：任务级回归门禁 -->
+<section class="bottom" id="regressionSection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.regressionTitle">02 · Task-level regression gate</h3>
+      <span class="tag" data-i18n="t.regressionTag">Ship / review / block</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.regressionDesc">Run the same task suite against baseline and candidate rollouts. Compare success, interventions, duration, failure migration and required-task regressions before shipping.</p>
+    <div class="convert-row diff-row">
+      <button class="btn" id="btnRegressionDemo" data-i18n="t.regressionDemo">Run demo suite</button>
+      <button class="btn" id="btnImportRegression" data-i18n="t.regressionImport">Import rollout suite</button>
+      <input type="file" id="regressionFile" accept=".json,application/json" hidden>
+      <button class="btn locked" id="btnExportRegression" data-i18n="t.regressionExport">Export gate report</button>
+    </div>
+    <div class="pipeline-examples"><a href="examples/regression-suite.example.json" target="_blank" rel="noopener">regression suite JSON example</a></div>
+    <div class="pipeline-result" id="regressionResult"><div class="empty-report" data-i18n="t.regressionEmpty">Run the demo or import a regression suite.</div></div>
+  </div>
+</section>
+
+<!-- 阶段 3：训练适配器 -->
+<section class="bottom" id="adapterSection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.adapterTitle">03 · Training adapters</h3>
+      <span class="tag" data-i18n="t.adapterTag">Demand-driven, schema-validated</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.adapterDesc">Export only verified SFT candidates. LeRobot output is a frame/episode manifest with media references, not a fake embedded visual dataset.</p>
+    <div class="convert-row diff-row">
+      <label class="adapter-select"><span data-i18n="t.adapterFormat">Format</span>
+        <select id="adapterSelect"><option value="sft-jsonl">SFT JSONL</option><option value="lerobot-manifest">LeRobot v3 manifest</option></select>
+      </label>
+      <button class="btn btn-primary locked" id="btnExportAdapter" data-i18n="t.adapterExport">Validate &amp; export</button>
+    </div>
+    <div class="pipeline-result" id="adapterResult"><div class="empty-report" data-i18n="t.adapterEmpty">Build a recovery pack first.</div></div>
+  </div>
+</section>
+
 <footer class="footer">
   <span>ROBOTPULSE · <span data-i18n="t.footer1">Live checker · zero backend / zero upload / neutral</span></span>
   <span data-i18n="t.footer2">Demo thresholds are reference values · data stays on your device</span>
@@ -273,6 +329,9 @@
 <script src="js/benchmark.js"></script>
 <script src="js/policy.js"></script>
 <script src="js/similarity.js"></script>
+<script src="js/recovery.js"></script>
+<script src="js/regression.js"></script>
+<script src="js/adapters.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/wasm-core-inline.js"></script>
 <script src="js/wasm-core.js"></script>

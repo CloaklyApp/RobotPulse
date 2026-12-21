@@ -228,6 +228,37 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .policy-src a{color:var(--teal);text-decoration:none}
 @media(max-width:640px){.pp-row{grid-template-columns:1fr}}
 
+/* 阶段 1–3：恢复数据包 / 回归门禁 / 训练适配器 */
+.pipeline-panel{border-left:2px solid var(--teal-d)}
+.pipeline-result{margin-top:16px}
+.pipeline-examples{margin:-4px 0 12px;font-size:10.5px}
+.pipeline-examples a{color:var(--teal);text-decoration:none;border-bottom:1px dashed var(--teal-d)}
+.pipeline-summary{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pipeline-stat{min-width:112px;padding:11px 15px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
+.pipeline-stat b{display:block;font-size:23px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+.pipeline-stat span{display:block;margin-top:4px;font-size:10.5px;color:var(--dim)}
+.pipeline-stat.good b{color:var(--teal)}.pipeline-stat.warn b{color:var(--amber)}.pipeline-stat.bad b{color:var(--red)}
+.pipeline-badge{align-self:center;margin-left:auto;padding:7px 12px;border-radius:100px;border:1px solid var(--teal-d);background:var(--teal-dim);color:var(--teal);font-size:11px;font-weight:700}
+.pipeline-warnings{padding:10px 13px;margin:0 0 12px;border:1px solid rgba(245,183,78,.3);border-radius:9px;background:rgba(245,183,78,.06);color:var(--amber);font-size:11px;line-height:1.7}
+.pipeline-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.pipeline-table{width:100%;border-collapse:collapse;font-size:12px;background:var(--bg2)}
+.pipeline-table th{padding:10px 12px;text-align:left;color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pipeline-table td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:middle}
+.pipeline-table tr:last-child td{border-bottom:none}
+.pipeline-table td small{display:block;margin-top:2px;color:var(--dim);font-size:10px}
+.pipeline-table .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text)}
+.dest,.gate-state{display:inline-block;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:700;white-space:nowrap}
+.dest.sft_candidate,.gate-state.pass{color:var(--teal);background:var(--teal-dim)}
+.dest.review,.gate-state.review{color:var(--amber);background:rgba(245,183,78,.1)}
+.dest.evaluation,.gate-state.block{color:var(--red);background:rgba(240,112,122,.1)}
+.regression-hero{display:flex;align-items:center;gap:16px;padding:13px 16px;margin-bottom:12px;border-radius:10px;border:1px solid currentColor}
+.regression-hero b{font-size:20px;letter-spacing:1px}.regression-hero span{font-size:12px;line-height:1.5}
+.regression-hero.pass{color:var(--teal);background:var(--teal-dim)}.regression-hero.review{color:var(--amber);background:rgba(245,183,78,.07)}.regression-hero.block{color:var(--red);background:rgba(240,112,122,.07)}
+.adapter-select{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.adapter-select select{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit}
+.adapter-ready{padding:13px 15px;border:1px solid var(--teal-d);border-radius:9px;background:var(--teal-dim);color:var(--muted);font-size:12px}
+.adapter-ready b{color:var(--teal);font-size:18px}.adapter-ready small{display:block;margin-top:5px;color:var(--dim);font-family:ui-monospace,monospace}
+
 @media(max-width:900px){
   .episodes-grid{grid-template-columns:1fr}
   .top-actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}

@@ -95,6 +95,24 @@
       't.fbCopied':'De-identified signal copied to clipboard',
       't.fbOpened':'Opening GitHub issue — nothing was uploaded automatically',
       't.fbPrivacy':'No backend. The signal goes to a public rule-feedback issue so rules can improve — the flywheel runs on judgment, not data.',
+      // failure → recovery → regression → adapters
+      't.recoveryTitle':'01 · Failure → recovery data pack','t.recoveryTag':'Traceable segments, not blind conversion',
+      't.recoveryDesc':'Turn rejected episodes into traceable success, failure and recovery candidates. Real logs stay in review until task outcomes are verified; failures never become SFT positives.',
+      't.recoveryBuild':'Build recovery pack','t.recoveryLabels':'Import outcome labels','t.recoveryExport':'Export recovery pack',
+      't.recoveryEmpty':'Load a log, then build a recovery pack.','t.recoveryBuilt':'Recovery pack built','t.recoveryExportLocked':'Pro plan to export',
+      't.recoveryExported':'Recovery pack exported','t.recoveryBadLabels':'Invalid outcome labels',
+      't.recoverySimulated':'Simulated evidence','t.recoveryHeuristic':'Heuristic candidates','t.recoveryHuman':'Human-verified labels',
+      't.recoverySegments':'segments','t.recoverySft':'SFT candidates','t.recoveryReview':'need review','t.recoveryEval':'evaluation only',
+      't.regressionTitle':'02 · Task-level regression gate','t.regressionTag':'Ship / review / block',
+      't.regressionDesc':'Run the same task suite against baseline and candidate rollouts. Compare success, interventions, duration, failure migration and required-task regressions before shipping.',
+      't.regressionDemo':'Run demo suite','t.regressionImport':'Import rollout suite','t.regressionExport':'Export gate report',
+      't.regressionEmpty':'Run the demo or import a regression suite.','t.regressionDone':'Regression gate complete','t.regressionExportLocked':'Pro plan to export',
+      't.regressionExported':'Regression report exported','t.regressionBadSuite':'Invalid regression suite',
+      't.adapterTitle':'03 · Training adapters','t.adapterTag':'Demand-driven, schema-validated',
+      't.adapterDesc':'Export only verified SFT candidates. LeRobot output is a frame/episode manifest with media references, not a fake embedded visual dataset.',
+      't.adapterFormat':'Format','t.adapterExport':'Validate & export','t.adapterEmpty':'Build a recovery pack first.',
+      't.adapterExported':'Adapter output validated and exported','t.adapterFailed':'No verified SFT candidates or adapter validation failed',
+      't.adapterLocked':'Pro plan to export','t.adapterRecords':'records','t.adapterSkipped':'skipped','t.adapterMedia':'media embedded',
       // report strings
       'r.loaded':'Loaded','r.parsed':'Parsed','r.parsefail':'Parse failed','r.selectmcap':'Please select a .mcap file',
       'r.located':'Jumped to frame','r.exported':'Health report exported','r.pleaseLoad':'Please load data first',
@@ -170,6 +188,24 @@
       't.batchLimit':'已达批量上限——升级以分析更多文件',
       't.rulesHint':'审计轨迹——每条规则、阈值、修复建议全部公开。',
       'r.shareCopied':'分享链接已复制（数据未上传）','r.shareFail':'复制失败',
+      // 失败恢复 → 回归门禁 → 训练适配器
+      't.recoveryTitle':'01 · 失败 → 恢复数据包','t.recoveryTag':'可追溯片段，而不是盲目转换',
+      't.recoveryDesc':'把被剔除的 episode 变成可追溯的成功、失败与恢复候选。真实日志在任务结果被验证前只进入复核；失败片段永不成为 SFT 正样本。',
+      't.recoveryBuild':'生成恢复数据包','t.recoveryLabels':'导入结果标注','t.recoveryExport':'导出恢复数据包',
+      't.recoveryEmpty':'请先载入日志，再生成恢复数据包。','t.recoveryBuilt':'恢复数据包已生成','t.recoveryExportLocked':'需 Pro 方案导出',
+      't.recoveryExported':'恢复数据包已导出','t.recoveryBadLabels':'结果标注格式无效',
+      't.recoverySimulated':'模拟证据','t.recoveryHeuristic':'启发式候选','t.recoveryHuman':'人工验证标注',
+      't.recoverySegments':'片段','t.recoverySft':'SFT 候选','t.recoveryReview':'待复核','t.recoveryEval':'仅作评测',
+      't.regressionTitle':'02 · 任务级回归门禁','t.regressionTag':'发布 / 复核 / 阻断',
+      't.regressionDesc':'用同一组任务对基线版与候选版逐次 rollout。发布前对比成功率、干预率、耗时、失败类型迁移与必需任务退化。',
+      't.regressionDemo':'运行演示套件','t.regressionImport':'导入 rollout 套件','t.regressionExport':'导出门禁报告',
+      't.regressionEmpty':'运行演示或导入回归套件。','t.regressionDone':'回归门禁已完成','t.regressionExportLocked':'需 Pro 方案导出',
+      't.regressionExported':'回归报告已导出','t.regressionBadSuite':'回归套件格式无效',
+      't.adapterTitle':'03 · 训练适配器','t.adapterTag':'需求驱动，schema 校验',
+      't.adapterDesc':'只导出已验证的 SFT 候选。LeRobot 输出是帧/episode 清单与媒体引用，不是伪装成嵌入媒体的视觉数据集。',
+      't.adapterFormat':'格式','t.adapterExport':'校验并导出','t.adapterEmpty':'请先生成恢复数据包。',
+      't.adapterExported':'适配器输出已校验并导出','t.adapterFailed':'没有已验证的 SFT 候选，或适配器校验失败',
+      't.adapterLocked':'需 Pro 方案导出','t.adapterRecords':'条记录','t.adapterSkipped':'跳过','t.adapterMedia':'媒体已嵌入',
       // 回归对比
       't.diffh':'回归对比 · 基线 vs 候选','t.difftag':'CI 数据门禁的核心',
       't.diffd':'单个分数无法告诉你新数据是否比上一版更差。设置干净基线，载入候选数据，精确识别哪些维度退化——全部在本机完成。',
@@ -215,6 +251,9 @@
     if (state.report) { renderMetrics(); renderBanner(); }
     if (batchResult) renderBatch();
     if (diffResult) renderDiff();
+    if (state.recoveryPack) renderRecovery();
+    if (state.regressionReport) renderRegression();
+    if (state.adapterResult) renderAdapterResult();
     if (rulesOn) renderRulesContent();
     if (!$('fbMask').hidden) renderFeedback();
     if (state.shared) applySharedNotice();
@@ -227,7 +266,8 @@
   }
 
   var state = { ds: null, report: null, engine: null, files: [], shared: false,
-    episodes: [], epThreshold: 65 };
+    episodes: [], epThreshold: 65,
+    recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
   var batchResult = null;
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
@@ -237,6 +277,11 @@
   function toast(msg, isError) {
     var el = $('toast'); el.textContent = msg; el.className = 'toast show' + (isError ? ' error' : '');
     clearTimeout(el._t); el._t = setTimeout(function () { el.className = 'toast'; }, 2800);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
   }
 
   // ---------- 载入数据集 ----------
@@ -250,11 +295,16 @@
   function loadDataset(ds) {
     resetNotice();
     state.ds = ds;
+    state.recoveryPack = null;
+    state.recoveryAnnotations = null;
+    state.adapterResult = null;
     state.report = RO.diagnostics.run(ds);
     state.engine = new RO.ReplayEngine({
       dataset: ds, imageCanvas: $('imgCanvas'), cloudCanvas: $('cloudCanvas'), chartCanvas: $('chartCanvas'), onFrame: updateTransport
     });
     renderBanner(); renderRadar(); renderMetrics(); renderEpisodes(); renderBenchmark(); renderTimeline();
+    if ($('recoveryResult')) $('recoveryResult').innerHTML = '<div class="empty-report">' + t('t.recoveryEmpty') + '</div>';
+    if ($('adapterResult')) $('adapterResult').innerHTML = '<div class="empty-report">' + t('t.adapterEmpty') + '</div>';
     state.engine.seek(0);
     toast(t('r.loaded') + ': ' + ds.meta.name);
   }
@@ -297,6 +347,14 @@
       clean.classList.toggle('locked', !canClean);
       clean.title = canClean ? '' : t('t.epExportLocked');
     }
+    [['btnExportRecovery','recovery','t.recoveryExportLocked'],
+     ['btnExportRegression','regression','t.regressionExportLocked'],
+     ['btnExportAdapter','adapters','t.adapterLocked']].forEach(function (row) {
+      var btn = $(row[0]); if (!btn) return;
+      var allowed = proFeature(row[1]);
+      btn.classList.toggle('locked', !allowed);
+      btn.title = allowed ? '' : t(row[2]);
+    });
   }
   function refreshRuleSource() {
     var el = $('rulesSrc'); if (!el) return;
@@ -983,6 +1041,136 @@
     $('diffResult').innerHTML = h;
   }
 
+  // ---------- 阶段 1：失败恢复数据包 ----------
+  function buildRecoveryPack() {
+    if (!state.ds || !state.episodes.length) { toast(t('t.recoveryEmpty'), true); return; }
+    try {
+      state.recoveryPack = RO.recovery.build(state.ds, state.episodes, { annotations: state.recoveryAnnotations });
+      state.adapterResult = null;
+      renderRecovery(); renderAdapterResult();
+      toast(t('t.recoveryBuilt'));
+    } catch (e) { toast(e.message, true); }
+  }
+  function renderRecovery() {
+    var box = $('recoveryResult'); if (!box || !state.recoveryPack) return;
+    var p = state.recoveryPack, c = p.summary.counts;
+    var evidenceLabel = t(p.evidence === 'simulated' ? 't.recoverySimulated' : p.evidence === 'human_verified' ? 't.recoveryHuman' : 't.recoveryHeuristic');
+    var h = '<div class="pipeline-summary">' +
+      '<div class="pipeline-stat"><b>' + p.summary.segments + '</b><span>' + t('t.recoverySegments') + '</span></div>' +
+      '<div class="pipeline-stat good"><b>' + c.sftCandidates + '</b><span>' + t('t.recoverySft') + '</span></div>' +
+      '<div class="pipeline-stat warn"><b>' + c.review + '</b><span>' + t('t.recoveryReview') + '</span></div>' +
+      '<div class="pipeline-stat bad"><b>' + c.evaluation + '</b><span>' + t('t.recoveryEval') + '</span></div>' +
+      '<div class="pipeline-badge">' + esc(evidenceLabel) + '</div></div>';
+    if (p.warnings.length) {
+      h += '<div class="pipeline-warnings">' + p.warnings.slice(0, 4).map(function (w) {
+        return '<div>· ' + esc(tx(w.message, w.messageEn)) + '</div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>ID</th><th>' + (lang === 'zh' ? '类型' : 'Kind') + '</th><th>' + (lang === 'zh' ? '帧区间' : 'Frames') + '</th><th>' + (lang === 'zh' ? '去向' : 'Destination') + '</th><th>' + (lang === 'zh' ? '质量' : 'Quality') + '</th></tr></thead><tbody>';
+    p.segments.slice(0, 14).forEach(function (s) {
+      h += '<tr><td class="mono">' + esc(s.id) + '</td><td>' + esc(s.kind) + (s.failureType ? '<small>' + esc(s.failureType) + '</small>' : '') + '</td>' +
+        '<td class="mono">' + s.startFrame + '–' + s.endFrame + '</td><td><span class="dest ' + esc(s.destination) + '">' + esc(s.destination) + '</span></td><td>' + s.qualityScore + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    box.innerHTML = h;
+  }
+  function importRecoveryLabels(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(reader.result);
+        var list = Array.isArray(obj) ? obj : obj.episodes;
+        if (!Array.isArray(list) || !list.length || !list.some(function (a) { return a && a.episodeId && ['success','failure','recovery'].indexOf(a.outcome) >= 0; })) throw new Error('bad');
+        state.recoveryAnnotations = obj;
+        buildRecoveryPack();
+      } catch (e) { toast(t('t.recoveryBadLabels'), true); }
+    };
+    reader.readAsText(file);
+  }
+  function exportRecoveryPack() {
+    if (!state.recoveryPack) { toast(t('t.recoveryEmpty'), true); return; }
+    if (!proFeature('recovery')) { toast(t('t.recoveryExportLocked'), true); return; }
+    if (RO.track) RO.track('export', 'app');
+    download('recovery-pack-' + state.recoveryPack.source + '.json', JSON.stringify(state.recoveryPack, null, 2), 'application/json');
+    toast(t('t.recoveryExported'));
+  }
+
+  // ---------- 阶段 2：任务级回归门禁 ----------
+  function runRegressionSuite(suite) {
+    try {
+      state.regressionReport = RO.regression.evaluate(suite);
+      renderRegression();
+      toast(t('t.regressionDone'));
+    } catch (e) { toast(t('t.regressionBadSuite'), true); }
+  }
+  function renderRegression() {
+    var box = $('regressionResult'); if (!box || !state.regressionReport) return;
+    var r = state.regressionReport, s = r.summary;
+    var cls = r.verdict === 'PASS' ? 'pass' : r.verdict === 'BLOCK' ? 'block' : 'review';
+    var h = '<div class="regression-hero ' + cls + '"><b>' + r.verdict + '</b><span>' + esc(tx(r.recommendationZh, r.recommendation)) + '</span></div>';
+    h += '<div class="pipeline-summary">' +
+      '<div class="pipeline-stat"><b>' + (s.baselineSuccessRate * 100).toFixed(1) + '%</b><span>' + t('t.colBase') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + (s.candidateSuccessRate * 100).toFixed(1) + '%</b><span>' + t('t.colCand') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.successDelta < 0 ? 'bad' : 'good') + '"><b>' + (s.successDelta > 0 ? '+' : '') + s.successDelta + ' pp</b><span>' + (lang === 'zh' ? '成功率变化' : 'Success Δ') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + s.runs + '</b><span>rollouts</span></div></div>';
+    if (r.reasons.length) h += '<div class="pipeline-warnings">' + r.reasons.slice(0, 8).map(function (x) { return '<div>· ' + esc(x.taskId) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>'; }).join('') + '</div>';
+    h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (lang === 'zh' ? '任务' : 'Task') + '</th><th>' + t('t.colBase') + '</th><th>' + t('t.colCand') + '</th><th>Δ</th><th>' + (lang === 'zh' ? '干预率' : 'Intervention') + '</th><th>' + (lang === 'zh' ? '状态' : 'State') + '</th></tr></thead><tbody>';
+    r.tasks.forEach(function (task) {
+      var stateLabel = task.reasons.some(function (x) { return x.severity === 'block'; }) ? 'BLOCK' : task.reasons.length ? 'REVIEW' : 'PASS';
+      h += '<tr><td>' + esc(task.name) + (task.required ? ' <small>required</small>' : '') + '</td><td>' + (task.baseline.successRate * 100).toFixed(0) + '%</td><td>' + (task.candidate.successRate * 100).toFixed(0) + '%</td>' +
+        '<td class="' + (task.delta.successRate < 0 ? 'delta-down' : 'delta-up') + '">' + (task.delta.successRate > 0 ? '+' : '') + task.delta.successRate + ' pp</td>' +
+        '<td>' + (task.baseline.interventionRate * 100).toFixed(0) + '% → ' + (task.candidate.interventionRate * 100).toFixed(0) + '%</td><td><span class="gate-state ' + stateLabel.toLowerCase() + '">' + stateLabel + '</span></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    box.innerHTML = h;
+  }
+  function importRegressionSuite(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var suite = JSON.parse(reader.result);
+        if (!RO.regression.validateSuite(suite).ok) throw new Error('bad');
+        runRegressionSuite(suite);
+      } catch (e) { toast(t('t.regressionBadSuite'), true); }
+    };
+    reader.readAsText(file);
+  }
+  function exportRegressionReport() {
+    if (!state.regressionReport) { toast(t('t.regressionEmpty'), true); return; }
+    if (!proFeature('regression')) { toast(t('t.regressionExportLocked'), true); return; }
+    if (RO.track) RO.track('export', 'app');
+    download('regression-gate-' + state.regressionReport.suiteId + '.json', JSON.stringify(state.regressionReport, null, 2), 'application/json');
+    toast(t('t.regressionExported'));
+  }
+
+  // ---------- 阶段 3：训练适配器 ----------
+  function exportAdapter() {
+    if (!state.recoveryPack) { toast(t('t.adapterEmpty'), true); return; }
+    if (!proFeature('adapters')) { toast(t('t.adapterLocked'), true); return; }
+    try {
+      var out = RO.adapters.exportPack(state.recoveryPack, $('adapterSelect').value);
+      state.adapterResult = out;
+      if (RO.track) RO.track('export', 'app');
+      download(out.filename, out.content, out.mime);
+      renderAdapterResult();
+      toast(t('t.adapterExported'));
+    } catch (e) { toast(t('t.adapterFailed'), true); }
+  }
+  function renderAdapterResult() {
+    var box = $('adapterResult'); if (!box) return;
+    if (!state.recoveryPack) { box.innerHTML = '<div class="empty-report">' + t('t.adapterEmpty') + '</div>'; return; }
+    if (!state.adapterResult) {
+      var n = RO.adapters.eligibleSegments(state.recoveryPack).length;
+      box.innerHTML = '<div class="adapter-ready"><b>' + n + '</b> ' + t('t.adapterRecords') + ' · ' + (lang === 'zh' ? '已通过恢复包校验' : 'recovery pack validated') + '</div>';
+      return;
+    }
+    var r = state.adapterResult;
+    box.innerHTML = '<div class="adapter-ready"><b>' + r.records + '</b> ' + t('t.adapterRecords') + ' · ' + r.skipped + ' ' + t('t.adapterSkipped') +
+      ' · ' + t('t.adapterMedia') + ': ' + (r.mediaEmbedded ? 'yes' : 'no') + '<small>' + esc(r.filename) + '</small></div>';
+  }
+
   // ---------- 反馈通道（opt-in / 脱敏 / 零后端） ----------
   function fbCurrentSignal() {
     if (!state.report || !global.RO.feedback) return null;
@@ -1111,6 +1299,16 @@
     $('btnCleanBase').onclick = loadCleanBaseline;
     $('btnSetBase').onclick = setCurrentAsBaseline;
     $('btnCompare').onclick = runCompare;
+    $('btnBuildRecovery').onclick = buildRecoveryPack;
+    $('btnImportLabels').onclick = function () { $('recoveryLabelsFile').click(); };
+    $('recoveryLabelsFile').onchange = function (e) { if (e.target.files.length) importRecoveryLabels(e.target.files[0]); };
+    $('btnExportRecovery').onclick = exportRecoveryPack;
+    $('btnRegressionDemo').onclick = function () { runRegressionSuite(RO.regression.demo()); };
+    $('btnImportRegression').onclick = function () { $('regressionFile').click(); };
+    $('regressionFile').onchange = function (e) { if (e.target.files.length) importRegressionSuite(e.target.files[0]); };
+    $('btnExportRegression').onclick = exportRegressionReport;
+    $('btnExportAdapter').onclick = exportAdapter;
+    $('adapterSelect').onchange = renderAdapterResult;
     window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('fbMask').hidden) closeFeedback(); });
     window.addEventListener('hashchange', function () { loadFromHash(); });
     window.addEventListener('dragover', function (e) { e.preventDefault(); });

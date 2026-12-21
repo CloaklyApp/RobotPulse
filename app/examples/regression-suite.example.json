@@ -1,0 +1,35 @@
+{
+  "schema": "robotpulse.regression-suite.v1",
+  "suiteId": "pick-place-v2",
+  "policy": {
+    "minRunsPerTask": 5,
+    "maxSuccessDrop": 0.02,
+    "maxRequiredTaskDrop": 0.05,
+    "maxInterventionIncrease": 0.05,
+    "maxDurationRegression": 0.1,
+    "blockOnNewCriticalFailure": true
+  },
+  "tasks": [
+    {
+      "id": "pick-cube",
+      "name": "Pick cube",
+      "required": true,
+      "weight": 3,
+      "criticalFailureTypes": ["collision", "dropped_object"],
+      "baseline": [
+        { "success": true, "durationMs": 4200, "interventions": 0 },
+        { "success": true, "durationMs": 4300, "interventions": 0 },
+        { "success": true, "durationMs": 4100, "interventions": 0 },
+        { "success": true, "durationMs": 4400, "interventions": 0 },
+        { "success": false, "durationMs": 5000, "interventions": 1, "failureType": "timeout" }
+      ],
+      "candidate": [
+        { "success": true, "durationMs": 4100, "interventions": 0 },
+        { "success": true, "durationMs": 4200, "interventions": 0 },
+        { "success": true, "durationMs": 4300, "interventions": 0 },
+        { "success": true, "durationMs": 4200, "interventions": 0 },
+        { "success": true, "durationMs": 4100, "interventions": 0 }
+      ]
+    }
+  ]
+}

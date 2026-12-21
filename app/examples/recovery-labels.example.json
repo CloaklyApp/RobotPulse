@@ -1,0 +1,14 @@
+{
+  "schema": "robotpulse.outcome-labels.v1",
+  "episodes": [
+    {
+      "episodeId": "EP05",
+      "outcome": "recovery",
+      "startFrame": 120,
+      "endFrame": 149,
+      "failureType": "frozen_observation",
+      "note": "Operator confirmed the grasp recovered after the frozen camera segment.",
+      "noteEn": "Operator confirmed the grasp recovered after the frozen camera segment."
+    }
+  ]
+}
