@@ -11,19 +11,19 @@
 (function () {
   var DICT = {
     en: {
-      'title.index': 'RobotPulse — Robot data health checks, in your browser',
+      'title.index': 'RobotPulse — Turn robot failures into training data, in your browser',
       'title.privacy': 'Privacy Policy — RobotPulse',
       'title.terms': 'Terms of Service — RobotPulse',
       'title.refund': 'Refund Policy — RobotPulse',
       'title.success': 'Thank you — RobotPulse',
-      'meta.desc': 'RobotPulse turns messy robotics logs into quantified, locatable health reports. Raw data never uploaded — browser-local MCAP analysis.',
+      'meta.desc': 'RobotPulse turns failed robot logs into recovery data, regression gates and SFT/LeRobot training sets — all in your browser, zero upload.',
       'lang.toggle': '中文',
 
       'nav.live': 'Live checker',
       'hero.cta1': 'Try the live checker →',
       'demo.kicker': 'LIVE DEMO · NO SIGNUP',
       'demo.title': 'Not a screenshot. A real data health check.',
-      'demo.sub': 'Load the built-in demo and watch a full six-dimension health report build on your own machine. Your own .mcap is parsed locally for file structure, timing and integrity. Nothing is uploaded.',
+      'demo.sub': 'Load the built-in demo and watch the full pipeline run on your own machine — six-dimension check, failure recovery pack, regression gate, SFT/LeRobot export. Your own .mcap is parsed locally for file structure, timing and integrity. Nothing is uploaded.',
       'demo.btn': 'Open the live checker →',
       'demo.b1': 'Zero upload', 'demo.b2': 'Runs offline', 'demo.b3': 'Auditable core',
       'loop.kicker': 'THE DATA LOOP',
@@ -48,9 +48,9 @@
       'nav.faq': 'FAQ', 'nav.getstarted': 'Get started', 'nav.account': 'Account',
       'nav.home': 'Home', 'nav.terms': 'Terms', 'nav.refund': 'Refund', 'nav.privacy': 'Privacy',
 
-      'hero.eyebrow': 'Raw data never uploaded · browser-local · neutral third party',
-      'hero.h1': 'Know exactly<br>what\'s wrong with<br><span class="grad">your robot data.</span>',
-      'hero.lead': 'RobotPulse is a browser-local robot data health checker — six diagnostic dimensions, a 0–100 score, and one-click jumps to suspect frames. Load the built-in demo for the full report; your own .mcap is parsed locally for structure, timing and integrity. No upload, no backend, and your raw data never leaves the machine.',
+      'hero.eyebrow': 'Zero upload · browser-local · failure recovery → regression gate → training data',
+      'hero.h1': 'Turn robot failures into<br>training-ready data.<br><span class="grad">All in your browser.</span>',
+      'hero.lead': 'RobotPulse is a browser-local pipeline that turns failed robot logs into training-ready data. Diagnose six dimensions, isolate failures, build a traceable recovery pack, gate regressions before you ship, and export SFT/LeRobot sets — zero upload. The built-in demo runs the full flow; your own .mcap is parsed locally for structure, timing and integrity.',
       'hero.cta1': 'Get RobotPulse Pro →', 'hero.cta2': 'See how it works',
       'hero.note1': 'Works offline', 'hero.note2': 'MCAP native', 'hero.note3': 'Raw data stays on device',
 
@@ -165,19 +165,19 @@
     },
 
     zh: {
-      'title.index': 'RobotPulse — 在浏览器里给机器人数据做体检',
+      'title.index': 'RobotPulse — 在浏览器里把机器人失败变成可训练数据',
       'title.privacy': '隐私政策 — RobotPulse',
       'title.terms': '服务条款 — RobotPulse',
       'title.refund': '退款政策 — RobotPulse',
       'title.success': '订阅成功 — RobotPulse',
-      'meta.desc': 'RobotPulse 把杂乱的机器人日志变成可量化、可定位的健康报告。原始数据永不上传，浏览器本地解析 MCAP。',
+      'meta.desc': 'RobotPulse 把失败的机器人日志变成可训练数据——恢复数据包、回归门禁、SFT/LeRobot 导出，全程浏览器本地、零上传。',
       'lang.toggle': 'EN',
 
       'nav.live': '在线体检',
       'hero.cta1': '打开在线体检 →',
       'demo.kicker': '在线演示 · 免注册',
       'demo.title': '不是截图，是一次真实的数据体检。',
-      'demo.sub': '载入内置演示，完整六维体检报告就在你本机实时生成。你自己的 .mcap 在本地解析文件结构、时间同步与完整性。什么都不上传。',
+      'demo.sub': '载入内置演示，完整流水线在你本机实时跑通——六维体检、失败恢复包、回归门禁、SFT/LeRobot 导出。你自己的 .mcap 在本地解析文件结构、时间同步与完整性。什么都不上传。',
       'demo.btn': '打开在线体检 →',
       'demo.b1': '零上传', 'demo.b2': '离线可用', 'demo.b3': '核心可审计',
       'loop.kicker': '数据闭环',
@@ -202,9 +202,9 @@
       'nav.faq': '常见问题', 'nav.getstarted': '开始使用', 'nav.account': '账户',
       'nav.home': '首页', 'nav.terms': '服务条款', 'nav.refund': '退款', 'nav.privacy': '隐私',
 
-      'hero.eyebrow': '原始数据永不上传 · 浏览器本地 · 中立第三方',
-      'hero.h1': '一眼看清<br>你的机器人数据<br><span class="grad">到底哪里不对。</span>',
-      'hero.lead': 'RobotPulse 是浏览器本地的机器人数据体检工具——六个诊断维度、一个 0–100 分，一键跳到可疑帧。载入内置演示查看完整报告；你自己的 .mcap 在本地解析文件结构、时间同步与完整性。不上传、无后端，原始数据永不离开本机。',
+      'hero.eyebrow': '零上传 · 浏览器本地 · 失败恢复 → 回归门禁 → 训练数据',
+      'hero.h1': '把机器人的失败<br>变成可训练的数据。<br><span class="grad">全程在你浏览器里。</span>',
+      'hero.lead': 'RobotPulse 是浏览器本地的流水线，把失败的机器人日志变成可训练数据。六维诊断、失败定位、可追溯恢复包、发布前回归门禁、SFT/LeRobot 导出——零上传。内置演示跑通完整流程；你自己的 .mcap 在本地解析文件结构、时间同步与完整性。',
       'hero.cta1': '获取 RobotPulse Pro →', 'hero.cta2': '看看怎么用',
       'hero.note1': '离线可用', 'hero.note2': '原生支持 MCAP', 'hero.note3': '原始数据留在设备',
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title data-i18n="title.index">RobotPulse — Robot data health checks, in your browser</title>
-<meta name="description" data-i18n-content="meta.desc" content="RobotPulse is a browser-local robot data health checker — six diagnostic dimensions, a 0–100 score, and one-click jumps to suspect frames. Load the built-in demo for the full report; your own .mcap is parsed locally for structure, timing and integrity. No upload, no backend.">
+<title data-i18n="title.index">RobotPulse — Turn robot failures into training data, in your browser</title>
+<meta name="description" data-i18n-content="meta.desc" content="RobotPulse turns failed robot logs into recovery data, regression gates and SFT/LeRobot training sets — all in your browser, zero upload.">
 <link rel="canonical" href="https://robotpulse.ai/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -13,14 +13,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/">
-<meta property="og:title" content="RobotPulse — Robot data health checks, in your browser">
-<meta property="og:description" content="Browser-local robot data health checks. Six dimensions, a 0–100 score, one-click jump to the bad frame. Raw data never uploaded.">
+<meta property="og:title" content="RobotPulse — Turn robot failures into training data, in your browser">
+<meta property="og:description" content="Browser-local pipeline: turn failed robot logs into recovery data, regression gates and SFT/LeRobot training sets. Raw data never uploaded.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RobotPulse — Robot data health checks, in your browser">
-<meta name="twitter:description" content="Browser-local robot data health checks. Six dimensions, a 0–100 score, zero upload.">
+<meta name="twitter:title" content="RobotPulse — Turn robot failures into training data, in your browser">
+<meta name="twitter:description" content="Browser-local pipeline: failed logs → recovery data, regression gates, SFT/LeRobot sets. Zero upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 
 <script type="application/ld+json">
@@ -32,7 +32,7 @@
       "@id": "https://robotpulse.ai/#organization",
       "name": "RobotPulse",
       "url": "https://robotpulse.ai",
-      "description": "Browser-local robot data health checks. Raw data never uploaded.",
+      "description": "Browser-local pipeline that turns failed robot logs into recovery data, regression gates and training-ready datasets. Raw data never uploaded.",
       "email": "support@robotpulse.ai"
     },
     {
@@ -50,7 +50,13 @@
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any (runs in a modern web browser)",
       "url": "https://robotpulse.ai/app/index.html",
-      "description": "Browser-local robot data health checker. Six diagnostic dimensions, a weighted 0–100 health score, synchronized replay and one-click jump to suspect frames. Raw MCAP data never leaves your machine.",
+      "description": "Browser-local robot data pipeline: six-dimension health checks, traceable failure-to-recovery data packs, task-level regression gates (PASS / REVIEW / BLOCK), and validated SFT JSONL / LeRobot v3 training-set exports. Raw MCAP data never leaves your machine.",
+      "featureList": [
+        "Six-dimension health check with 0-100 score and one-click jump to suspect frames",
+        "Failure-to-recovery data pack: success / failure / recovery candidates with provenance",
+        "Task-level regression gate with PASS / REVIEW / BLOCK verdict",
+        "SFT JSONL and LeRobot v3 manifest adapters with schema validation"
+      ],
       "publisher": { "@id": "https://robotpulse.ai/#organization" },
       "offers": [
         { "@type": "Offer", "name": "Open core", "price": "0", "priceCurrency": "USD", "description": "Full local engine, free and open source." },
@@ -131,9 +137,9 @@
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Raw data never uploaded · browser-local · neutral third party</span></div>
-      <h1 data-i18n-html="hero.h1">Know exactly<br>what's wrong with<br><span class="grad">your robot data.</span></h1>
-      <p class="lead" data-i18n="hero.lead">RobotPulse is a browser-local robot data health checker — six diagnostic dimensions, a 0–100 score, and one-click jumps to suspect frames. Load the built-in demo for the full report; your own .mcap is parsed locally for structure, timing and integrity. No upload, no backend, and your raw data never leaves the machine.</p>
+      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Zero upload · browser-local · failure recovery → regression gate → training data</span></div>
+      <h1 data-i18n-html="hero.h1">Turn robot failures into<br>training-ready data.<br><span class="grad">All in your browser.</span></h1>
+      <p class="lead" data-i18n="hero.lead">RobotPulse is a browser-local pipeline that turns failed robot logs into training-ready data. Diagnose six dimensions, isolate failures, build a traceable recovery pack, gate regressions before you ship, and export SFT/LeRobot sets — zero upload. The built-in demo runs the full flow; your own .mcap is parsed locally for structure, timing and integrity.</p>
       <div class="hero-cta">
         <a href="app/index.html" class="btn btn-primary" data-i18n="hero.cta1">Try the live checker →</a>
         <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">See how it works</a>
@@ -183,7 +189,7 @@
     <div class="sec-head">
       <div class="sec-kicker" data-i18n="demo.kicker">LIVE DEMO · NO SIGNUP</div>
       <h2 data-i18n="demo.title">Not a screenshot. A real data health check.</h2>
-      <p class="sec-sub" data-i18n="demo.sub">Load the built-in demo and watch a full six-dimension health report build on your own machine. Your own .mcap is parsed locally for file structure, timing and integrity. Nothing is uploaded.</p>
+      <p class="sec-sub" data-i18n="demo.sub">Load the built-in demo and watch the full pipeline run on your own machine — six-dimension check, failure recovery pack, regression gate, SFT/LeRobot export. Your own .mcap is parsed locally for file structure, timing and integrity. Nothing is uploaded.</p>
     </div>
     <div class="demo-frame">
       <div class="demo-frame-bar"><i></i><i></i><i></i><span>app/index.html</span></div>

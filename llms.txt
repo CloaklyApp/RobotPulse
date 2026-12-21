@@ -1,14 +1,14 @@
 # RobotPulse
 
-> Browser-local robot data health checks. Drop in a log, get a six-dimension health report with a 0–100 score and one-click jumps to suspect frames — raw data never leaves the machine. No upload, no backend, neutral third party.
+> Browser-local pipeline that turns failed robot logs into training-ready data: six-dimension health checks, a traceable failure-to-recovery pack, a task-level regression gate (PASS / REVIEW / BLOCK), and validated SFT JSONL / LeRobot training-set exports — raw data never leaves the machine. No upload, no backend, neutral third party.
 
-RobotPulse is an open-core tool for robotics teams who need to decide whether a dataset is usable before training. All parsing, diagnostics and conversion run locally in the browser via WebAssembly. The engine is free and open source; a paid live rule pack recalibrates thresholds against real-world robot data.
+RobotPulse is an open-core tool for robotics teams who need to turn failed execution logs into recovery data they can train on and a regression gate they can trust before shipping. All parsing, diagnostics and conversion run locally in the browser via WebAssembly. The engine is free and open source; paid tiers add recovery packs, regression gates and training adapters plus a live rule pack recalibrated against real-world robot data.
 
 Canonical site: https://robotpulse.ai
 
 ## Key facts
 
-- **What it is:** a browser-local data quality checker for robot logs (MCAP / ROS 2).
+- **What it is:** a browser-local pipeline that turns failed robot logs (MCAP / ROS 2) into training-ready data — health check, failure recovery pack, regression gate and training adapters.
 - **How it works:** six diagnostics — time-sync drift, frame drops, calibration drift, topic gaps, duplicates, file integrity — produce a weighted 0–100 score and locate the offending frames.
 - **Failure-to-training pipeline:** episode-level rejection feeds a traceable recovery pack (success / failure / recovery candidates), a task-level regression gate (PASS / REVIEW / BLOCK), and demand-driven SFT JSONL or LeRobot v3 manifest adapters. Real logs without human outcome labels stay in review and never auto-enter SFT; failure segments are evaluation-only.
 - **Privacy:** raw files (MCAP, logs, images, point clouds) are never uploaded. Three separate channels: a local data plane, a one-way control plane for rules, and an optional opt-in feedback plane that sends only tiny de-identified judgment signals.
