@@ -1,26 +1,27 @@
 # RobotPulse
 
-> Browser-local pipeline that turns failed robot logs into training-ready data: six-dimension health checks, a traceable failure-to-recovery pack, a task-level regression gate (PASS / REVIEW / BLOCK), and validated SFT JSONL / LeRobot training-set exports — raw data never leaves the machine. No upload, no backend, neutral third party.
+> Browser-local robot release and data pipeline: cluster-aware fleet release evidence, six-dimension health checks, a traceable failure-to-recovery pack, a task-level regression gate (PASS / REVIEW / BLOCK), and validated SFT JSONL / LeRobot training-set exports — raw data never leaves the machine. No upload, no backend, neutral third party.
 
-RobotPulse is an open-core tool for robotics teams who need to turn failed execution logs into recovery data they can train on and a regression gate they can trust before shipping. All parsing, diagnostics and conversion run locally in the browser via WebAssembly. The engine is free and open source; paid tiers add recovery packs, regression gates and training adapters plus a live rule pack recalibrated against real-world robot data.
+RobotPulse is an open-core tool for robotics teams who need release evidence before shipping and a way to turn failed execution logs into recovery data they can train on. The Fleet Release Gate compares baseline and candidate policy manifests across robots, pairs runs by robot, uses equal robot weighting, reports 95% Student-t confidence intervals and paired effect sizes, and emits a CI result with exit codes 0 / 2 / 1 for PASS / REVIEW / BLOCK. All parsing, statistics and conversion run locally in the browser. The engine is free and open source; paid tiers add fleet report export, recovery packs, regression gates and training adapters plus a live rule pack recalibrated against real-world robot data.
 
 Canonical site: https://robotpulse.ai
 
 ## Key facts
 
-- **What it is:** a browser-local pipeline that turns failed robot logs (MCAP / ROS 2) into training-ready data — health check, failure recovery pack, regression gate and training adapters.
+- **What it is:** a browser-local release and data pipeline for robot fleets — versioned policy comparison, cluster-aware release evidence, health checks, failure recovery, regression gates and training adapters.
 - **How it works:** six diagnostics — time-sync drift, frame drops, calibration drift, topic gaps, duplicates, file integrity — produce a weighted 0–100 score and locate the offending frames.
+- **Fleet Release Gate:** imports a multi-robot rollout suite with baseline/candidate version, model, dataset and config manifests. Runs are summarised per robot and paired across versions, so one high-run robot cannot dominate. It reports robot-level success/intervention/duration deltas, paired 95% confidence intervals, paired Cohen's dz, evidence sufficiency, critical-failure blocks and a CI exit code. PASS means no configured gate was crossed, not proof of equivalence.
 - **Failure-to-training pipeline:** episode-level rejection feeds a traceable recovery pack (success / failure / recovery candidates), a task-level regression gate (PASS / REVIEW / BLOCK), and demand-driven SFT JSONL or LeRobot v3 manifest adapters. Real logs without human outcome labels stay in review and never auto-enter SFT; failure segments are evaluation-only.
 - **Privacy:** raw files (MCAP, logs, images, point clouds) are never uploaded. Three separate channels: a local data plane, a one-way control plane for rules, and an optional opt-in feedback plane that sends only tiny de-identified judgment signals.
 - **Formats today:** native MCAP (ROS 2) — on-device parsing of file structure, message counts, time sync and integrity. ROS 1 .bag, ROS 2 db3 and HDF5 readers are on the roadmap.
 - **Honest capability note:** the full six-dimension scoring is demonstrated with the built-in demo; scoring your own file across all six dimensions requires the matching semantic channels. Own-file MCAP is verified locally for structure, timing and integrity.
 - **Pricing:** open-source core is free forever. Pro is $19/month or $99/year (~$8.25/mo). Team is $99/month. Cancel anytime.
-- **Not:** a full observability suite, a cloud data store, or a model trainer. RobotPulse complements those at the moment you decide whether a dataset is usable.
+- **Not:** a full observability suite, a cloud data store, a model trainer, or an OTA / fleet control plane. Phase 1 produces release evidence and CI verdicts; it does not deploy or roll back robot policies.
 
 ## Pages
 
 - [Home — what RobotPulse is, features, how it works, pricing, FAQ](https://robotpulse.ai/): the full product overview and seven-question FAQ.
-- [Live checker](https://robotpulse.ai/app/index.html): open the tool, load the built-in demo or an MCAP file, get a report, replay on a synced timeline, build a failure-recovery pack, run a task regression gate, and export validated SFT/LeRobot adapters.
+- [Live checker](https://robotpulse.ai/app/index.html): open the tool, run the multi-robot Fleet Release Gate demo or import a fleet suite, load an MCAP file, replay on a synced timeline, build a failure-recovery pack, run a task regression gate, and export validated SFT/LeRobot adapters.
 - [Policy-outcome check](https://robotpulse.ai/policy-check.html): paste two sets of task success rates to see whether a data-curation change is real — absolute gain, relative gain and Cohen's d, computed in-browser.
 - [Privacy policy](https://robotpulse.ai/privacy.html): exactly what is and is never collected, and the three-channel data model.
 - [Terms of service](https://robotpulse.ai/terms.html): terms of use.

@@ -254,6 +254,10 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .regression-hero{display:flex;align-items:center;gap:16px;padding:13px 16px;margin-bottom:12px;border-radius:10px;border:1px solid currentColor}
 .regression-hero b{font-size:20px;letter-spacing:1px}.regression-hero span{font-size:12px;line-height:1.5}
 .regression-hero.pass{color:var(--teal);background:var(--teal-dim)}.regression-hero.review{color:var(--amber);background:rgba(245,183,78,.07)}.regression-hero.block{color:var(--red);background:rgba(240,112,122,.07)}
+.fleet-manifest{padding:11px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--muted);font-size:12px;line-height:1.7}
+.fleet-manifest b{color:var(--text)}.fleet-manifest strong{color:var(--teal)}.fleet-manifest small{display:block;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;overflow-wrap:anywhere}
+.fleet-details{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:12px 14px;color:var(--muted);font-size:12px}
+.fleet-details summary{cursor:pointer;color:var(--teal);font-weight:650}.fleet-task{margin-top:14px}.fleet-task>b{display:block;margin-bottom:8px;color:var(--text)}
 .adapter-select{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
 .adapter-select select{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit}
 .adapter-ready{padding:13px 15px;border:1px solid var(--teal-d);border-radius:9px;background:var(--teal-dim);color:var(--muted);font-size:12px}

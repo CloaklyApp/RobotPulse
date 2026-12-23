@@ -95,7 +95,14 @@
       't.fbCopied':'De-identified signal copied to clipboard',
       't.fbOpened':'Opening GitHub issue — nothing was uploaded automatically',
       't.fbPrivacy':'No backend. The signal goes to a public rule-feedback issue so rules can improve — the flywheel runs on judgment, not data.',
-      // failure → recovery → regression → adapters
+      // fleet release gate → failure → recovery → regression → adapters
+      't.fleetTitle':'00 · Fleet release gate','t.fleetTag':'Versioned · cluster-aware · CI-ready',
+      't.fleetDesc':'Compare baseline and candidate policy manifests across a robot fleet. Runs are paired and weighted by robot, with 95% confidence intervals, effect sizes and an explicit evidence-sufficient state. No OTA control and no upload.',
+      't.fleetDemo':'Run fleet demo','t.fleetImport':'Import fleet suite','t.fleetExport':'Export CI gate report',
+      't.fleetEmpty':'Run the demo or import a multi-robot rollout suite.','t.fleetDone':'Fleet release gate complete','t.fleetExportLocked':'Pro plan to export',
+      't.fleetExported':'Fleet CI report exported','t.fleetBadSuite':'Invalid fleet suite',
+      't.fleetEvidence':'Evidence sufficient','t.fleetRobots':'robots','t.fleetRuns':'rollouts','t.fleetCiExit':'CI exit code',
+      't.fleetManifest':'Policy manifest','t.fleetChanged':'changed','t.fleetMissing':'missing','t.fleetEffect':'Effect size',
       't.recoveryTitle':'01 · Failure → recovery data pack','t.recoveryTag':'Traceable segments, not blind conversion',
       't.recoveryDesc':'Turn rejected episodes into traceable success, failure and recovery candidates. Real logs stay in review until task outcomes are verified; failures never become SFT positives.',
       't.recoveryBuild':'Build recovery pack','t.recoveryLabels':'Import outcome labels','t.recoveryExport':'Export recovery pack',
@@ -188,7 +195,14 @@
       't.batchLimit':'已达批量上限——升级以分析更多文件',
       't.rulesHint':'审计轨迹——每条规则、阈值、修复建议全部公开。',
       'r.shareCopied':'分享链接已复制（数据未上传）','r.shareFail':'复制失败',
-      // 失败恢复 → 回归门禁 → 训练适配器
+      // 机队发布门禁 → 失败恢复 → 回归门禁 → 训练适配器
+      't.fleetTitle':'00 · 机队发布门禁','t.fleetTag':'版本化 · 机器人分层 · CI 就绪',
+      't.fleetDesc':'跨机器人机队对比基线与候选策略清单。先在机器人内汇总、再按机器人配对加权，给出 95% 置信区间、效应量与证据是否充分。不控制 OTA，也不上传数据。',
+      't.fleetDemo':'运行机队演示','t.fleetImport':'导入机队套件','t.fleetExport':'导出 CI 门禁报告',
+      't.fleetEmpty':'运行演示或导入多机器人 rollout 套件。','t.fleetDone':'机队发布门禁已完成','t.fleetExportLocked':'需 Pro 方案导出',
+      't.fleetExported':'机队 CI 报告已导出','t.fleetBadSuite':'机队套件格式无效',
+      't.fleetEvidence':'证据充分','t.fleetRobots':'台机器人','t.fleetRuns':'次 rollout','t.fleetCiExit':'CI 退出码',
+      't.fleetManifest':'策略清单','t.fleetChanged':'已变更','t.fleetMissing':'缺失','t.fleetEffect':'效应量',
       't.recoveryTitle':'01 · 失败 → 恢复数据包','t.recoveryTag':'可追溯片段，而不是盲目转换',
       't.recoveryDesc':'把被剔除的 episode 变成可追溯的成功、失败与恢复候选。真实日志在任务结果被验证前只进入复核；失败片段永不成为 SFT 正样本。',
       't.recoveryBuild':'生成恢复数据包','t.recoveryLabels':'导入结果标注','t.recoveryExport':'导出恢复数据包',
@@ -251,6 +265,7 @@
     if (state.report) { renderMetrics(); renderBanner(); }
     if (batchResult) renderBatch();
     if (diffResult) renderDiff();
+    if (state.fleetReport) renderFleet();
     if (state.recoveryPack) renderRecovery();
     if (state.regressionReport) renderRegression();
     if (state.adapterResult) renderAdapterResult();
@@ -267,7 +282,7 @@
 
   var state = { ds: null, report: null, engine: null, files: [], shared: false,
     episodes: [], epThreshold: 65,
-    recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
+    fleetReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
   var batchResult = null;
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
@@ -347,7 +362,8 @@
       clean.classList.toggle('locked', !canClean);
       clean.title = canClean ? '' : t('t.epExportLocked');
     }
-    [['btnExportRecovery','recovery','t.recoveryExportLocked'],
+    [['btnExportFleet','regression','t.fleetExportLocked'],
+     ['btnExportRecovery','recovery','t.recoveryExportLocked'],
      ['btnExportRegression','regression','t.regressionExportLocked'],
      ['btnExportAdapter','adapters','t.adapterLocked']].forEach(function (row) {
       var btn = $(row[0]); if (!btn) return;
@@ -1041,6 +1057,86 @@
     $('diffResult').innerHTML = h;
   }
 
+  // ---------- 阶段 0：机队发布门禁 ----------
+  function runFleetSuite(suite) {
+    try {
+      state.fleetReport = RO.fleetGate.evaluate(suite);
+      renderFleet();
+      var result = $('fleetResult');
+      if (result && result.scrollIntoView) result.scrollIntoView({ behavior: 'auto', block: 'start' });
+      toast(t('t.fleetDone'));
+    } catch (e) { toast(t('t.fleetBadSuite'), true); }
+  }
+  function fleetRange(stat, scale) {
+    if (!stat || !stat.ci95) return '—';
+    var k = scale || 100;
+    return '[' + (stat.ci95.low * k).toFixed(1) + ', ' + (stat.ci95.high * k).toFixed(1) + ']';
+  }
+  function renderFleet() {
+    var box = $('fleetResult'); if (!box || !state.fleetReport) return;
+    var r = state.fleetReport, s = r.summary;
+    var cls = r.verdict === 'PASS' ? 'pass' : r.verdict === 'BLOCK' ? 'block' : 'review';
+    var h = '<div class="regression-hero ' + cls + '"><b>' + r.verdict + '</b><span>' + esc(tx(r.recommendationZh, r.recommendation)) + '</span></div>';
+    h += '<div class="fleet-manifest"><b>' + t('t.fleetManifest') + '</b> · ' +
+      esc(r.manifest.baseline.version) + ' → <strong>' + esc(r.manifest.candidate.version) + '</strong>' +
+      ' <small>' + t('t.fleetChanged') + ': ' + esc(r.manifestDiff.changed.join(', ') || '—') +
+      ' · ' + t('t.fleetMissing') + ': ' + esc(r.manifestDiff.missing.join(', ') || '—') + '</small></div>';
+    h += '<div class="pipeline-summary">' +
+      '<div class="pipeline-stat"><b>' + (s.baselineSuccessRate * 100).toFixed(1) + '%</b><span>' + t('t.colBase') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + (s.candidateSuccessRate * 100).toFixed(1) + '%</b><span>' + t('t.colCand') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.successDelta < 0 ? 'bad' : 'good') + '"><b>' + (s.successDelta > 0 ? '+' : '') + (s.successDelta * 100).toFixed(1) + ' pp</b><span>' + (lang === 'zh' ? '成功率变化' : 'Success Δ') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + s.robots + '</b><span>' + t('t.fleetRobots') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + s.runs + '</b><span>' + t('t.fleetRuns') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.evidenceSufficient ? 'good' : 'warn') + '"><b>' + (s.evidenceSufficient ? 'YES' : 'NO') + '</b><span>' + t('t.fleetEvidence') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + r.ci.exitCode + '</b><span>' + t('t.fleetCiExit') + '</span></div></div>';
+    if (r.reasons.length) {
+      h += '<div class="pipeline-warnings">' + r.reasons.slice(0, 10).map(function (x) {
+        return '<div>· ' + esc(x.taskId) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (lang === 'zh' ? '任务' : 'Task') + '</th><th>' + (lang === 'zh' ? '机器人' : 'Robots') + '</th><th>' + t('t.colBase') + '</th><th>' + t('t.colCand') + '</th><th>Δ pp · 95% CI</th><th>' + t('t.fleetEffect') + '</th><th>' + (lang === 'zh' ? '状态' : 'State') + '</th></tr></thead><tbody>';
+    r.tasks.forEach(function (task) {
+      var d = task.delta.successRatePaired;
+      h += '<tr><td>' + esc(task.name) + (task.required ? ' <small>required</small>' : '') + '</td>' +
+        '<td>' + task.evidence.pairedRobots + '/' + task.evidence.declaredRobots + '</td>' +
+        '<td>' + (task.baseline.successRate * 100).toFixed(1) + '%</td>' +
+        '<td>' + (task.candidate.successRate * 100).toFixed(1) + '%</td>' +
+        '<td class="' + (d.mean < 0 ? 'delta-down' : 'delta-up') + '">' + (d.mean > 0 ? '+' : '') + (d.mean * 100).toFixed(1) + ' · ' + fleetRange(d, 100) + '</td>' +
+        '<td>' + (d.effectSize == null ? '—' : d.effectSize.toFixed(2)) + '</td>' +
+        '<td><span class="gate-state ' + task.verdict.toLowerCase() + '">' + task.verdict + '</span></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<details class="fleet-details"><summary>' + (lang === 'zh' ? '查看逐机器人分层结果' : 'Inspect per-robot strata') + '</summary>';
+    r.tasks.forEach(function (task) {
+      h += '<div class="fleet-task"><b>' + esc(task.name) + '</b><div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>Robot</th><th>Baseline</th><th>Candidate</th><th>Δ success</th><th>Δ duration</th></tr></thead><tbody>';
+      task.robots.forEach(function (robot) {
+        h += '<tr><td class="mono">' + esc(robot.robotId) + '</td><td>' + (robot.baseline.successRate * 100).toFixed(0) + '% · n=' + robot.baseline.n + '</td><td>' + (robot.candidate.successRate * 100).toFixed(0) + '% · n=' + robot.candidate.n + '</td><td>' + (robot.delta.successRate > 0 ? '+' : '') + robot.delta.successRate + ' pp</td><td>' + (robot.delta.durationPct == null ? '—' : (robot.delta.durationPct > 0 ? '+' : '') + robot.delta.durationPct + '%') + '</td></tr>';
+      });
+      h += '</tbody></table></div></div>';
+    });
+    h += '</details>';
+    box.innerHTML = h;
+  }
+  function importFleetSuite(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var suite = JSON.parse(reader.result);
+        if (!RO.fleetGate.validateSuite(suite).ok) throw new Error('bad');
+        runFleetSuite(suite);
+      } catch (e) { toast(t('t.fleetBadSuite'), true); }
+    };
+    reader.readAsText(file);
+  }
+  function exportFleetReport() {
+    if (!state.fleetReport) { toast(t('t.fleetEmpty'), true); return; }
+    if (!proFeature('regression')) { toast(t('t.fleetExportLocked'), true); return; }
+    if (RO.track) RO.track('export', 'app');
+    download('fleet-gate-' + state.fleetReport.suiteId + '.json', JSON.stringify(state.fleetReport, null, 2), 'application/json');
+    toast(t('t.fleetExported'));
+  }
+
   // ---------- 阶段 1：失败恢复数据包 ----------
   function buildRecoveryPack() {
     if (!state.ds || !state.episodes.length) { toast(t('t.recoveryEmpty'), true); return; }
@@ -1299,6 +1395,10 @@
     $('btnCleanBase').onclick = loadCleanBaseline;
     $('btnSetBase').onclick = setCurrentAsBaseline;
     $('btnCompare').onclick = runCompare;
+    $('btnFleetDemo').onclick = function () { runFleetSuite(RO.fleetGate.demo()); };
+    $('btnImportFleet').onclick = function () { $('fleetFile').click(); };
+    $('fleetFile').onchange = function (e) { if (e.target.files.length) importFleetSuite(e.target.files[0]); };
+    $('btnExportFleet').onclick = exportFleetReport;
     $('btnBuildRecovery').onclick = buildRecoveryPack;
     $('btnImportLabels').onclick = function () { $('recoveryLabelsFile').click(); };
     $('recoveryLabelsFile').onchange = function (e) { if (e.target.files.length) importRecoveryLabels(e.target.files[0]); };

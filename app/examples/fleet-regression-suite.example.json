@@ -1,0 +1,132 @@
+{
+  "schema": "robotpulse.fleet-regression-suite.v1",
+  "suiteId": "fleet-pick-place-v3",
+  "experiment": {
+    "id": "exp-2026-12-23-01",
+    "name": "Pick-place policy v3 canary",
+    "hypothesis": "v3 does not regress required tasks across four robots."
+  },
+  "manifest": {
+    "baseline": {
+      "version": "v2.4.1",
+      "modelHash": "sha256:baseline-demo",
+      "datasetHash": "dataset:pick-place-2026q4",
+      "configHash": "cfg:base-17",
+      "artifactUri": "local://policies/v2.4.1"
+    },
+    "candidate": {
+      "version": "v3.0.0-rc2",
+      "modelHash": "sha256:candidate-demo",
+      "datasetHash": "dataset:pick-place-2026q4",
+      "configHash": "cfg:candidate-18",
+      "artifactUri": "local://policies/v3.0.0-rc2"
+    }
+  },
+  "policy": {
+    "minRobotsForEvidence": 3,
+    "minRunsPerRobot": 3,
+    "maxSuccessDrop": 0.02,
+    "maxRequiredTaskDrop": 0.05,
+    "maxInterventionIncrease": 0.05,
+    "maxDurationRegression": 0.1,
+    "blockOnNewCriticalFailure": true
+  },
+  "tasks": [
+    {
+      "id": "pick-cube",
+      "name": "Pick cube",
+      "required": true,
+      "weight": 3,
+      "criticalFailureTypes": ["collision", "dropped_object"],
+      "strata": [
+        {
+          "id": "robot-01",
+          "baseline": [
+            { "success": true, "durationMs": 4100, "interventions": 0 },
+            { "success": true, "durationMs": 4200, "interventions": 0 },
+            { "success": true, "durationMs": 4300, "interventions": 0 }
+          ],
+          "candidate": [
+            { "success": true, "durationMs": 4000, "interventions": 0 },
+            { "success": true, "durationMs": 4100, "interventions": 0 },
+            { "success": true, "durationMs": 4200, "interventions": 0 }
+          ]
+        },
+        {
+          "id": "robot-02",
+          "baseline": [
+            { "success": true, "durationMs": 4200, "interventions": 0 },
+            { "success": true, "durationMs": 4100, "interventions": 0 },
+            { "success": true, "durationMs": 4300, "interventions": 0 }
+          ],
+          "candidate": [
+            { "success": true, "durationMs": 4100, "interventions": 0 },
+            { "success": true, "durationMs": 4000, "interventions": 0 },
+            { "success": true, "durationMs": 4200, "interventions": 0 }
+          ]
+        },
+        {
+          "id": "robot-03",
+          "baseline": [
+            { "success": true, "durationMs": 4300, "interventions": 0 },
+            { "success": true, "durationMs": 4200, "interventions": 0 },
+            { "success": true, "durationMs": 4100, "interventions": 0 }
+          ],
+          "candidate": [
+            { "success": true, "durationMs": 4200, "interventions": 0 },
+            { "success": true, "durationMs": 4100, "interventions": 0 },
+            { "success": true, "durationMs": 4000, "interventions": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "name": "Hand over object",
+      "required": true,
+      "weight": 2,
+      "criticalFailureTypes": ["collision", "dropped_object"],
+      "strata": [
+        {
+          "id": "robot-01",
+          "baseline": [
+            { "success": true, "durationMs": 4500, "interventions": 0 },
+            { "success": true, "durationMs": 4600, "interventions": 0 },
+            { "success": true, "durationMs": 4500, "interventions": 0 }
+          ],
+          "candidate": [
+            { "success": true, "durationMs": 4500, "interventions": 0 },
+            { "success": true, "durationMs": 4600, "interventions": 0 },
+            { "success": false, "durationMs": 4800, "interventions": 1, "failureType": "dropped_object" }
+          ]
+        },
+        {
+          "id": "robot-02",
+          "baseline": [
+            { "success": true, "durationMs": 4600, "interventions": 0 },
+            { "success": true, "durationMs": 4500, "interventions": 0 },
+            { "success": true, "durationMs": 4700, "interventions": 0 }
+          ],
+          "candidate": [
+            { "success": true, "durationMs": 4600, "interventions": 0 },
+            { "success": true, "durationMs": 4500, "interventions": 0 },
+            { "success": true, "durationMs": 4600, "interventions": 0 }
+          ]
+        },
+        {
+          "id": "robot-03",
+          "baseline": [
+            { "success": true, "durationMs": 4500, "interventions": 0 },
+            { "success": true, "durationMs": 4700, "interventions": 0 },
+            { "success": true, "durationMs": 4600, "interventions": 0 }
+          ],
+          "candidate": [
+            { "success": true, "durationMs": 4500, "interventions": 0 },
+            { "success": true, "durationMs": 4600, "interventions": 0 },
+            { "success": true, "durationMs": 4500, "interventions": 0 }
+          ]
+        }
+      ]
+    }
+  ]
+}

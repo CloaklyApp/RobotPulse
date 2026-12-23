@@ -6,6 +6,7 @@ require(path.join(root, 'app/js/demo-data.js'));
 require(path.join(root, 'app/js/diagnostics.js'));
 require(path.join(root, 'app/js/recovery.js'));
 require(path.join(root, 'app/js/regression.js'));
+require(path.join(root, 'app/js/fleet-gate.js'));
 require(path.join(root, 'app/js/adapters.js'));
 const RO = globalThis.RO;
 
@@ -69,6 +70,58 @@ test('regression gate: identical suites pass and malformed suites are rejected',
   suite.tasks = suite.tasks.map(t => ({ ...t, candidate: t.baseline }));
   assert.equal(RO.regression.evaluate(suite).verdict, 'PASS');
   assert.equal(RO.regression.validateSuite({ schema: 'bad' }).ok, false);
+});
+
+test('fleet gate: demo blocks a new critical failure and emits a CI contract', () => {
+  const report = RO.fleetGate.evaluate(RO.fleetGate.demo());
+  assert.equal(report.schema, 'robotpulse.fleet-gate-report.v1');
+  assert.equal(report.verdict, 'BLOCK');
+  assert.equal(report.ci.exitCode, 1);
+  assert.equal(report.summary.robots, 4);
+  assert.equal(report.summary.evidenceSufficient, true);
+  assert.ok(report.reasons.some(r => r.code === 'new_critical_failure' && r.taskId === 'handover'));
+});
+
+test('fleet gate: identical baseline and candidate pass with equal robot weighting', () => {
+  const suite = RO.fleetGate.demo();
+  suite.tasks = suite.tasks.map(t => ({ ...t, strata: t.strata.map(s => ({ ...s, candidate: s.baseline })) }));
+  const report = RO.fleetGate.evaluate(suite);
+  assert.equal(report.verdict, 'PASS');
+  assert.equal(report.ci.exitCode, 0);
+  assert.equal(report.summary.successDelta, 0);
+  assert.ok(report.tasks.every(t => t.delta.successRatePaired.effectSize === null));
+});
+
+test('fleet gate: too few robots force REVIEW instead of false confidence', () => {
+  const suite = RO.fleetGate.demo();
+  suite.tasks = [{ ...suite.tasks[0], strata: suite.tasks[0].strata.slice(0, 2) }];
+  const report = RO.fleetGate.evaluate(suite);
+  assert.equal(report.verdict, 'REVIEW');
+  assert.equal(report.summary.evidenceSufficient, false);
+  assert.ok(report.reasons.some(r => r.code === 'insufficient_cluster_evidence'));
+});
+
+test('fleet gate: robot-level aggregation prevents high-run robots from dominating', () => {
+  const suite = RO.fleetGate.demo();
+  suite.tasks = [{
+    id: 'cluster-check', name: 'Cluster check', required: false, weight: 1,
+    strata: [
+      { id: 'robot-a', baseline: [{ success: true }], candidate: [{ success: true }] },
+      { id: 'robot-b', baseline: Array.from({ length: 10 }, () => ({ success: false })), candidate: Array.from({ length: 10 }, () => ({ success: true })) }
+    ]
+  }];
+  const report = RO.fleetGate.evaluate(suite);
+  assert.equal(report.tasks[0].baseline.successRate, 0.5);
+  assert.equal(report.tasks[0].candidate.successRate, 1);
+});
+
+test('fleet gate: malformed manifests and duplicate task ids are rejected', () => {
+  const noManifest = RO.fleetGate.demo();
+  delete noManifest.manifest;
+  assert.equal(RO.fleetGate.validateSuite(noManifest).ok, false);
+  const duplicate = RO.fleetGate.demo();
+  duplicate.tasks[1].id = duplicate.tasks[0].id;
+  assert.equal(RO.fleetGate.validateSuite(duplicate).ok, false);
 });
 
 test('adapters: SFT JSONL excludes failures and review segments', () => {

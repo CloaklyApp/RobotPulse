@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RobotPulse Live Checker — zero-upload robot data health check</title>
-<meta name="description" content="Open a MCAP file, get a six-dimension health report, replay it on a synced timeline — entirely in your browser. No upload.">
+<meta name="description" content="Run a cluster-aware robot fleet release gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
 <link rel="canonical" href="https://robotpulse.ai/app/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -12,12 +12,12 @@
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/app/">
 <meta property="og:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta property="og:description" content="Open a MCAP file, get a six-dimension health report, replay it on a synced timeline — entirely in your browser. No upload.">
+<meta property="og:description" content="Cluster-aware fleet release evidence, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta name="twitter:description" content="Open a MCAP file, get a six-dimension health report, replay it on a synced timeline — entirely in your browser. No upload.">
+<meta name="twitter:description" content="Cluster-aware fleet release evidence, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 <script type="application/ld+json">
 {
@@ -26,7 +26,7 @@
   "name": "RobotPulse Live Checker",
   "url": "https://robotpulse.ai/app/",
   "applicationCategory": "DeveloperApplication",
-  "description": "Open a MCAP file, get a six-dimension health report, replay it on a synced timeline — entirely in your browser. No upload.",
+  "description": "Run a cluster-aware robot fleet release gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
   "publisher": {
     "@type": "Organization",
     "name": "RobotPulse",
@@ -234,6 +234,25 @@
   </div>
 </section>
 
+<!-- 阶段 0：机队发布门禁（版本清单 / 多机器人分层统计 / CI 判定） -->
+<section class="bottom" id="fleetSection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.fleetTitle">00 · Fleet release gate</h3>
+      <span class="tag" data-i18n="t.fleetTag">Versioned · cluster-aware · CI-ready</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.fleetDesc">Compare baseline and candidate policy manifests across a robot fleet. Runs are paired and weighted by robot, with 95% confidence intervals, effect sizes and an explicit evidence-sufficient state. No OTA control and no upload.</p>
+    <div class="convert-row diff-row">
+      <button class="btn btn-primary" id="btnFleetDemo" data-i18n="t.fleetDemo">Run fleet demo</button>
+      <button class="btn" id="btnImportFleet" data-i18n="t.fleetImport">Import fleet suite</button>
+      <input type="file" id="fleetFile" accept=".json,application/json" hidden>
+      <button class="btn locked" id="btnExportFleet" data-i18n="t.fleetExport">Export CI gate report</button>
+    </div>
+    <div class="pipeline-examples"><a href="examples/fleet-regression-suite.example.json" target="_blank" rel="noopener">fleet suite JSON example</a></div>
+    <div class="pipeline-result" id="fleetResult"><div class="empty-report" data-i18n="t.fleetEmpty">Run the demo or import a multi-robot rollout suite.</div></div>
+  </div>
+</section>
+
 <!-- 阶段 1：失败恢复数据包 -->
 <section class="bottom" id="recoverySection">
   <div class="panel pipeline-panel">
@@ -331,6 +350,7 @@
 <script src="js/similarity.js"></script>
 <script src="js/recovery.js"></script>
 <script src="js/regression.js"></script>
+<script src="js/fleet-gate.js"></script>
 <script src="js/adapters.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/wasm-core-inline.js"></script>
@@ -343,4 +363,3 @@
 <script src="js/app-live.js"></script>
 </body>
 </html>
-```
