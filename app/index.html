@@ -182,6 +182,25 @@
   </aside>
 </main>
 
+<!-- 主入口：机队发布门禁（版本清单 / 多机器人分层统计 / CI 判定） -->
+<section class="bottom" id="fleetSection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.fleetTitle">00 · Fleet release gate</h3>
+      <span class="tag" data-i18n="t.fleetTag">Versioned · cluster-aware · CI-ready</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.fleetDesc">Compare baseline and candidate policy manifests across a robot fleet. Runs are paired and weighted by robot, with 95% confidence intervals, effect sizes and an explicit evidence-sufficient state. No OTA control and no upload.</p>
+    <div class="convert-row diff-row">
+      <button class="btn btn-primary" id="btnFleetDemo" data-i18n="t.fleetDemo">Run fleet demo</button>
+      <button class="btn" id="btnImportFleet" data-i18n="t.fleetImport">Import fleet suite</button>
+      <input type="file" id="fleetFile" accept=".json,application/json" hidden>
+      <button class="btn locked" id="btnExportFleet" data-i18n="t.fleetExport">Export CI gate report</button>
+    </div>
+    <div class="pipeline-examples"><a href="examples/fleet-regression-suite.example.json" target="_blank" rel="noopener">fleet suite JSON example</a></div>
+    <div class="pipeline-result" id="fleetResult"><div class="empty-report" data-i18n="t.fleetEmpty">Run the demo or import a multi-robot rollout suite.</div></div>
+  </div>
+</section>
+
 <section class="bottom">
   <div class="panel convert-panel">
     <div class="panel-head">
@@ -231,25 +250,6 @@
       <button class="btn btn-primary" id="btnCompare" data-i18n="t.diffrun">③ Compare current vs baseline</button>
     </div>
     <div class="diff-result" id="diffResult"><div class="empty-report" data-i18n="t.diffempty">Load a clean baseline (or set the current report), then load a candidate dataset and run the comparison.</div></div>
-  </div>
-</section>
-
-<!-- 阶段 0：机队发布门禁（版本清单 / 多机器人分层统计 / CI 判定） -->
-<section class="bottom" id="fleetSection">
-  <div class="panel pipeline-panel">
-    <div class="panel-head">
-      <h3 data-i18n="t.fleetTitle">00 · Fleet release gate</h3>
-      <span class="tag" data-i18n="t.fleetTag">Versioned · cluster-aware · CI-ready</span>
-    </div>
-    <p class="convert-desc" data-i18n="t.fleetDesc">Compare baseline and candidate policy manifests across a robot fleet. Runs are paired and weighted by robot, with 95% confidence intervals, effect sizes and an explicit evidence-sufficient state. No OTA control and no upload.</p>
-    <div class="convert-row diff-row">
-      <button class="btn btn-primary" id="btnFleetDemo" data-i18n="t.fleetDemo">Run fleet demo</button>
-      <button class="btn" id="btnImportFleet" data-i18n="t.fleetImport">Import fleet suite</button>
-      <input type="file" id="fleetFile" accept=".json,application/json" hidden>
-      <button class="btn locked" id="btnExportFleet" data-i18n="t.fleetExport">Export CI gate report</button>
-    </div>
-    <div class="pipeline-examples"><a href="examples/fleet-regression-suite.example.json" target="_blank" rel="noopener">fleet suite JSON example</a></div>
-    <div class="pipeline-result" id="fleetResult"><div class="empty-report" data-i18n="t.fleetEmpty">Run the demo or import a multi-robot rollout suite.</div></div>
   </div>
 </section>
 

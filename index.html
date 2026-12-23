@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title data-i18n="title.index">RobotPulse — Turn robot failures into training data, in your browser</title>
-<meta name="description" data-i18n-content="meta.desc" content="RobotPulse turns robot fleet rollouts and failed logs into release evidence, recovery data, regression gates and SFT/LeRobot training sets — all in your browser, zero upload.">
+<title data-i18n="title.index">RobotPulse — Local release gate for robot policies</title>
+<meta name="description" data-i18n-content="meta.desc" content="Turn multi-robot rollout results into release evidence: paired robot statistics, 95% confidence intervals, critical-failure blocks and CI verdicts. Browser-local, zero upload.">
 <link rel="canonical" href="https://robotpulse.ai/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -13,14 +13,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/">
-<meta property="og:title" content="RobotPulse — Turn robot failures into training data, in your browser">
-<meta property="og:description" content="Browser-local robot release pipeline: cluster-aware fleet evidence, failed-log recovery, regression gates and SFT/LeRobot sets. Raw data never uploaded.">
+<meta property="og:title" content="RobotPulse — Local release gate for robot policies">
+<meta property="og:description" content="Catch critical robot policy regressions with paired fleet statistics, 95% confidence intervals and CI verdicts. Raw data never uploaded.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RobotPulse — Turn robot failures into training data, in your browser">
-<meta name="twitter:description" content="Browser-local robot release pipeline: fleet evidence → recovery data → regression gate → SFT/LeRobot sets. Zero upload.">
+<meta name="twitter:title" content="RobotPulse — Local release gate for robot policies">
+<meta name="twitter:description" content="Multi-robot release evidence, critical-failure blocks and CI verdicts. Browser-local. Zero upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 
 <script type="application/ld+json">
@@ -32,7 +32,7 @@
       "@id": "https://robotpulse.ai/#organization",
       "name": "RobotPulse",
       "url": "https://robotpulse.ai",
-      "description": "Browser-local pipeline that turns failed robot logs into recovery data, regression gates and training-ready datasets. Raw data never uploaded.",
+      "description": "Browser-local release gate for robot policies: paired fleet statistics, confidence intervals, critical-failure blocks and CI verdicts. Raw data never uploaded.",
       "email": "support@robotpulse.ai"
     },
     {
@@ -50,7 +50,7 @@
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any (runs in a modern web browser)",
       "url": "https://robotpulse.ai/app/index.html",
-      "description": "Browser-local robot release and data pipeline: cluster-aware fleet release evidence, six-dimension health checks, traceable failure-to-recovery data packs, task-level regression gates (PASS / REVIEW / BLOCK), and validated SFT JSONL / LeRobot v3 training-set exports. Raw MCAP data never leaves your machine.",
+      "description": "Browser-local release gate for robot policies: paired multi-robot statistics, 95% confidence intervals, critical-failure blocks, and CI-ready PASS / REVIEW / BLOCK reports. Raw rollout data never leaves your machine.",
       "featureList": [
         "Cluster-aware fleet release gate with policy manifests, paired robot statistics, 95% confidence intervals and CI exit codes",
         "Six-dimension health check with 0-100 score and one-click jump to suspect frames",
@@ -120,7 +120,7 @@
   <div class="wrap">
     <a href="index.html" class="brand" style="color:var(--txt);text-decoration:none">
       <img class="logo" src="assets/logo.png" alt="RobotPulse">
-      <div>RobotPulse<small>DATA HEALTH</small></div>
+      <div>RobotPulse<small>RELEASE GATE</small></div>
     </a>
     <div class="nav-links">
       <a href="app/index.html" data-i18n="nav.live">Live checker</a>
@@ -138,32 +138,32 @@
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Zero upload · browser-local · fleet release evidence → recovery data → regression gate → training data</span></div>
-      <h1 data-i18n-html="hero.h1">Turn robot failures into<br>training-ready data.<br><span class="grad">All in your browser.</span></h1>
-      <p class="lead" data-i18n="hero.lead">RobotPulse is a browser-local release and data pipeline for robot teams. Compare policy versions across a fleet with cluster-aware confidence intervals, diagnose failed logs, build traceable recovery packs, gate regressions before you ship, and export SFT/LeRobot sets — zero upload. The built-in demo runs the full flow; your own .mcap is parsed locally for structure, timing and integrity.</p>
+      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Local release evidence for robot policies</span></div>
+      <h1 data-i18n-html="hero.h1">Know before you ship.<br>Catch the regression.<br><span class="grad">Keep your data local.</span></h1>
+      <p class="lead" data-i18n="hero.lead">RobotPulse turns multi-robot rollout results into release evidence. Compare baseline and candidate policies with paired robot statistics, catch critical task failures, and export a PASS / REVIEW / BLOCK verdict for CI — all in your browser, with zero upload.</p>
       <div class="hero-cta">
-        <a href="app/index.html" class="btn btn-primary" data-i18n="hero.cta1">Try the live checker →</a>
+        <a href="app/index.html#fleetSection" class="btn btn-primary" data-i18n="hero.cta1">Run the fleet demo →</a>
         <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">See how it works</a>
       </div>
       <div class="hero-note">
-        <span><b class="tick">✓</b> <span data-i18n="hero.note1">Works offline</span></span>
-        <span><b class="tick">✓</b> <span data-i18n="hero.note2">MCAP native</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note1">4-robot demo</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note2">95% confidence intervals</span></span>
         <span><b class="tick">✓</b> <span data-i18n="hero.note3">Raw data stays on device</span></span>
       </div>
     </div>
     <div class="mock">
       <div class="mock-bar"><i></i><i></i><i></i></div>
-      <div class="mock-head"><b>health-report.json</b><b style="color:var(--teal)" data-i18n="mock.analyzed">● analyzed</b></div>
+      <div class="mock-head"><b>fleet-gate-result.json</b><b style="color:var(--red)" data-i18n="mock.analyzed">● release evidence</b></div>
       <div class="mock-score">
-        <div class="ring">84<small data-i18n="mock.score">SCORE</small></div>
-        <div class="sinfo"><b data-i18n="mock.grade">B — Needs cleaning</b><p data-i18n="mock.desc">30s arm-grasp log · 5 issues found</p></div>
+        <div class="ring" style="border-color:var(--red);color:var(--red)">1<small data-i18n="mock.score">EXIT</small></div>
+        <div class="sinfo"><b style="color:var(--red)" data-i18n="mock.grade">BLOCK — critical regression</b><p data-i18n="mock.desc">4 robots · 80 rollouts · evidence sufficient</p></div>
       </div>
       <div class="mock-list">
-        <div class="mock-item"><span class="badge b-red"></span><span class="nm" data-i18n="mock.i1n">Time sync drift</span><span class="val" data-i18n="mock.i1v">85 ms</span></div>
-        <div class="mock-item"><span class="badge b-amber"></span><span class="nm" data-i18n="mock.i2n">Calibration drift</span><span class="val" data-i18n="mock.i2v">12.7 px</span></div>
-        <div class="mock-item"><span class="badge b-red"></span><span class="nm" data-i18n="mock.i3n">Channel dropout</span><span class="val" data-i18n="mock.i3v">/wrench</span></div>
-        <div class="mock-item"><span class="badge b-amber"></span><span class="nm" data-i18n="mock.i4n">Frozen frames</span><span class="val" data-i18n="mock.i4v">2.0 s</span></div>
-        <div class="mock-item"><span class="badge b-teal"></span><span class="nm" data-i18n="mock.i5n">File integrity</span><span class="val" data-i18n="mock.i5v">ok</span></div>
+        <div class="mock-item"><span class="badge b-teal"></span><span class="nm" data-i18n="mock.i1n">Baseline success</span><span class="val" data-i18n="mock.i1v">92.5%</span></div>
+        <div class="mock-item"><span class="badge b-teal"></span><span class="nm" data-i18n="mock.i2n">Candidate success</span><span class="val" data-i18n="mock.i2v">92.5%</span></div>
+        <div class="mock-item"><span class="badge b-red"></span><span class="nm" data-i18n="mock.i3n">Critical failure</span><span class="val" data-i18n="mock.i3v">dropped_object</span></div>
+        <div class="mock-item"><span class="badge b-amber"></span><span class="nm" data-i18n="mock.i4n">Required task</span><span class="val" data-i18n="mock.i4v">handover</span></div>
+        <div class="mock-item"><span class="badge b-red"></span><span class="nm" data-i18n="mock.i5n">CI exit code</span><span class="val" data-i18n="mock.i5v">1 · BLOCK</span></div>
       </div>
     </div>
   </div>
@@ -172,15 +172,15 @@
 <section id="features">
   <div class="wrap">
     <div class="sec-head">
-      <div class="sec-kicker" data-i18n="feat.kicker">Why RobotPulse</div>
-      <h2 data-i18n="feat.title">Data quality, made inspectable</h2>
-      <p class="sec-sub" data-i18n="feat.sub">Teams waste days figuring out whether a dataset is usable. RobotPulse answers in seconds — and shows you where.</p>
+      <div class="sec-kicker" data-i18n="feat.kicker">Built for the release decision</div>
+      <h2 data-i18n="feat.title">Average success is not enough</h2>
+      <p class="sec-sub" data-i18n="feat.sub">A fleet can look healthy overall while a required task starts failing. RobotPulse shows the robot-level evidence behind the verdict.</p>
     </div>
     <div class="feat-grid">
-      <div class="feat"><div class="ic">◎</div><div><h3 data-i18n="feat.1t">Six-dimension health report</h3><p data-i18n="feat.1d">Time sync, frame drops, calibration drift, topic gaps, duplicates and file integrity — scored and located.</p></div></div>
-      <div class="feat"><div class="ic">▷</div><div><h3 data-i18n="feat.2t">Synchronized replay</h3><p data-i18n="feat.2d">Camera, point cloud, IMU and joint curves on one timeline. Step frame-by-frame to any anomaly.</p></div></div>
-      <div class="feat"><div class="ic">⟳</div><div><h3 data-i18n="feat.3t">Repair & convert with WASM</h3><p data-i18n="feat.3d">CRC32 verification, LZ4 decompression, recover truncated files, and write valid MCAP — all in-browser.</p></div></div>
-      <div class="feat"><div class="ic">◇</div><div><h3 data-i18n="feat.4t">Raw data never uploaded, by design</h3><p data-i18n="feat.4d">Everything runs locally via WebAssembly. Sensitive robot data never touches a server — a compliance advantage. If you ever opt in to sharing feedback, only tiny de-identified judgment signals are sent, never your files.</p></div></div>
+      <div class="feat"><div class="ic">◎</div><div><h3 data-i18n="feat.1t">Robot-level release evidence</h3><p data-i18n="feat.1d">Pair baseline and candidate runs by robot, then weight robots equally so one busy machine cannot dominate the result.</p></div></div>
+      <div class="feat"><div class="ic">▷</div><div><h3 data-i18n="feat.2t">Confidence, not false precision</h3><p data-i18n="feat.2d">See 95% confidence intervals, paired effect sizes and an explicit evidence-sufficient state before you decide.</p></div></div>
+      <div class="feat"><div class="ic">⟳</div><div><h3 data-i18n="feat.3t">Critical failures override averages</h3><p data-i18n="feat.3d">A new critical failure on a required task produces BLOCK — even when overall success rate stays at 92.5%.</p></div></div>
+      <div class="feat"><div class="ic">◇</div><div><h3 data-i18n="feat.4t">Zero upload, auditable core</h3><p data-i18n="feat.4d">Parsing, statistics and reports run locally in your browser. Raw rollout data never touches a server, and the core is open source.</p></div></div>
     </div>
   </div>
 </section>
@@ -188,20 +188,20 @@
 <section id="demo" class="demo-sec">
   <div class="wrap">
     <div class="sec-head">
-      <div class="sec-kicker" data-i18n="demo.kicker">LIVE DEMO · NO SIGNUP</div>
-      <h2 data-i18n="demo.title">Not a screenshot. A real data health check.</h2>
-      <p class="sec-sub" data-i18n="demo.sub">Load the built-in demo and watch the full pipeline run on your own machine — multi-robot fleet release gate, six-dimension check, failure recovery pack, regression gate, SFT/LeRobot export. Your own .mcap is parsed locally for file structure, timing and integrity. Nothing is uploaded.</p>
+      <div class="sec-kicker" data-i18n="demo.kicker">LIVE DEMO · 4 ROBOTS · 80 ROLLOUTS</div>
+      <h2 data-i18n="demo.title">The average looked fine. The gate said BLOCK.</h2>
+      <p class="sec-sub" data-i18n="demo.sub">Baseline and candidate both score 92.5%. But handover starts dropping objects — a required task hits a critical failure. Run the demo to see robot-level evidence turn into a CI verdict. Nothing is uploaded.</p>
     </div>
     <div class="demo-frame">
       <div class="demo-frame-bar"><i></i><i></i><i></i><span>app/index.html</span></div>
       <div class="demo-frame-body">
         <div class="demo-mini">
-          <div class="demo-mini-score"><b>84</b><span data-i18n="mock.score">SCORE</span></div>
+          <div class="demo-mini-score" style="color:var(--red)"><b>BLOCK</b><span data-i18n="mock.score">EXIT 1</span></div>
           <div class="demo-mini-lines">
             <span class="dm-red"></span><span class="dm-amber"></span><span class="dm-red"></span><span class="dm-amber"></span><span class="dm-teal"></span>
           </div>
           <div class="demo-mini-cta">
-            <a href="app/index.html" class="btn btn-primary" data-i18n="demo.btn">Open the live checker →</a>
+            <a href="app/index.html#fleetSection" class="btn btn-primary" data-i18n="demo.btn">Open the release gate →</a>
             <div class="demo-badges">
               <span data-i18n="demo.b1">Zero upload</span><span data-i18n="demo.b2">Runs offline</span><span data-i18n="demo.b3">Auditable core</span>
             </div>
@@ -215,14 +215,14 @@
 <section id="loop">
   <div class="wrap">
     <div class="sec-head">
-      <div class="sec-kicker" data-i18n="loop.kicker">THE DATA LOOP</div>
-      <h2 data-i18n="loop.title">From raw log to a gate your CI can trust</h2>
-      <p class="sec-sub" data-i18n="loop.sub">The same data loop cloud platforms sell — compressed into a tool that never touches your server.</p>
+      <div class="sec-kicker" data-i18n="loop.kicker">RELEASE WORKFLOW</div>
+      <h2 data-i18n="loop.title">From fleet rollouts to a release decision</h2>
+      <p class="sec-sub" data-i18n="loop.sub">Built for robot teams that need evidence before shipping — not another dashboard to watch after something breaks.</p>
     </div>
     <div class="steps loop-steps">
-      <div class="step"><div class="loop-ic">⇩</div><h3 data-i18n="loop.1t">Local load</h3><p data-i18n="loop.1d">Drop MCAP files into the browser. Parsing happens on-device; sensitive logs stay yours.</p></div>
-      <div class="step"><div class="loop-ic">◎</div><h3 data-i18n="loop.2t">Diagnose &amp; replay</h3><p data-i18n="loop.2d">Six diagnostics score the log; a synced timeline jumps you straight to the bad frame.</p></div>
-      <div class="step"><div class="loop-ic">⇨</div><h3 data-i18n="loop.3t">Compare &amp; release-gate</h3><p data-i18n="loop.3d">Compare policy manifests across robots with confidence intervals, then export a PASS / REVIEW / BLOCK result for CI.</p></div>
+      <div class="step"><div class="loop-ic">⇩</div><h3 data-i18n="loop.1t">Import the fleet suite</h3><p data-i18n="loop.1d">Bring baseline and candidate rollouts, grouped by robot, task and policy manifest.</p></div>
+      <div class="step"><div class="loop-ic">◎</div><h3 data-i18n="loop.2t">Inspect the evidence</h3><p data-i18n="loop.2d">Compare paired robot-level success, intervention and duration changes with 95% confidence intervals.</p></div>
+      <div class="step"><div class="loop-ic">⇨</div><h3 data-i18n="loop.3t">Gate the release</h3><p data-i18n="loop.3d">Export PASS / REVIEW / BLOCK with a CI exit code. Critical failures block even when the average holds.</p></div>
     </div>
   </div>
 </section>
@@ -239,11 +239,11 @@
       <div class="cmp-row"><div data-i18n="cmp.r1">Where data is processed</div><div class="cmp-us" data-i18n="cmp.r1a">100% in your browser</div><div data-i18n="cmp.r1b">Uploaded to vendor cloud</div></div>
       <div class="cmp-row"><div data-i18n="cmp.r2">Time to first insight</div><div class="cmp-us" data-i18n="cmp.r2a">Seconds, no account</div><div data-i18n="cmp.r2b">Sign up, index, then query</div></div>
       <div class="cmp-row"><div data-i18n="cmp.r3">Auditability</div><div class="cmp-us" data-i18n="cmp.r3a">Open core, verifiable</div><div data-i18n="cmp.r3b">Closed black box</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r4">Quality gate as contract</div><div class="cmp-us" data-i18n="cmp.r4a">Versioned .robotpulse.yml</div><div data-i18n="cmp.r4b">Enterprise tier only</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r5">Regression detection</div><div class="cmp-us" data-i18n="cmp.r5a">Baseline vs candidate diff</div><div data-i18n="cmp.r5b">Manual comparison</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r6">Share a finding</div><div class="cmp-us" data-i18n="cmp.r6a">Link only · zero upload</div><div data-i18n="cmp.r6b">Upload data first</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r4">Release decision</div><div class="cmp-us" data-i18n="cmp.r4a">PASS / REVIEW / BLOCK</div><div data-i18n="cmp.r4b">Dashboards and alerts</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r5">Fleet evidence</div><div class="cmp-us" data-i18n="cmp.r5a">Paired robots + 95% CI</div><div data-i18n="cmp.r5b">Aggregate metrics</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r6">Data residency</div><div class="cmp-us" data-i18n="cmp.r6a">Local, zero upload</div><div data-i18n="cmp.r6b">Vendor cloud required</div></div>
     </div>
-    <p class="cmp-note" data-i18n="cmp.note">RobotPulse complements full observability suites — focused on the moment you decide whether a dataset is usable.</p>
+    <p class="cmp-note" data-i18n="cmp.note">RobotPulse complements observability suites at the moment you decide whether a policy is safe to release.</p>
   </div>
 </section>
 
@@ -251,13 +251,13 @@
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-kicker" data-i18n="how.kicker">How it works</div>
-      <h2 data-i18n="how.title">From raw log to verdict in four steps</h2>
+      <h2 data-i18n="how.title">From fleet rollouts to verdict in four steps</h2>
     </div>
     <div class="steps">
-      <div class="step"><h3 data-i18n="how.1t">Open a log</h3><p data-i18n="how.1d">Drop in an .mcap file, or load the built-in demo dataset.</p></div>
-      <div class="step"><h3 data-i18n="how.2t">Get a score</h3><p data-i18n="how.2d">Six diagnostics produce a 0–100 score and a radar breakdown.</p></div>
-      <div class="step"><h3 data-i18n="how.3t">Locate issues</h3><p data-i18n="how.3d">Click any finding to jump straight to the offending frame.</p></div>
-      <div class="step"><h3 data-i18n="how.4t">Export & share</h3><p data-i18n="how.4d">Download a JSON report to attach to a data delivery.</p></div>
+      <div class="step"><h3 data-i18n="how.1t">Import rollouts</h3><p data-i18n="how.1d">Load a multi-robot suite with baseline and candidate runs plus policy manifests.</p></div>
+      <div class="step"><h3 data-i18n="how.2t">Review the evidence</h3><p data-i18n="how.2d">Inspect paired robot statistics, confidence intervals, effect sizes and required-task changes.</p></div>
+      <div class="step"><h3 data-i18n="how.3t">Resolve critical failures</h3><p data-i18n="how.3d">See exactly which task triggered BLOCK and inspect the per-robot strata behind it.</p></div>
+      <div class="step"><h3 data-i18n="how.4t">Export the gate result</h3><p data-i18n="how.4d">Download a CI-ready JSON report with PASS / REVIEW / BLOCK and exit code 0 / 2 / 1.</p></div>
     </div>
   </div>
 </section>
@@ -266,28 +266,28 @@
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-kicker" data-i18n="price.kicker">Pricing</div>
-      <h2 data-i18n="price.title">Open core, paid intelligence.</h2>
-      <p class="sec-sub" data-i18n="price.sub">The engine is free and open source. You pay only for what keeps improving — rules calibrated against real-world robot data.</p>
-      <p class="price-open" data-i18n-html="price.open"><strong>Open source by design.</strong> The entire engine and base rules live in our public repo — clone it, fork it, or run it offline with no account. You pay only for the <strong>live rule pack</strong> (thresholds recalibrated from real-world feedback) and team capabilities no repo can ship. Pay for the judgment, not the code.</p>
+      <h2 data-i18n="price.title">Start with a log. Scale to a fleet.</h2>
+      <p class="sec-sub" data-i18n="price.sub">Free for local log checks. Pro for the engineer deciding whether a policy is ready to ship. Team for a shared release baseline.</p>
+      <p class="price-open" data-i18n-html="price.open"><strong>Open core, clear upgrade path.</strong> The local engine and base rules are open source. Pro adds fleet gate reports, recovery packs and training adapters. Team adds shared baselines and project thresholds. Enterprise deployment options are on the roadmap.</p>
     </div>
     <div class="pricing">
       <div class="plan">
         <h3>Free</h3>
-        <div class="desc" data-i18n="plan.free.desc">The complete local engine. Yours to keep.</div>
+        <div class="desc" data-i18n="plan.free.desc">Check a log before you commit to the pipeline.</div>
         <div class="price">$0</div>
         <div class="per" data-i18n="plan.free.per">forever · open source</div>
         <ul>
-          <li><span class="c">✓</span> <span data-i18n="plan.free.f1">Full local engine — all six diagnostics</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.free.f2">Base rule pack (open source)</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.free.f3">Synchronized replay & zero-upload share</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.free.f4">JSON report export</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.free.f1">Local MCAP structure & integrity check</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.free.f2">Base diagnostics and replay</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.free.f3">Fleet Release Gate demo</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.free.f4">Local JSON health report</span></li>
         </ul>
         <button class="btn btn-ghost buy" data-plan="free" data-i18n="buy.free">Download free</button>
       </div>
       <div class="plan featured">
-        <div class="pop" data-i18n="plan.pro.pop">MOST POPULAR</div>
+        <div class="pop" data-i18n="plan.pro.pop">RELEASE DECISION</div>
         <h3>Pro</h3>
-        <div class="desc" data-i18n="plan.pro.desc">For engineers who ship robot data every week.</div>
+        <div class="desc" data-i18n="plan.pro.desc">For engineers shipping robot policies.</div>
         <div class="cycle-switch" role="group" aria-label="Billing cycle">
           <button type="button" class="cycle-opt active" data-cycle="monthly" data-i18n="cycle.monthly">Monthly</button>
           <button type="button" class="cycle-opt" data-cycle="yearly" data-i18n="cycle.yearly">Yearly <span class="cycle-save" data-i18n="cycle.save">−57%</span></button>
@@ -295,40 +295,40 @@
         <div class="price"><span id="proPriceNum">$19</span><small id="proPriceUnit"> /mo</small></div>
         <div class="per" id="proPer" data-i18n="plan.pro.per">billed monthly · cancel anytime</div>
         <ul>
-          <li><span class="c">✓</span> <span data-i18n="plan.pro.f1">Live rule pack — recalibrated monthly</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.pro.f1">Fleet Release Gate report export</span></li>
           <li><span class="c">✓</span> <span data-i18n="plan.pro.f2">Everything in Free</span></li>
           <li><span class="c">✓</span> <span data-i18n="plan.pro.f3">Batch analysis (up to 50 files)</span></li>
           <li><span class="c">✓</span> <span data-i18n="plan.pro.f4">Signed & verifiable reports</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.pro.f5">WASM repair & MCAP converter</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.pro.f5">Recovery packs & training adapters</span></li>
         </ul>
         <button class="btn btn-primary buy" data-plan="pro_monthly" data-i18n="buy.pro_monthly">Get Pro monthly</button>
       </div>
       <div class="plan">
         <h3>Team</h3>
-        <div class="desc" data-i18n="plan.team.desc">For teams that need one shared quality baseline.</div>
+        <div class="desc" data-i18n="plan.team.desc">For teams aligning on one release standard.</div>
         <div class="price">$99<small> /mo</small></div>
-        <div class="per" data-i18n="plan.team.per">10 seats · unlimited files</div>
+        <div class="per" data-i18n="plan.team.per">10 seats · shared baselines</div>
         <ul>
           <li><span class="c">✓</span> <span data-i18n="plan.team.f1">Everything in Pro</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.team.f2">Shared rule baselines across team</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.team.f3">10 seats &amp; unlimited files</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.team.f2">Shared release baselines</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.team.f3">10 seats</span></li>
           <li><span class="c">✓</span> <span data-i18n="plan.team.f4">Custom thresholds per project</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.team.f5">Cluster-aware fleet release gate for CI</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.team.f5">Shared CI gate workflow</span></li>
           <li><span class="c">✓</span> <span data-i18n="plan.team.f6">Priority support</span></li>
         </ul>
         <button class="btn btn-ghost buy" data-plan="team" data-i18n="buy.team">Get Team</button>
       </div>
       <div class="plan">
         <h3>Enterprise</h3>
-        <div class="desc" data-i18n="plan.ent.desc">For regulated fleets and custom deployments.</div>
-        <div class="price price-custom" data-i18n="plan.ent.price">Custom</div>
-        <div class="per" data-i18n="plan.ent.per">tailored to your organization</div>
+        <div class="desc" data-i18n="plan.ent.desc">For custom deployment and procurement.</div>
+        <div class="price price-custom" data-i18n="plan.ent.price">Roadmap</div>
+        <div class="per" data-i18n="plan.ent.per">contact us to scope your needs</div>
         <ul>
           <li><span class="c">✓</span> <span data-i18n="plan.ent.f1">Everything in Team</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.ent.f2">Signable compliance reports</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.ent.f3">On-prem / VPC deployment</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.ent.f4">SSO &amp; audit logs</span></li>
-          <li><span class="c">✓</span> <span data-i18n="plan.ent.f5">Custom data loaders &amp; SLA</span></li>
+          <li><span class="c">✓</span> <span data-i18n="plan.ent.f2">Custom deployment scoping</span></li>
+          <li><span class="c">→</span> <span data-i18n="plan.ent.f3">On-prem / VPC (roadmap)</span></li>
+          <li><span class="c">→</span> <span data-i18n="plan.ent.f4">SSO &amp; audit logs (roadmap)</span></li>
+          <li><span class="c">→</span> <span data-i18n="plan.ent.f5">Custom loaders &amp; SLA (roadmap)</span></li>
         </ul>
         <a class="btn btn-ghost buy" href="mailto:support@robotpulse.ai?subject=RobotPulse%20Enterprise%20inquiry" data-i18n="buy.ent">Contact sales</a>
       </div>
@@ -357,9 +357,9 @@
 
 <section class="cta-final">
   <div class="wrap">
-    <h2 data-i18n="cta.title">Stop guessing about data quality.</h2>
-    <p data-i18n="cta.sub">See a full six-dimension health report on the built-in demo in under a minute — and check your own .mcap locally, anytime.</p>
-    <a href="#pricing" class="btn btn-primary" data-i18n="cta.btn">Get RobotPulse Pro →</a>
+    <h2 data-i18n="cta.title">Your next policy release needs evidence.</h2>
+    <p data-i18n="cta.sub">Run the 4-robot demo and watch a critical task failure turn an unchanged average into BLOCK.</p>
+    <a href="app/index.html#fleetSection" class="btn btn-primary" data-i18n="cta.btn">Run the release gate →</a>
   </div>
 </section>
 

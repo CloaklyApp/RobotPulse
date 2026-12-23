@@ -1423,6 +1423,13 @@
     });
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();
+    // 首页 CTA 使用 #fleetSection；等待演示渲染完成后显式定位，避免浏览器锚点被动态布局覆盖。
+    if (location.hash === '#fleetSection') {
+      requestAnimationFrame(function () {
+        var fleet = $('fleetSection');
+        if (fleet && fleet.scrollIntoView) fleet.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    }
   }
   // 权益刷新由独立事件驱动，避免被 init 中的其他异常阻断
   document.addEventListener('robotpulse:entitlement', function () { applyEntitlement(); });
