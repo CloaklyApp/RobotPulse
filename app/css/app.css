@@ -262,6 +262,7 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .adapter-select select{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit}
 .adapter-ready{padding:13px 15px;border:1px solid var(--teal-d);border-radius:9px;background:var(--teal-dim);color:var(--muted);font-size:12px}
 .adapter-ready b{color:var(--teal);font-size:18px}.adapter-ready small{display:block;margin-top:5px;color:var(--dim);font-family:ui-monospace,monospace}
+#fleetSection,#changeoverSection{scroll-margin-top:84px}
 
 @media(max-width:900px){
   .episodes-grid{grid-template-columns:1fr}

@@ -1,0 +1,783 @@
+{
+  "schema": "robotpulse.changeover-regression-suite.v1",
+  "suiteId": "changeover-3c-line-a3-v4",
+  "line": {
+    "id": "line-a3",
+    "cell": "cell-2",
+    "product": "connector-module-b"
+  },
+  "changeover": {
+    "id": "co-2026-12-24-01",
+    "fromProduct": "connector-module-a",
+    "toProduct": "connector-module-b",
+    "windowMinutes": 45
+  },
+  "manifest": {
+    "baseline": {
+      "version": "skill-v3.2.0",
+      "programHash": "sha256:baseline-skill-demo",
+      "fixtureHash": "jig:line-a3-rev7",
+      "configHash": "cfg:line-a3-11",
+      "artifactUri": "local://skills/v3.2.0"
+    },
+    "candidate": {
+      "version": "skill-v4.0.0-rc1",
+      "programHash": "sha256:candidate-skill-demo",
+      "fixtureHash": "jig:line-a3-rev7",
+      "configHash": "cfg:line-a3-12",
+      "artifactUri": "local://skills/v4.0.0-rc1"
+    }
+  },
+  "policy": {
+    "minRobotsForEvidence": 3,
+    "minRunsPerRobot": 3,
+    "maxSuccessDrop": 0.02,
+    "maxRequiredTaskDrop": 0.05,
+    "maxInterventionIncrease": 0.05,
+    "maxDurationRegression": 0.1,
+    "blockOnNewCriticalFailure": true
+  },
+  "steps": [
+    {
+      "id": "locate-part",
+      "name": "Locate part (vision offset)",
+      "required": true,
+      "weight": 2,
+      "criticalFailureTypes": [
+        "collision",
+        "step_skipped",
+        "retry_exceeded"
+      ],
+      "strata": [
+        {
+          "id": "station-01",
+          "fixture": "jig-12",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 2300,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2350,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2280,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2320,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2310,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 2180,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2200,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2150,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2190,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2170,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        },
+        {
+          "id": "station-02",
+          "fixture": "jig-12",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 2360,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2310,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2340,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2300,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2330,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 2210,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2190,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2230,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2180,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2200,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        },
+        {
+          "id": "station-03",
+          "fixture": "jig-13",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 2400,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2420,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2380,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2410,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": false,
+              "durationMs": 2600,
+              "retries": 0,
+              "interventions": 1,
+              "failureType": "alignment_timeout"
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 2260,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2240,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2280,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2230,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 2250,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "insert-connector",
+      "name": "Insert connector",
+      "required": true,
+      "weight": 3,
+      "criticalFailureTypes": [
+        "collision",
+        "step_skipped",
+        "retry_exceeded"
+      ],
+      "strata": [
+        {
+          "id": "station-01",
+          "fixture": "jig-12",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 5200,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5150,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5250,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5180,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5220,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 4720,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4680,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4750,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4700,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4730,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        },
+        {
+          "id": "station-02",
+          "fixture": "jig-12",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 5300,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5260,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5280,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5240,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5270,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 4800,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4760,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4790,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4740,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4770,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        },
+        {
+          "id": "station-03",
+          "fixture": "jig-13",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 5350,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5320,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5380,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5300,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 5340,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 4840,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4980,
+              "retries": 1,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4810,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4790,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 4820,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify-torque",
+      "name": "Verify torque (required check)",
+      "required": true,
+      "weight": 3,
+      "criticalFailureTypes": [
+        "step_skipped",
+        "retry_exceeded",
+        "collision"
+      ],
+      "strata": [
+        {
+          "id": "station-01",
+          "fixture": "jig-12",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 1800,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1820,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1790,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1810,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1830,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 1660,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1680,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1650,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1670,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1690,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        },
+        {
+          "id": "station-02",
+          "fixture": "jig-12",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 1850,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1830,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1860,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1840,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1820,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 1700,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1710,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": false,
+              "durationMs": 2100,
+              "retries": 2,
+              "interventions": 1,
+              "failureType": "step_skipped"
+            },
+            {
+              "success": true,
+              "durationMs": 1690,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1720,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        },
+        {
+          "id": "station-03",
+          "fixture": "jig-13",
+          "baseline": [
+            {
+              "success": true,
+              "durationMs": 1880,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1860,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1890,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1870,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1850,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ],
+          "candidate": [
+            {
+              "success": true,
+              "durationMs": 1730,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1710,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1740,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1720,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            },
+            {
+              "success": true,
+              "durationMs": 1700,
+              "retries": 0,
+              "interventions": 0,
+              "failureType": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

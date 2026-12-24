@@ -280,8 +280,10 @@
     };
   }
 
-  function manifestDiff(manifest) {
-    var keys = ['version', 'modelHash', 'datasetHash', 'configHash', 'artifactUri'];
+  function manifestDiff(manifest, fields) {
+    var keys = Array.isArray(fields) && fields.length
+      ? fields
+      : ['version', 'modelHash', 'datasetHash', 'configHash', 'artifactUri'];
     var changed = [], missing = [];
     keys.forEach(function (k) {
       var b = manifest.baseline[k], c = manifest.candidate[k];
@@ -330,7 +332,7 @@
         caveat: 'PASS means no configured gate was crossed; it is not proof of equivalence.'
       },
       manifest: suite.manifest,
-      manifestDiff: manifestDiff(suite.manifest),
+      manifestDiff: manifestDiff(suite.manifest, suite.manifestFields),
       policy: policy,
       verdict: verdict,
       summary: {

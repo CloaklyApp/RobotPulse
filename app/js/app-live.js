@@ -103,6 +103,14 @@
       't.fleetExported':'Fleet CI report exported','t.fleetBadSuite':'Invalid fleet suite',
       't.fleetEvidence':'Evidence sufficient','t.fleetRobots':'robots','t.fleetRuns':'rollouts','t.fleetCiExit':'CI exit code',
       't.fleetManifest':'Policy manifest','t.fleetChanged':'changed','t.fleetMissing':'missing','t.fleetEffect':'Effect size',
+      // changeover release gate (Code-as-Policy template)
+      't.changeoverTitle':'00B · Changeover gate · Code-as-Policy','t.changeoverTag':'Stations · steps · first-pass yield · CI-ready',
+      't.changeoverDesc':'Gate a line changeover before you switch skill programs. Process steps are paired across stations and fixtures with equal station weighting, 95% confidence intervals and a critical-step override. It evaluates recorded outcomes only — it does not author or run programs, and never controls the line.',
+      't.changeoverDemo':'Run changeover demo','t.changeoverImport':'Import changeover suite','t.changeoverExport':'Export changeover report',
+      't.changeoverEmpty':'Run the demo or import a changeover suite.','t.changeoverDone':'Changeover gate complete','t.changeoverExportLocked':'Pro plan to export',
+      't.changeoverExported':'Changeover report exported','t.changeoverBadSuite':'Invalid changeover suite',
+      't.changeoverSteps':'steps','t.changeoverStations':'stations','t.changeoverFirstPass':'First-pass yield','t.changeoverLine':'Line',
+      't.changeoverStrata':'Inspect per-station results','t.changeoverFP':'First-pass Δ',
       't.recoveryTitle':'01 · Failure → recovery data pack','t.recoveryTag':'Traceable segments, not blind conversion',
       't.recoveryDesc':'Turn rejected episodes into traceable success, failure and recovery candidates. Real logs stay in review until task outcomes are verified; failures never become SFT positives.',
       't.recoveryBuild':'Build recovery pack','t.recoveryLabels':'Import outcome labels','t.recoveryExport':'Export recovery pack',
@@ -203,6 +211,14 @@
       't.fleetExported':'机队 CI 报告已导出','t.fleetBadSuite':'机队套件格式无效',
       't.fleetEvidence':'证据充分','t.fleetRobots':'台机器人','t.fleetRuns':'次 rollout','t.fleetCiExit':'CI 退出码',
       't.fleetManifest':'策略清单','t.fleetChanged':'已变更','t.fleetMissing':'缺失','t.fleetEffect':'效应量',
+      // 换产回归门禁（Code-as-Policy 模板）
+      't.changeoverTitle':'00B · 换产回归门禁 · Code-as-Policy','t.changeoverTag':'工位 · 工艺步骤 · 首件通过率 · CI 就绪',
+      't.changeoverDesc':'换产切换技能程序前先过门禁。按工位/夹具对工艺步骤做配对统计，工位等权，给出 95% 置信区间与关键步骤一票否决。只评估已记录的试跑结果——不编写、不运行技能程序，也不控制产线。',
+      't.changeoverDemo':'运行换产演示','t.changeoverImport':'导入换产套件','t.changeoverExport':'导出换产报告',
+      't.changeoverEmpty':'运行演示或导入换产套件。','t.changeoverDone':'换产门禁已完成','t.changeoverExportLocked':'需 Pro 方案导出',
+      't.changeoverExported':'换产报告已导出','t.changeoverBadSuite':'换产套件格式无效',
+      't.changeoverSteps':'道步骤','t.changeoverStations':'个工位','t.changeoverFirstPass':'首件通过率','t.changeoverLine':'产线',
+      't.changeoverStrata':'查看逐工位结果','t.changeoverFP':'首件通过率 Δ',
       't.recoveryTitle':'01 · 失败 → 恢复数据包','t.recoveryTag':'可追溯片段，而不是盲目转换',
       't.recoveryDesc':'把被剔除的 episode 变成可追溯的成功、失败与恢复候选。真实日志在任务结果被验证前只进入复核；失败片段永不成为 SFT 正样本。',
       't.recoveryBuild':'生成恢复数据包','t.recoveryLabels':'导入结果标注','t.recoveryExport':'导出恢复数据包',
@@ -266,6 +282,7 @@
     if (batchResult) renderBatch();
     if (diffResult) renderDiff();
     if (state.fleetReport) renderFleet();
+    if (state.changeoverReport) renderChangeover();
     if (state.recoveryPack) renderRecovery();
     if (state.regressionReport) renderRegression();
     if (state.adapterResult) renderAdapterResult();
@@ -282,7 +299,7 @@
 
   var state = { ds: null, report: null, engine: null, files: [], shared: false,
     episodes: [], epThreshold: 65,
-    fleetReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
+    fleetReport: null, changeoverReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
   var batchResult = null;
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
@@ -363,6 +380,7 @@
       clean.title = canClean ? '' : t('t.epExportLocked');
     }
     [['btnExportFleet','regression','t.fleetExportLocked'],
+     ['btnExportChangeover','regression','t.changeoverExportLocked'],
      ['btnExportRecovery','recovery','t.recoveryExportLocked'],
      ['btnExportRegression','regression','t.regressionExportLocked'],
      ['btnExportAdapter','adapters','t.adapterLocked']].forEach(function (row) {
@@ -1137,6 +1155,96 @@
     toast(t('t.fleetExported'));
   }
 
+  // ---------- 场景模板：换产回归门禁（Code-as-Policy） ----------
+  function runChangeoverSuite(suite) {
+    try {
+      state.changeoverReport = RO.changeoverGate.evaluate(suite);
+      renderChangeover();
+      var result = $('changeoverResult');
+      if (result && result.scrollIntoView) result.scrollIntoView({ behavior: 'auto', block: 'start' });
+      toast(t('t.changeoverDone'));
+    } catch (e) { toast(t('t.changeoverBadSuite'), true); }
+  }
+  function renderChangeover() {
+    var box = $('changeoverResult'); if (!box || !state.changeoverReport) return;
+    var r = state.changeoverReport, s = r.summary;
+    var cls = r.verdict === 'PASS' ? 'pass' : r.verdict === 'BLOCK' ? 'block' : 'review';
+    var line = r.line || {}, co = r.changeover || {}, fp = s.firstPass;
+    var h = '<div class="regression-hero ' + cls + '"><b>' + r.verdict + '</b><span>' + esc(tx(r.recommendationZh, r.recommendation)) + '</span></div>';
+    h += '<div class="fleet-manifest"><b>' + t('t.changeoverLine') + '</b> · ' + esc(line.id || '—') +
+      (co.fromProduct ? ' · ' + esc(co.fromProduct) + ' → ' + esc(co.toProduct) : '') + ' · ' +
+      esc(r.manifest.baseline.version) + ' → <strong>' + esc(r.manifest.candidate.version) + '</strong>' +
+      ' <small>' + t('t.fleetChanged') + ': ' + esc(r.manifestDiff.changed.join(', ') || '—') +
+      ' · ' + t('t.fleetMissing') + ': ' + esc(r.manifestDiff.missing.join(', ') || '—') + '</small></div>';
+    h += '<div class="pipeline-summary">' +
+      '<div class="pipeline-stat"><b>' + (s.baselineSuccessRate * 100).toFixed(1) + '%</b><span>' + t('t.colBase') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + (s.candidateSuccessRate * 100).toFixed(1) + '%</b><span>' + t('t.colCand') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.successDelta < 0 ? 'bad' : 'good') + '"><b>' + (s.successDelta > 0 ? '+' : '') + (s.successDelta * 100).toFixed(1) + ' pp</b><span>' + (lang === 'zh' ? '成功率变化' : 'Success Δ') + '</span></div>' +
+      '<div class="pipeline-stat ' + (fp.deltaPp < 0 ? 'warn' : 'good') + '"><b>' + (fp.candidateRate * 100).toFixed(1) + '%</b><span>' + t('t.changeoverFirstPass') + ' (' + (fp.deltaPp > 0 ? '+' : '') + fp.deltaPp.toFixed(1) + ' pp)</span></div>' +
+      '<div class="pipeline-stat"><b>' + s.stations + '</b><span>' + t('t.changeoverStations') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + s.steps + '</b><span>' + t('t.changeoverSteps') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.evidenceSufficient ? 'good' : 'warn') + '"><b>' + (s.evidenceSufficient ? 'YES' : 'NO') + '</b><span>' + t('t.fleetEvidence') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + r.ci.exitCode + '</b><span>' + t('t.fleetCiExit') + '</span></div></div>';
+    if (r.reasons.length) {
+      h += '<div class="pipeline-warnings">' + r.reasons.slice(0, 10).map(function (x) {
+        return '<div>· ' + esc(x.taskId) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (lang === 'zh' ? '工艺步骤' : 'Step') + '</th><th>' + (lang === 'zh' ? '工位' : 'Stations') + '</th><th>' + t('t.colBase') + '</th><th>' + t('t.colCand') + '</th><th>Δ pp · 95% CI</th><th>' + t('t.changeoverFP') + '</th><th>' + t('t.fleetEffect') + '</th><th>' + (lang === 'zh' ? '状态' : 'State') + '</th></tr></thead><tbody>';
+    r.steps.forEach(function (step) {
+      var d = step.delta.successRatePaired;
+      var f = step.firstPass;
+      var fcls = f.deltaPp < 0 ? 'delta-down' : 'delta-up';
+      h += '<tr><td>' + esc(step.name) + (step.required ? ' <small>required</small>' : '') + '</td>' +
+        '<td>' + step.evidence.pairedRobots + '/' + step.evidence.declaredRobots + '</td>' +
+        '<td>' + (step.baseline.successRate * 100).toFixed(1) + '%</td>' +
+        '<td>' + (step.candidate.successRate * 100).toFixed(1) + '%</td>' +
+        '<td class="' + (d.mean < 0 ? 'delta-down' : 'delta-up') + '">' + (d.mean > 0 ? '+' : '') + (d.mean * 100).toFixed(1) + ' · ' + fleetRange(d, 100) + '</td>' +
+        '<td class="' + fcls + '">' + (f.deltaPp > 0 ? '+' : '') + f.deltaPp.toFixed(1) + ' pp</td>' +
+        '<td>' + (d.effectSize == null ? '—' : d.effectSize.toFixed(2)) + '</td>' +
+        '<td><span class="gate-state ' + step.verdict.toLowerCase() + '">' + step.verdict + '</span></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<details class="fleet-details"><summary>' + t('t.changeoverStrata') + '</summary>';
+    r.steps.forEach(function (step) {
+      var fpMap = {};
+      (step.firstPass.stations || []).forEach(function (x) { fpMap[x.stationId] = x; });
+      h += '<div class="fleet-task"><b>' + esc(step.name) + '</b><div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (lang === 'zh' ? '工位' : 'Station') + '</th><th>Fixture</th><th>' + t('t.colBase') + '</th><th>' + t('t.colCand') + '</th><th>Δ success</th><th>' + t('t.changeoverFP') + '</th><th>Δ duration</th></tr></thead><tbody>';
+      step.stations.forEach(function (st) {
+        var f = fpMap[st.robotId];
+        var fpDelta = f && f.baseline != null && f.candidate != null ? (f.candidate - f.baseline) * 100 : null;
+        h += '<tr><td class="mono">' + esc(st.robotId) + '</td><td class="mono">' + esc(st.fixture || '—') + '</td>' +
+          '<td>' + (st.baseline.successRate * 100).toFixed(0) + '% · n=' + st.baseline.n + '</td>' +
+          '<td>' + (st.candidate.successRate * 100).toFixed(0) + '% · n=' + st.candidate.n + '</td>' +
+          '<td>' + (st.delta.successRate > 0 ? '+' : '') + st.delta.successRate + ' pp</td>' +
+          '<td>' + (fpDelta == null ? '—' : (fpDelta > 0 ? '+' : '') + fpDelta.toFixed(1) + ' pp') + '</td>' +
+          '<td>' + (st.delta.durationPct == null ? '—' : (st.delta.durationPct > 0 ? '+' : '') + st.delta.durationPct + '%') + '</td></tr>';
+      });
+      h += '</tbody></table></div></div>';
+    });
+    h += '</details>';
+    box.innerHTML = h;
+  }
+  function importChangeoverSuite(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var suite = JSON.parse(reader.result);
+        if (!RO.changeoverGate.validateSuite(suite).ok) throw new Error('bad');
+        runChangeoverSuite(suite);
+      } catch (e) { toast(t('t.changeoverBadSuite'), true); }
+    };
+    reader.readAsText(file);
+  }
+  function exportChangeoverReport() {
+    if (!state.changeoverReport) { toast(t('t.changeoverEmpty'), true); return; }
+    if (!proFeature('regression')) { toast(t('t.changeoverExportLocked'), true); return; }
+    if (RO.track) RO.track('export', 'app');
+    download('changeover-gate-' + state.changeoverReport.suiteId + '.json', JSON.stringify(state.changeoverReport, null, 2), 'application/json');
+    toast(t('t.changeoverExported'));
+  }
+
   // ---------- 阶段 1：失败恢复数据包 ----------
   function buildRecoveryPack() {
     if (!state.ds || !state.episodes.length) { toast(t('t.recoveryEmpty'), true); return; }
@@ -1399,6 +1507,10 @@
     $('btnImportFleet').onclick = function () { $('fleetFile').click(); };
     $('fleetFile').onchange = function (e) { if (e.target.files.length) importFleetSuite(e.target.files[0]); };
     $('btnExportFleet').onclick = exportFleetReport;
+    $('btnChangeoverDemo').onclick = function () { runChangeoverSuite(RO.changeoverGate.demo()); };
+    $('btnImportChangeover').onclick = function () { $('changeoverFile').click(); };
+    $('changeoverFile').onchange = function (e) { if (e.target.files.length) importChangeoverSuite(e.target.files[0]); };
+    $('btnExportChangeover').onclick = exportChangeoverReport;
     $('btnBuildRecovery').onclick = buildRecoveryPack;
     $('btnImportLabels').onclick = function () { $('recoveryLabelsFile').click(); };
     $('recoveryLabelsFile').onchange = function (e) { if (e.target.files.length) importRecoveryLabels(e.target.files[0]); };
@@ -1423,11 +1535,11 @@
     });
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();
-    // 首页 CTA 使用 #fleetSection；等待演示渲染完成后显式定位，避免浏览器锚点被动态布局覆盖。
-    if (location.hash === '#fleetSection') {
+    // 首页/落地页 CTA 使用 #fleetSection / #changeoverSection；等待演示渲染完成后显式定位，避免浏览器锚点被动态布局覆盖。
+    if (location.hash === '#fleetSection' || location.hash === '#changeoverSection') {
       requestAnimationFrame(function () {
-        var fleet = $('fleetSection');
-        if (fleet && fleet.scrollIntoView) fleet.scrollIntoView({ behavior: 'auto', block: 'start' });
+        var target = $(location.hash.slice(1));
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'auto', block: 'start' });
       });
     }
   }

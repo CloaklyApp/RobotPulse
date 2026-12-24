@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RobotPulse Live Checker — zero-upload robot data health check</title>
-<meta name="description" content="Run a cluster-aware robot fleet release gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
+<meta name="description" content="Run a cluster-aware robot fleet release gate or a changeover release gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
 <link rel="canonical" href="https://robotpulse.ai/app/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -12,12 +12,12 @@
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/app/">
 <meta property="og:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta property="og:description" content="Cluster-aware fleet release evidence, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta property="og:description" content="Cluster-aware fleet and changeover release evidence, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta name="twitter:description" content="Cluster-aware fleet release evidence, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta name="twitter:description" content="Cluster-aware fleet and changeover release evidence, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 <script type="application/ld+json">
 {
@@ -26,7 +26,7 @@
   "name": "RobotPulse Live Checker",
   "url": "https://robotpulse.ai/app/",
   "applicationCategory": "DeveloperApplication",
-  "description": "Run a cluster-aware robot fleet release gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
+  "description": "Run a cluster-aware robot fleet release gate or a changeover release gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
   "publisher": {
     "@type": "Organization",
     "name": "RobotPulse",
@@ -201,6 +201,25 @@
   </div>
 </section>
 
+<!-- 场景模板：换产回归门禁（Code-as-Policy 技能程序版本对比） -->
+<section class="bottom" id="changeoverSection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.changeoverTitle">00B · Changeover gate · Code-as-Policy</h3>
+      <span class="tag" data-i18n="t.changeoverTag">Stations · steps · first-pass yield · CI-ready</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.changeoverDesc">Gate a line changeover before you switch skill programs. Process steps are paired across stations and fixtures with equal station weighting, 95% confidence intervals and a critical-step override. It evaluates recorded outcomes only — it does not author or run programs, and never controls the line.</p>
+    <div class="convert-row diff-row">
+      <button class="btn btn-primary" id="btnChangeoverDemo" data-i18n="t.changeoverDemo">Run changeover demo</button>
+      <button class="btn" id="btnImportChangeover" data-i18n="t.changeoverImport">Import changeover suite</button>
+      <input type="file" id="changeoverFile" accept=".json,application/json" hidden>
+      <button class="btn locked" id="btnExportChangeover" data-i18n="t.changeoverExport">Export changeover report</button>
+    </div>
+    <div class="pipeline-examples"><a href="examples/changeover-regression-suite.example.json" target="_blank" rel="noopener">changeover suite JSON example</a></div>
+    <div class="pipeline-result" id="changeoverResult"><div class="empty-report" data-i18n="t.changeoverEmpty">Run the demo or import a changeover suite.</div></div>
+  </div>
+</section>
+
 <section class="bottom">
   <div class="panel convert-panel">
     <div class="panel-head">
@@ -351,6 +370,7 @@
 <script src="js/recovery.js"></script>
 <script src="js/regression.js"></script>
 <script src="js/fleet-gate.js"></script>
+<script src="js/changeover-gate.js"></script>
 <script src="js/adapters.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/wasm-core-inline.js"></script>
