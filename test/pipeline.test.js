@@ -8,6 +8,7 @@ require(path.join(root, 'app/js/recovery.js'));
 require(path.join(root, 'app/js/regression.js'));
 require(path.join(root, 'app/js/fleet-gate.js'));
 require(path.join(root, 'app/js/changeover-gate.js'));
+require(path.join(root, 'app/js/eval-audit.js'));
 require(path.join(root, 'app/js/adapters.js'));
 const RO = globalThis.RO;
 
@@ -237,4 +238,135 @@ test('changeover gate: invalid schema, bad manifest and duplicate step ids are r
   const empty = RO.changeoverGate.demo();
   empty.steps[0].strata = [];
   assert.equal(RO.changeoverGate.validateSuite(empty).error, 'invalid_or_empty_step_strata');
+});
+
+// ---------- evaluation evidence audit ----------
+
+function cleanEvalSubmission() {
+  const sub = RO.evalAudit.demo();
+  sub.vendorClaim = { successRate: 1, successRatePct: 100, crossEmbodiment: true, continuousSec: 40 };
+  const extraHoldout = {
+    'emb-a1': [],
+    'emb-a2': [{ id: 'a2-cable-holdout', taskId: 'cable-insert-holdout' }],
+    'emb-x1': [{ id: 'x1-bin-holdout', taskId: 'bin-pick-holdout' }, { id: 'x1-cable-holdout', taskId: 'cable-insert-holdout' }]
+  };
+  for (const emb of sub.embodiments) {
+    const hz = emb.id === 'emb-x1' ? 30 : 50;
+    const lat = emb.id === 'emb-a2' ? 120 : 180;
+    emb.controlHz = hz;
+    emb.policyHz = 5;
+    emb.inferenceLatencyMs = { p50: lat, p95: lat + 40 };
+    for (const extra of extraHoldout[emb.id]) {
+      emb.episodes.push({ id: extra.id, taskId: extra.taskId, split: 'holdout', sessionId: 's', startedAt: '2026-12-18T00:00:00Z', durationSec: 6, success: true, controlHz: hz, inferenceLatencyMs: lat, costUsd: 0.4 });
+    }
+    let offset = 0;
+    emb.episodes.forEach((e, i) => {
+      e.success = true; e.failureType = null; e.graspMisses = 0; e.graspRecoveries = 0;
+      e.actionFingerprint = 'af:' + e.id;
+      e.controlHz = hz; e.inferenceLatencyMs = lat;
+      e.sessionId = 'sess-' + emb.id;
+      e.startedAt = new Date(Date.parse('2026-12-18T00:00:00Z') + offset * 1000).toISOString();
+      offset += e.durationSec + 1;
+    });
+  }
+  return sub;
+}
+
+test('eval audit: demo rejects spliced, duplicated, unstable and overstated evidence', () => {
+  const sub = RO.evalAudit.demo();
+  assert.equal(RO.evalAudit.validateSubmission(sub).ok, true);
+  const report = RO.evalAudit.evaluate(sub);
+  assert.equal(report.schema, 'robotpulse.eval-audit-report.v1');
+  assert.equal(report.verdict, 'REJECT');
+  assert.equal(report.ci.schema, 'robotpulse.eval-audit-result.v1');
+  assert.equal(report.ci.exitCode, 1);
+  assert.equal(report.summary.evidenceSufficient, false);
+  assert.equal(report.summary.embodiments, 3);
+  assert.equal(report.summary.episodes, 30);
+  assert.equal(report.summary.measuredSuccessRatePct, 56.67);
+  assert.equal(report.summary.claimedSuccessRatePct, 72);
+  assert.equal(report.summary.claimGapPp, 15.33);
+  assert.equal(report.summary.crossEmbodimentSpreadPp, 60);
+  assert.equal(report.summary.longestContinuousSec, 13.5);
+  assert.equal(report.summary.sessionsUsed, 4);
+  assert.equal(report.summary.wallClockSpanSec, 4406.8);
+  assert.equal(report.summary.graspRecoveryRatePct, 11.11);
+
+  const codes = (sev) => report.reasons.filter(r => r.severity === sev).map(r => r.code);
+  assert.deepEqual(codes('block').sort(), ['claim_mismatch', 'cross_embodiment_instability', 'duplicate_evidence', 'spliced_evidence']);
+  assert.ok(codes('review').includes('holdout_coverage_incomplete'));
+  assert.ok(codes('review').includes('telemetry_inconsistent'));
+  assert.equal(report.embodiments.find(e => e.id === 'emb-a1').verdict, 'ACCEPT');
+  assert.equal(report.embodiments.find(e => e.id === 'emb-x1').verdict, 'REVIEW');
+  assert.equal(report.embodiments.find(e => e.id === 'emb-x1').successRatePct, 20);
+  assert.deepEqual(report.embodiments.find(e => e.id === 'emb-a2').duplicates.fingerprints, ['af:a2-dup-07']);
+  assert.equal(report.ci.embodimentVerdicts.length, 3);
+});
+
+test('eval audit: clean evidence is accepted with exit code 0', () => {
+  const report = RO.evalAudit.evaluate(cleanEvalSubmission());
+  assert.equal(report.verdict, 'ACCEPT');
+  assert.equal(report.ci.exitCode, 0);
+  assert.equal(report.summary.evidenceSufficient, true);
+  assert.equal(report.summary.measuredSuccessRatePct, 100);
+  assert.equal(report.summary.crossEmbodimentSpreadPp, 0);
+  assert.equal(report.summary.claimGapPp, 0);
+  assert.ok(report.summary.longestContinuousSec >= 40);
+  assert.deepEqual(report.ci.blockingReasons, []);
+  assert.deepEqual(report.ci.reviewReasons, []);
+});
+
+test('eval audit: missing holdout coverage or too few embodiments yields REVIEW, not ACCEPT', () => {
+  const noHoldout = cleanEvalSubmission();
+  const x1 = noHoldout.embodiments.find(e => e.id === 'emb-x1');
+  x1.episodes = x1.episodes.filter(e => e.taskId.indexOf('-holdout') < 0);
+  x1.episodes.forEach((e, i) => { e.startedAt = new Date(Date.parse('2026-12-18T00:00:00Z') + i * 8000).toISOString(); });
+  const r1 = RO.evalAudit.evaluate(noHoldout);
+  assert.equal(r1.verdict, 'REVIEW');
+  assert.equal(r1.ci.exitCode, 2);
+  assert.equal(r1.summary.evidenceSufficient, false);
+  assert.ok(r1.reasons.some(r => r.code === 'holdout_coverage_incomplete' && r.embodimentId === 'emb-x1'));
+
+  const twoBodies = cleanEvalSubmission();
+  twoBodies.embodiments = twoBodies.embodiments.slice(0, 2);
+  const r2 = RO.evalAudit.evaluate(twoBodies);
+  assert.equal(r2.verdict, 'REVIEW');
+  assert.ok(r2.reasons.some(r => r.code === 'insufficient_embodiments'));
+  assert.equal(r2.summary.evidenceSufficient, false);
+});
+
+test('eval audit: telemetry mismatch and duplicate fingerprints are flagged even when success is clean', () => {
+  const sub = cleanEvalSubmission();
+  const a2 = sub.embodiments.find(e => e.id === 'emb-a2');
+  a2.inferenceLatencyMs.p50 = 60; // measured median stays 120 ms
+  a2.episodes[1].actionFingerprint = a2.episodes[0].actionFingerprint;
+  const report = RO.evalAudit.evaluate(sub);
+  assert.ok(report.reasons.some(r => r.code === 'telemetry_inconsistent' && r.embodimentId === 'emb-a2'));
+  assert.ok(report.reasons.some(r => r.code === 'duplicate_evidence'));
+  assert.equal(report.verdict, 'REJECT');
+
+  const s = RO.evalAudit.blockStats([
+    { sessionId: 'a', startMs: 0, durationSec: 10 },
+    { sessionId: 'a', startMs: 12000, durationSec: 8 },
+    { sessionId: 'a', startMs: 30000, durationSec: 5 },
+    { sessionId: 'b', startMs: 100000, durationSec: 7 }
+  ], 5);
+  assert.equal(s.longestContinuousSec, 18);
+  assert.equal(s.longestBlockEpisodes, 2);
+  assert.equal(s.sessions, 2);
+  assert.equal(s.wallClockSpanSec, 107);
+  assert.equal(s.blocks, 3);
+});
+
+test('eval audit: invalid schema, duplicate ids and bad timestamps are rejected', () => {
+  assert.equal(RO.evalAudit.validateSubmission({ schema: 'wrong' }).error, 'invalid_eval_audit_schema');
+  const empty = RO.evalAudit.demo(); empty.embodiments = [];
+  assert.equal(RO.evalAudit.validateSubmission(empty).error, 'invalid_or_duplicate_embodiment_id');
+  const dupEmb = RO.evalAudit.demo(); dupEmb.embodiments[1].id = dupEmb.embodiments[0].id;
+  assert.equal(RO.evalAudit.validateSubmission(dupEmb).error, 'invalid_or_duplicate_embodiment_id');
+  const dupEp = RO.evalAudit.demo(); dupEp.embodiments[1].episodes[0].id = dupEp.embodiments[0].episodes[0].id;
+  assert.equal(RO.evalAudit.validateSubmission(dupEp).error, 'duplicate_episode_id');
+  const badTime = RO.evalAudit.demo(); badTime.embodiments[0].episodes[0].startedAt = 'not-a-date';
+  assert.equal(RO.evalAudit.validateSubmission(badTime).error, 'invalid_episode_time');
+  assert.throws(() => RO.evalAudit.evaluate({ schema: 'wrong' }), /invalid_eval_audit_schema/);
 });

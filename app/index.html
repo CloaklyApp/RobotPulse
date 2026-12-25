@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RobotPulse Live Checker — zero-upload robot data health check</title>
-<meta name="description" content="Run a cluster-aware robot fleet release gate or a changeover release gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
+<meta name="description" content="Run a cluster-aware robot fleet release gate, a changeover release gate or an evaluation evidence audit, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
 <link rel="canonical" href="https://robotpulse.ai/app/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -12,12 +12,12 @@
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/app/">
 <meta property="og:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta property="og:description" content="Cluster-aware fleet and changeover release evidence, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta property="og:description" content="Cluster-aware fleet and changeover release evidence, evaluation evidence audits, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta name="twitter:description" content="Cluster-aware fleet and changeover release evidence, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta name="twitter:description" content="Cluster-aware fleet and changeover release evidence, evaluation evidence audits, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 <script type="application/ld+json">
 {
@@ -26,7 +26,7 @@
   "name": "RobotPulse Live Checker",
   "url": "https://robotpulse.ai/app/",
   "applicationCategory": "DeveloperApplication",
-  "description": "Run a cluster-aware robot fleet release gate or a changeover release gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
+  "description": "Run a cluster-aware robot fleet release gate, a changeover release gate or an evaluation evidence audit, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
   "publisher": {
     "@type": "Organization",
     "name": "RobotPulse",
@@ -220,6 +220,25 @@
   </div>
 </section>
 
+<!-- 场景模板：评测验收证据核查（跨本体评测材料的防拼接 / 跨本体方差 / 宣称核对） -->
+<section class="bottom" id="evalAuditSection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.evalTitle">00C · Evaluation evidence audit</h3>
+      <span class="tag" data-i18n="t.evalTag">Anti-splicing · cross-embodiment · claim check</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.evalDesc">Audit the rollout evidence a vendor submits for a cross-embodiment claim: a claimed continuous demo vs the longest unbroken block of episodes, duplicate action fingerprints, telemetry vs claimed control rate and latency, holdout-task coverage, cross-embodiment spread and the headline claim — plus grasp recovery, latency P95, continuous runtime and cost per success. It reads submitted logs only; it does not operate robots, host a testbed or certify anyone.</p>
+    <div class="convert-row diff-row">
+      <button class="btn btn-primary" id="btnEvalDemo" data-i18n="t.evalDemo">Run evidence audit demo</button>
+      <button class="btn" id="btnImportEval" data-i18n="t.evalImport">Import submission</button>
+      <input type="file" id="evalFile" accept=".json,application/json" hidden>
+      <button class="btn locked" id="btnExportEval" data-i18n="t.evalExport">Export audit report</button>
+    </div>
+    <div class="pipeline-examples"><a href="examples/eval-audit-submission.example.json" target="_blank" rel="noopener">evaluation submission JSON example</a></div>
+    <div class="pipeline-result" id="evalResult"><div class="empty-report" data-i18n="t.evalEmpty">Run the demo or import a vendor evaluation submission.</div></div>
+  </div>
+</section>
+
 <section class="bottom">
   <div class="panel convert-panel">
     <div class="panel-head">
@@ -371,6 +390,7 @@
 <script src="js/regression.js"></script>
 <script src="js/fleet-gate.js"></script>
 <script src="js/changeover-gate.js"></script>
+<script src="js/eval-audit.js"></script>
 <script src="js/adapters.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/wasm-core-inline.js"></script>

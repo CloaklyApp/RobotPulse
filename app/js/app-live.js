@@ -111,6 +111,17 @@
       't.changeoverExported':'Changeover report exported','t.changeoverBadSuite':'Invalid changeover suite',
       't.changeoverSteps':'steps','t.changeoverStations':'stations','t.changeoverFirstPass':'First-pass yield','t.changeoverLine':'Line',
       't.changeoverStrata':'Inspect per-station results','t.changeoverFP':'First-pass Δ',
+      // evaluation evidence audit (third-party evaluation / procurement acceptance)
+      't.evalTitle':'00C · Evaluation evidence audit','t.evalTag':'Anti-splicing · cross-embodiment · claim check',
+      't.evalDesc':'Audit the rollout evidence a vendor submits for a cross-embodiment claim: a claimed continuous demo vs the longest unbroken block of episodes, duplicate action fingerprints, telemetry vs claimed control rate and latency, holdout-task coverage, cross-embodiment spread and the headline claim — plus grasp recovery, latency P95, continuous runtime and cost per success. It reads submitted logs only; it does not operate robots, host a testbed or certify anyone.',
+      't.evalDemo':'Run evidence audit demo','t.evalImport':'Import submission','t.evalExport':'Export audit report',
+      't.evalEmpty':'Run the demo or import a vendor evaluation submission.','t.evalDone':'Evidence audit complete','t.evalExportLocked':'Pro plan to export',
+      't.evalExported':'Audit report exported','t.evalBadSubmission':'Invalid evaluation submission',
+      't.evalMeasured':'Measured','t.evalClaimed':'claimed','t.evalSpread':'Cross-embodiment spread','t.evalContinuous':'Longest continuous',
+      't.evalSessions':'sessions','t.evalRecovery':'Grasp recovery','t.evalCost':'Cost / success','t.evalP95':'Latency P95',
+      't.evalEpisodes':'episodes','t.evalTaskPack':'Task pack','t.evalHoldout':'holdout','t.evalStrata':'Inspect per-embodiment evidence',
+      't.evalSuccess':'Success','t.evalControl':'Control Hz (claim → log)','t.evalLatency':'Latency P50 (claim → log)','t.evalHoldoutCovered':'Holdout covered',
+      't.evalRecoveryShort':'Grasp recovery','t.evalCostShort':'Cost / success','t.evalEmbodiment':'Embodiment',
       't.recoveryTitle':'01 · Failure → recovery data pack','t.recoveryTag':'Traceable segments, not blind conversion',
       't.recoveryDesc':'Turn rejected episodes into traceable success, failure and recovery candidates. Real logs stay in review until task outcomes are verified; failures never become SFT positives.',
       't.recoveryBuild':'Build recovery pack','t.recoveryLabels':'Import outcome labels','t.recoveryExport':'Export recovery pack',
@@ -219,6 +230,17 @@
       't.changeoverExported':'换产报告已导出','t.changeoverBadSuite':'换产套件格式无效',
       't.changeoverSteps':'道步骤','t.changeoverStations':'个工位','t.changeoverFirstPass':'首件通过率','t.changeoverLine':'产线',
       't.changeoverStrata':'查看逐工位结果','t.changeoverFP':'首件通过率 Δ',
+      // 评测验收证据核查（第三方评测 / 采购验收）
+      't.evalTitle':'00C · 评测验收证据核查','t.evalTag':'防拼接 · 跨本体方差 · 宣称核对',
+      't.evalDesc':'核查厂商为「跨本体」宣称提交的 rollout 证据：声称的连续演示 vs 最长不中断片段、重复动作指纹、遥测与声称的控制频率/推理延迟是否自洽、隐藏任务覆盖、跨本体成功率方差与宣称数字偏差，并给出抓空恢复率、延迟 P95、连续运行时长与单位成功成本。只读提交的日志——不操控机器人、不运营测试场、也不做官方认证。',
+      't.evalDemo':'运行证据核查演示','t.evalImport':'导入提交材料','t.evalExport':'导出核查报告',
+      't.evalEmpty':'运行演示，或导入厂商的评测提交材料。','t.evalDone':'证据核查已完成','t.evalExportLocked':'需 Pro 方案导出',
+      't.evalExported':'核查报告已导出','t.evalBadSubmission':'提交材料格式无效',
+      't.evalMeasured':'实测成功率','t.evalClaimed':'声称','t.evalSpread':'跨本体方差','t.evalContinuous':'最长连续片段',
+      't.evalSessions':'次会话','t.evalRecovery':'抓空恢复率','t.evalCost':'单位成功成本','t.evalP95':'延迟 P95',
+      't.evalEpisodes':'次试跑','t.evalTaskPack':'任务包','t.evalHoldout':'隐藏任务','t.evalStrata':'查看逐本体证据',
+      't.evalSuccess':'等权成功率','t.evalControl':'控制频率（声称→实测）','t.evalLatency':'延迟 P50（声称→实测）','t.evalHoldoutCovered':'隐藏任务覆盖',
+      't.evalRecoveryShort':'抓空恢复','t.evalCostShort':'单位成功成本','t.evalEmbodiment':'本体',
       't.recoveryTitle':'01 · 失败 → 恢复数据包','t.recoveryTag':'可追溯片段，而不是盲目转换',
       't.recoveryDesc':'把被剔除的 episode 变成可追溯的成功、失败与恢复候选。真实日志在任务结果被验证前只进入复核；失败片段永不成为 SFT 正样本。',
       't.recoveryBuild':'生成恢复数据包','t.recoveryLabels':'导入结果标注','t.recoveryExport':'导出恢复数据包',
@@ -283,6 +305,7 @@
     if (diffResult) renderDiff();
     if (state.fleetReport) renderFleet();
     if (state.changeoverReport) renderChangeover();
+    if (state.evalReport) renderEvalAudit();
     if (state.recoveryPack) renderRecovery();
     if (state.regressionReport) renderRegression();
     if (state.adapterResult) renderAdapterResult();
@@ -299,7 +322,7 @@
 
   var state = { ds: null, report: null, engine: null, files: [], shared: false,
     episodes: [], epThreshold: 65,
-    fleetReport: null, changeoverReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
+    fleetReport: null, changeoverReport: null, evalReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
   var batchResult = null;
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
@@ -381,6 +404,7 @@
     }
     [['btnExportFleet','regression','t.fleetExportLocked'],
      ['btnExportChangeover','regression','t.changeoverExportLocked'],
+     ['btnExportEval','regression','t.evalExportLocked'],
      ['btnExportRecovery','recovery','t.recoveryExportLocked'],
      ['btnExportRegression','regression','t.regressionExportLocked'],
      ['btnExportAdapter','adapters','t.adapterLocked']].forEach(function (row) {
@@ -1245,6 +1269,97 @@
     toast(t('t.changeoverExported'));
   }
 
+  // ---------- 场景模板：评测验收证据核查 ----------
+  function runEvalAudit(sub) {
+    try {
+      state.evalReport = RO.evalAudit.evaluate(sub);
+      renderEvalAudit();
+      var result = $('evalResult');
+      if (result && result.scrollIntoView) result.scrollIntoView({ behavior: 'auto', block: 'start' });
+      toast(t('t.evalDone'));
+    } catch (e) { toast(t('t.evalBadSubmission'), true); }
+  }
+  function renderEvalAudit() {
+    var box = $('evalResult'); if (!box || !state.evalReport) return;
+    var r = state.evalReport, s = r.summary;
+    var zh = lang === 'zh';
+    var cls = r.verdict === 'ACCEPT' ? 'pass' : r.verdict === 'REJECT' ? 'block' : 'review';
+    var h = '<div class="regression-hero ' + cls + '"><b>' + r.verdict + '</b><span>' + esc(tx(r.recommendationZh, r.recommendation)) + '</span></div>';
+    h += '<div class="fleet-manifest"><b>' + t('t.evalTaskPack') + '</b> · ' + esc(r.taskPack.id || '—') +
+      (r.taskPack.name ? ' · ' + esc(r.taskPack.name) : '') +
+      ' · ' + t('t.evalHoldout') + ': ' + esc(r.taskPack.holdoutTasks.join(', ') || '—') +
+      (r.vendor && r.vendor.name ? ' <small>' + esc(r.vendor.name) + '</small>' : '') + '</div>';
+    h += '<div class="pipeline-summary">' +
+      '<div class="pipeline-stat ' + (s.claimedSuccessRatePct != null && s.measuredSuccessRatePct < s.claimedSuccessRatePct ? 'bad' : 'good') + '"><b>' + s.measuredSuccessRatePct.toFixed(1) + '%</b><span>' + t('t.evalMeasured') +
+      (s.claimedSuccessRatePct != null ? ' (' + t('t.evalClaimed') + ' ' + s.claimedSuccessRatePct.toFixed(1) + '%)' : '') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.crossEmbodimentSpreadPp > r.policy.maxEmbodimentSpreadPp ? 'bad' : 'good') + '"><b>' + s.crossEmbodimentSpreadPp.toFixed(1) + ' pp</b><span>' + t('t.evalSpread') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.claimedContinuousSec && s.longestContinuousSec < s.claimedContinuousSec ? 'bad' : 'good') + '"><b>' + s.longestContinuousSec.toFixed(1) + 's</b><span>' + t('t.evalContinuous') +
+      (s.claimedContinuousSec ? ' (' + t('t.evalClaimed') + ' ' + s.claimedContinuousSec + 's)' : '') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + s.sessionsUsed + '</b><span>' + t('t.evalSessions') + ' · ' + Math.round(s.wallClockSpanSec / 60) + ' min</span></div>' +
+      '<div class="pipeline-stat ' + (s.graspRecoveryRatePct != null && s.graspRecoveryRatePct < 50 ? 'warn' : 'good') + '"><b>' + (s.graspRecoveryRatePct == null ? '—' : s.graspRecoveryRatePct.toFixed(1) + '%') + '</b><span>' + t('t.evalRecovery') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + (s.costPerSuccessUsd == null ? '—' : '$' + s.costPerSuccessUsd.toFixed(2)) + '</b><span>' + t('t.evalCost') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + (s.latencyP95Ms == null ? '—' : s.latencyP95Ms + ' ms') + '</b><span>' + t('t.evalP95') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.evidenceSufficient ? 'good' : 'warn') + '"><b>' + (s.evidenceSufficient ? 'YES' : 'NO') + '</b><span>' + t('t.fleetEvidence') + ' · ' + s.episodes + ' ' + t('t.evalEpisodes') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + r.ci.exitCode + '</b><span>' + t('t.fleetCiExit') + '</span></div></div>';
+    var blocks = r.reasons.filter(function (x) { return x.severity === 'block'; });
+    var reviews = r.reasons.filter(function (x) { return x.severity === 'review'; });
+    if (r.reasons.length) {
+      h += '<div class="pipeline-warnings">' + blocks.concat(reviews).slice(0, 12).map(function (x) {
+        var tag = x.severity === 'block' ? (zh ? '阻断' : 'BLOCK') : (zh ? '复核' : 'REVIEW');
+        return '<div>· [' + tag + '] ' + esc(x.embodimentId ? x.embodimentId + ' · ' : '') + esc(x.code) +
+          (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + t('t.evalEmbodiment') + '</th><th>' + (zh ? '试跑数' : 'Episodes') + '</th><th>' + t('t.evalSuccess') + '</th><th>' + t('t.evalControl') + '</th><th>' + t('t.evalLatency') + '</th><th>' + t('t.evalHoldoutCovered') + '</th><th>' + t('t.evalRecoveryShort') + '</th><th>' + t('t.evalCostShort') + '</th><th>' + (zh ? '状态' : 'Verdict') + '</th></tr></thead><tbody>';
+    r.embodiments.forEach(function (e) {
+      var vcls = e.verdict === 'ACCEPT' ? 'pass' : e.verdict === 'REJECT' ? 'block' : 'review';
+      h += '<tr><td>' + esc(e.id) + (e.model ? '<small>' + esc(e.model) + ' · ' + esc(e.gripper || '—') + '</small>' : '') + '</td>' +
+        '<td>' + e.episodes + '</td>' +
+        '<td>' + e.successRatePct.toFixed(1) + '%</td>' +
+        '<td>' + (e.claims.controlHz == null ? '—' : e.claims.controlHz) + ' → ' + (e.measured.controlHz == null ? '—' : e.measured.controlHz) + '</td>' +
+        '<td>' + (e.claims.inferenceLatencyP50Ms == null ? '—' : e.claims.inferenceLatencyP50Ms) + ' → ' + (e.measured.inferenceLatencyP50Ms == null ? '—' : e.measured.inferenceLatencyP50Ms) + ' ms</td>' +
+        '<td>' + e.holdout.coveredTasks.length + '/' + e.holdout.declaredTasks + '</td>' +
+        '<td>' + (e.grasp.rate == null ? '—' : (e.grasp.rate * 100).toFixed(1) + '%') + ' <small>' + e.grasp.recoveries + '/' + e.grasp.misses + '</small></td>' +
+        '<td>' + (e.cost.perSuccessUsd == null ? '—' : '$' + e.cost.perSuccessUsd.toFixed(2)) + '</td>' +
+        '<td><span class="gate-state ' + vcls + '">' + e.verdict + '</span></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<details class="fleet-details"><summary>' + t('t.evalStrata') + '</summary>';
+    r.embodiments.forEach(function (e) {
+      h += '<div class="fleet-task"><b>' + esc(e.id) + '</b> <small>' + esc([e.vendor, e.model, e.gripper].filter(Boolean).join(' · ') || '—') + '</small>' +
+        '<div class="pipeline-warnings">' +
+        '<div>· ' + t('t.evalContinuous') + ': ' + e.continuous.longestContinuousSec + 's · ' + e.continuous.sessions + ' ' + t('t.evalSessions') +
+        ' · ' + Math.round(e.continuous.wallClockSpanSec / 60) + ' min · ' + t('t.evalP95') + ': ' + (e.measured.inferenceLatencyP95Ms == null ? '—' : e.measured.inferenceLatencyP95Ms + ' ms') +
+        ' · ' + t('t.evalCost') + ': ' + (e.cost.perSuccessUsd == null ? '—' : '$' + e.cost.perSuccessUsd.toFixed(2)) + '</div>' +
+        (e.duplicates.fingerprints.length ? '<div>· duplicate_fingerprints: ' + esc(e.duplicates.fingerprints.join(', ')) + ' (' + e.duplicates.episodes + ' ' + t('t.evalEpisodes') + ')</div>' : '') +
+        e.reasons.map(function (x) {
+          return '<div>· ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>';
+        }).join('') +
+        '</div></div>';
+    });
+    h += '</details>';
+    box.innerHTML = h;
+  }
+  function importEvalSubmission(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var sub = JSON.parse(reader.result);
+        if (!RO.evalAudit.validateSubmission(sub).ok) throw new Error('bad');
+        runEvalAudit(sub);
+      } catch (e) { toast(t('t.evalBadSubmission'), true); }
+    };
+    reader.readAsText(file);
+  }
+  function exportEvalReport() {
+    if (!state.evalReport) { toast(t('t.evalEmpty'), true); return; }
+    if (!proFeature('regression')) { toast(t('t.evalExportLocked'), true); return; }
+    if (RO.track) RO.track('export', 'app');
+    download('eval-audit-' + state.evalReport.submissionId + '.json', JSON.stringify(state.evalReport, null, 2), 'application/json');
+    toast(t('t.evalExported'));
+  }
+
   // ---------- 阶段 1：失败恢复数据包 ----------
   function buildRecoveryPack() {
     if (!state.ds || !state.episodes.length) { toast(t('t.recoveryEmpty'), true); return; }
@@ -1511,6 +1626,10 @@
     $('btnImportChangeover').onclick = function () { $('changeoverFile').click(); };
     $('changeoverFile').onchange = function (e) { if (e.target.files.length) importChangeoverSuite(e.target.files[0]); };
     $('btnExportChangeover').onclick = exportChangeoverReport;
+    $('btnEvalDemo').onclick = function () { runEvalAudit(RO.evalAudit.demo()); };
+    $('btnImportEval').onclick = function () { $('evalFile').click(); };
+    $('evalFile').onchange = function (e) { if (e.target.files.length) importEvalSubmission(e.target.files[0]); };
+    $('btnExportEval').onclick = exportEvalReport;
     $('btnBuildRecovery').onclick = buildRecoveryPack;
     $('btnImportLabels').onclick = function () { $('recoveryLabelsFile').click(); };
     $('recoveryLabelsFile').onchange = function (e) { if (e.target.files.length) importRecoveryLabels(e.target.files[0]); };
@@ -1536,7 +1655,7 @@
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();
     // 首页/落地页 CTA 使用 #fleetSection / #changeoverSection；等待演示渲染完成后显式定位，避免浏览器锚点被动态布局覆盖。
-    if (location.hash === '#fleetSection' || location.hash === '#changeoverSection') {
+    if (location.hash === '#fleetSection' || location.hash === '#changeoverSection' || location.hash === '#evalAuditSection') {
       requestAnimationFrame(function () {
         var target = $(location.hash.slice(1));
         if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'auto', block: 'start' });

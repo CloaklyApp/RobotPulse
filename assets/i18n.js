@@ -108,7 +108,7 @@
       'cta.title': 'Your next policy release needs evidence.', 'cta.sub': 'Run the 4-robot demo and watch a critical task failure turn an unchanged average into BLOCK.', 'cta.btn': 'Run the release gate →',
 
       'foot.tag': 'Built for robot data teams.',
-      'foot.privacy': 'Privacy', 'foot.terms': 'Terms', 'foot.refund': 'Refund', 'foot.contact': 'Contact', 'foot.changeover': 'Changeover gate',
+      'foot.privacy': 'Privacy', 'foot.terms': 'Terms', 'foot.refund': 'Refund', 'foot.contact': 'Contact', 'foot.changeover': 'Changeover gate', 'foot.evalaudit': 'Evidence audit',
 
       // changeover landing page
       'title.changeover': 'Changeover release gate for line skill programs — RobotPulse',
@@ -300,7 +300,7 @@
       'cta.title': '下一次策略发布，先拿到证据。', 'cta.sub': '运行 4 机器人演示，看一个关键任务失败如何把“没下降的平均值”变成 BLOCK。', 'cta.btn': '运行发布门禁 →',
 
       'foot.tag': '为机器人数据团队而生。',
-      'foot.privacy': '隐私政策', 'foot.terms': '服务条款', 'foot.refund': '退款政策', 'foot.contact': '联系我们', 'foot.changeover': '换产门禁',
+      'foot.privacy': '隐私政策', 'foot.terms': '服务条款', 'foot.refund': '退款政策', 'foot.contact': '联系我们', 'foot.changeover': '换产门禁', 'foot.evalaudit': '证据核查',
 
       // changeover landing page
       'title.changeover': '产线换产回归门禁 · 技能程序发布前验证 — RobotPulse',
