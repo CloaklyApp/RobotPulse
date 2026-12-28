@@ -580,3 +580,253 @@ test('release integrity: insufficient robots is evidence review; malformed submi
   assert.equal(V(badK).error, 'invalid_candidates_evaluated');
   assert.throws(() => RO.releaseIntegrity.evaluate({ schema: 'wrong' }), /invalid_release_integrity_schema/);
 });
+
+// ---------- budget & marginal-cost gate ----------
+
+test('fleet gate: budget demo blocks on budget cap and cost-per-success regression', () => {
+  const suite = RO.fleetGate.budgetDemo();
+  assert.equal(RO.fleetGate.validateSuite(suite).ok, true);
+  const report = RO.fleetGate.evaluate(suite);
+  assert.equal(report.schema, 'robotpulse.fleet-gate-report.v1');
+  assert.equal(report.verdict, 'BLOCK');
+  assert.equal(report.ci.exitCode, 1);
+  assert.equal(report.summary.evidenceSufficient, true);
+  assert.equal(report.budget.maxUsd, 36);
+  assert.equal(report.budget.maxCostPerSuccessDelta, 0.1);
+  assert.equal(report.budget.maxMarginalCostPerPpUsd, 0.3);
+
+  const c = report.summary.cost;
+  assert.equal(c.available, true);
+  assert.equal(c.currency, 'USD');
+  assert.deepEqual(c.coverage, { runs: 80, runsWithCost: 80, pct: 100, complete: true });
+  assert.equal(c.totals.baselineUsd, 30);
+  assert.equal(c.totals.candidateUsd, 39.6);
+  assert.equal(c.totals.costDeltaUsd, 9.6);
+  assert.equal(c.totals.costDeltaPct, 32);
+  assert.equal(c.totals.baselineSuccesses, 36);
+  assert.equal(c.totals.candidateSuccesses, 40);
+  assert.equal(c.totals.baselineCostPerSuccessUsd, 0.8333);
+  assert.equal(c.totals.candidateCostPerSuccessUsd, 0.99);
+  assert.equal(c.totals.costPerSuccessDeltaUsd, 0.1567);
+  assert.equal(c.totals.costPerSuccessDeltaPct, 18.8);
+  assert.equal(c.totals.baselineRobotMinutes, 24);
+  assert.equal(c.totals.candidateRobotMinutes, 28);
+  assert.equal(c.totals.baselineGpuMinutes, 60);
+  assert.equal(c.totals.candidateGpuMinutes, 86);
+  assert.equal(c.totals.successDeltaPp, 8);
+  assert.equal(c.totals.marginalCostPerPpUsd, 1.2);
+  assert.deepEqual(c.checks.map(x => [x.id, x.status]), [
+    ['maxUsd', 'fail'], ['maxRobotMinutes', 'pass'], ['maxGpuMinutes', 'pass'], ['costPerSuccessDelta', 'fail'], ['marginalCost', 'review']
+  ]);
+
+  const codes = (sev) => report.reasons.filter(r => r.severity === sev).map(r => r.code + ':' + (r.taskId || 'suite')).sort();
+  assert.deepEqual(codes('block'), ['budget_exceeded:suite', 'cost_per_success_regression:pick-cube']);
+  assert.deepEqual(codes('review'), ['marginal_cost_empty:pick-cube', 'marginal_cost_exceeded:handover']);
+
+  const budgetReason = report.reasons.find(r => r.code === 'budget_exceeded');
+  assert.equal(budgetReason.taskId, undefined);
+  assert.deepEqual(budgetReason.value, { metric: 'costUsd', spent: 39.6, limit: 36, overBy: 3.6 });
+
+  const pick = report.tasks.find(t => t.id === 'pick-cube');
+  assert.equal(pick.verdict, 'BLOCK');
+  assert.equal(pick.cost.delta.costPerSuccessPct, 26);
+  assert.equal(pick.cost.costPerSuccessPaired.n, 4);
+  assert.equal(pick.cost.costPerSuccessPaired.ci95.low, 0.26);
+  assert.equal(pick.cost.marginal.successDeltaPp, 0);
+  assert.equal(pick.cost.marginal.costPerPpUsd, null);
+  assert.equal(pick.cost.robots.length, 4);
+  assert.equal(pick.cost.robots[0].costPerSuccessDeltaPct, 26);
+  const cpsReason = pick.reasons.find(r => r.code === 'cost_per_success_regression');
+  assert.equal(cpsReason.value.confirmed, true);
+  assert.equal(cpsReason.value.thresholdPct, 10);
+  assert.deepEqual(cpsReason.value.ci95Pct, { low: 26, high: 26 });
+  const emptyReason = pick.reasons.find(r => r.code === 'marginal_cost_empty');
+  assert.equal(emptyReason.severity, 'review');
+  assert.equal(emptyReason.value.successDeltaPp, 0);
+  assert.equal(emptyReason.value.costDeltaUsd, 2.6);
+
+  const hand = report.tasks.find(t => t.id === 'handover');
+  assert.equal(hand.verdict, 'REVIEW');
+  assert.equal(hand.cost.delta.costPerSuccessPct, 8);
+  assert.equal(hand.cost.marginal.successDeltaPp, 20);
+  assert.equal(hand.cost.marginal.costDeltaUsd, 7);
+  assert.equal(hand.cost.marginal.costPerPpUsd, 0.35);
+  const capReason = hand.reasons.find(r => r.code === 'marginal_cost_exceeded');
+  assert.deepEqual(capReason.value, { marginalCostPerPpUsd: 0.35, capUsd: 0.3, successDeltaPp: 20, costDeltaUsd: 7 });
+
+  assert.equal(report.ci.cost.baselineUsd, 30);
+  assert.equal(report.ci.cost.candidateUsd, 39.6);
+  assert.equal(report.ci.cost.costDeltaPct, 32);
+  assert.equal(report.ci.cost.candidateCostPerSuccessUsd, 0.99);
+  assert.equal(report.ci.cost.costPerSuccessDeltaPct, 18.8);
+  assert.equal(report.ci.cost.marginalCostPerPpUsd, 1.2);
+  assert.equal(report.ci.cost.budgetConfigured, true);
+  assert.equal(report.ci.cost.budgetExceeded, true);
+  assert.equal(report.ci.taskVerdicts.find(t => t.id === 'pick-cube').costPerSuccessDeltaPct, 26);
+  assert.equal(report.ci.taskVerdicts.find(t => t.id === 'handover').marginalCostPerPpUsd, 0.35);
+});
+
+test('fleet gate: equal-or-cheaper candidate cost passes; a non-required cost regression is only review', () => {
+  const clean = RO.fleetGate.budgetDemo();
+  clean.tasks.forEach(t => t.strata.forEach(s => s.candidate.forEach(r => {
+    r.costUsd = s.baseline[0].costUsd; r.robotMinutes = s.baseline[0].robotMinutes; r.gpuMinutes = s.baseline[0].gpuMinutes;
+  })));
+  const report = RO.fleetGate.evaluate(clean);
+  assert.equal(report.verdict, 'PASS');
+  assert.equal(report.ci.exitCode, 0);
+  assert.equal(report.summary.evidenceSufficient, true);
+  assert.equal(report.summary.cost.totals.costPerSuccessDeltaPct, -10);
+  assert.equal(report.summary.cost.totals.marginalCostPerPpUsd, 0);
+  assert.equal(report.summary.cost.checks.find(x => x.id === 'costPerSuccessDelta').status, 'pass');
+  assert.equal(report.summary.cost.checks.find(x => x.id === 'marginalCost').status, 'pass');
+  assert.deepEqual(report.ci.blockingReasons, []);
+  assert.deepEqual(report.ci.reviewReasons, []);
+
+  const optional = RO.fleetGate.budgetDemo();
+  optional.tasks[0].required = false;
+  optional.budget = { maxUsd: 100 };
+  const r2 = RO.fleetGate.evaluate(optional);
+  const pick = r2.tasks.find(t => t.id === 'pick-cube');
+  assert.equal(pick.verdict, 'REVIEW');
+  assert.ok(pick.reasons.some(r => r.code === 'cost_per_success_regression' && r.severity === 'review'));
+  assert.ok(pick.reasons.some(r => r.code === 'marginal_cost_empty'));
+  assert.equal(r2.tasks.find(t => t.id === 'handover').verdict, 'PASS');
+  assert.equal(r2.verdict, 'REVIEW');
+  assert.equal(r2.ci.exitCode, 2);
+});
+
+test('fleet gate: cost metrics are reported without a budget, but no cost gate fires', () => {
+  const suite = RO.fleetGate.budgetDemo();
+  delete suite.budget;
+  const report = RO.fleetGate.evaluate(suite);
+  assert.equal(report.budget, null);
+  assert.equal(report.summary.cost.available, true);
+  assert.equal(report.summary.cost.budget, null);
+  assert.deepEqual(report.summary.cost.checks, []);
+  assert.equal(report.summary.cost.totals.candidateUsd, 39.6);
+  assert.equal(report.summary.cost.totals.costPerSuccessDeltaPct, 18.8);
+  assert.ok(report.tasks.every(t => t.verdict === 'PASS'));
+  assert.equal(report.verdict, 'PASS');
+  assert.equal(report.ci.exitCode, 0);
+  assert.equal(report.ci.cost.budgetConfigured, false);
+  assert.equal(report.ci.cost.budgetExceeded, false);
+});
+
+test('fleet gate: a budget without complete cost data cannot pass', () => {
+  const noCost = RO.fleetGate.budgetDemo();
+  noCost.tasks.forEach(t => t.strata.forEach(s => [...s.baseline, ...s.candidate].forEach(r => { delete r.costUsd; delete r.robotMinutes; delete r.gpuMinutes; })));
+  const r1 = RO.fleetGate.evaluate(noCost);
+  assert.equal(r1.summary.cost.available, false);
+  assert.equal(r1.summary.cost.totals, null);
+  assert.equal(r1.summary.evidenceSufficient, false);
+  assert.equal(r1.verdict, 'REVIEW');
+  assert.equal(r1.ci.exitCode, 2);
+  assert.equal(r1.ci.cost, null);
+  const missing = r1.reasons.find(r => r.code === 'cost_data_missing');
+  assert.ok(missing && missing.evidence === true);
+  assert.deepEqual(missing.value.metrics, ['costUsd', 'robotMinutes', 'gpuMinutes']);
+  assert.deepEqual(r1.summary.cost.checks.map(x => [x.id, x.status]), [['maxUsd', 'unknown'], ['maxRobotMinutes', 'unknown'], ['maxGpuMinutes', 'unknown'], ['costPerSuccessDelta', 'unknown'], ['marginalCost', 'unknown']]);
+
+  const partial = RO.fleetGate.budgetDemo();
+  delete partial.tasks[0].strata[0].candidate[0].costUsd;
+  const r2 = RO.fleetGate.evaluate(partial);
+  assert.equal(r2.summary.cost.available, true);
+  assert.equal(r2.summary.cost.coverage.runsWithCost, 79);
+  assert.equal(r2.summary.cost.coverage.complete, false);
+  assert.equal(r2.summary.evidenceSufficient, false);
+  const inc = r2.reasons.find(r => r.code === 'cost_data_incomplete');
+  assert.ok(inc && inc.evidence === true);
+  assert.deepEqual(inc.value.metrics, ['costUsd']);
+  assert.equal(r2.verdict, 'BLOCK');
+  assert.equal(r2.ci.exitCode, 1);
+
+  const robotShort = RO.fleetGate.budgetDemo();
+  robotShort.tasks.forEach(t => t.strata.forEach(s => [...s.baseline, ...s.candidate].forEach(r => { delete r.robotMinutes; })));
+  const r3 = RO.fleetGate.evaluate(robotShort);
+  assert.deepEqual(r3.reasons.find(r => r.code === 'cost_data_missing').value.metrics, ['robotMinutes']);
+  assert.equal(r3.summary.cost.checks.find(x => x.id === 'maxRobotMinutes').status, 'unknown');
+  assert.equal(r3.verdict, 'BLOCK');
+});
+
+test('fleet gate: an exceeded robot-minute or GPU-minute cap also blocks on its own', () => {
+  const suite = RO.fleetGate.budgetDemo();
+  suite.budget = { maxRobotMinutes: 27.5, maxGpuMinutes: 80 };
+  const report = RO.fleetGate.evaluate(suite);
+  const exceeded = report.reasons.filter(r => r.code === 'budget_exceeded').map(r => r.value.metric).sort();
+  assert.deepEqual(exceeded, ['gpuMinutes', 'robotMinutes']);
+  assert.equal(report.verdict, 'BLOCK');
+  assert.equal(report.ci.cost.budgetExceeded, true);
+  assert.equal(report.summary.cost.checks.find(x => x.id === 'maxRobotMinutes').status, 'fail');
+  assert.equal(report.summary.cost.checks.find(x => x.id === 'maxGpuMinutes').status, 'fail');
+  // no cost regression gate anymore: only the caps plus flat-cost empty check
+  assert.equal(report.budget.maxMarginalCostPerPpUsd, null);
+  assert.ok(!report.tasks.find(t => t.id === 'handover').reasons.some(r => r.code === 'marginal_cost_exceeded'));
+});
+
+test('fleet gate: invalid budget policies and run cost fields are rejected', () => {
+  const V = RO.fleetGate.validateSuite;
+  const neg = RO.fleetGate.budgetDemo(); neg.budget.maxUsd = -1;
+  assert.equal(V(neg).error, 'invalid_budget_policy');
+  assert.equal(V(neg).field, 'maxUsd');
+  const str = RO.fleetGate.budgetDemo(); str.budget.maxGpuMinutes = '80';
+  assert.equal(V(str).error, 'invalid_budget_policy');
+  assert.equal(V(str).field, 'maxGpuMinutes');
+  const arr = RO.fleetGate.budgetDemo(); arr.budget = [1, 2];
+  assert.equal(V(arr).error, 'invalid_budget_policy');
+  const nanB = RO.fleetGate.budgetDemo(); nanB.budget.flatSuccessDeltaPp = NaN;
+  assert.equal(V(nanB).error, 'invalid_budget_policy');
+  const badCost = RO.fleetGate.budgetDemo(); badCost.tasks[0].strata[0].candidate[0].costUsd = -0.2;
+  const v1 = V(badCost);
+  assert.equal(v1.error, 'invalid_run_cost');
+  assert.equal(v1.taskId, 'pick-cube');
+  assert.equal(v1.field, 'costUsd');
+  const badGpu = RO.fleetGate.budgetDemo(); badGpu.tasks[1].strata[2].baseline[3].gpuMinutes = '2';
+  const v2 = V(badGpu);
+  assert.equal(v2.error, 'invalid_run_cost');
+  assert.equal(v2.taskId, 'handover');
+  assert.equal(v2.field, 'gpuMinutes');
+  assert.throws(() => RO.fleetGate.evaluate(badCost), /invalid_run_cost/);
+});
+
+test('changeover gate: cost and budget fields flow through the shared fleet statistics', () => {
+  const suite = RO.changeoverGate.demo();
+  const mapped = RO.changeoverGate.toFleetSuite(suite);
+  assert.deepEqual(mapped.budget, suite.budget);
+  assert.equal(mapped.budget.maxUsd, 8);
+  const report = RO.changeoverGate.evaluate(suite);
+  assert.equal(report.verdict, 'BLOCK');
+  assert.equal(report.ci.exitCode, 1);
+  const c = report.summary.cost;
+  assert.equal(c.available, true);
+  assert.equal(c.coverage.complete, true);
+  assert.equal(c.budget.maxUsd, 8);
+  assert.equal(c.totals.baselineUsd, 7.1019);
+  assert.equal(c.totals.candidateUsd, 6.5355);
+  assert.ok(c.totals.candidateUsd < c.totals.baselineUsd, 'a faster program also costs less');
+  assert.equal(c.totals.costPerSuccessDeltaPct, -7.98);
+  assert.equal(c.totals.baselineRobotMinutes, 2.367);
+  assert.equal(c.totals.candidateRobotMinutes, 2.179);
+  assert.equal(c.totals.gpuMinutesDelta, null);
+  assert.equal(c.checks.find(x => x.id === 'maxUsd').status, 'pass');
+  assert.equal(report.ci.cost.budgetExceeded, false);
+  assert.equal(report.ci.cost.candidateUsd, 6.5355);
+  assert.equal(report.steps.find(s => s.id === 'verify-torque').verdict, 'BLOCK');
+  assert.equal(report.steps.filter(s => s.verdict === 'PASS').length, 2);
+  assert.equal(report.steps.find(s => s.id === 'locate-part').cost.delta.costPerSuccessPct, -12.58);
+
+  const pricey = RO.changeoverGate.demo();
+  pricey.steps.forEach(step => step.strata.forEach(s => s.candidate.forEach(r => { r.costUsd = r.costUsd * 2; })));
+  const r2 = RO.changeoverGate.evaluate(pricey);
+  const locate = r2.steps.find(s => s.id === 'locate-part');
+  assert.equal(locate.verdict, 'BLOCK');
+  assert.ok(locate.reasons.some(r => r.code === 'cost_per_success_regression' && r.severity === 'block'));
+  assert.equal(locate.cost.delta.costPerSuccessPct, 74.84);
+
+  const badBudget = RO.changeoverGate.demo(); badBudget.budget.maxUsd = -5;
+  assert.equal(RO.changeoverGate.validateSuite(badBudget).error, 'invalid_budget_policy');
+  const badCost = RO.changeoverGate.demo(); badCost.steps[0].strata[0].baseline[0].costUsd = 'free';
+  const v = RO.changeoverGate.validateSuite(badCost);
+  assert.equal(v.error, 'invalid_run_cost');
+  assert.equal(v.stepId, 'locate-part');
+  assert.equal(v.field, 'costUsd');
+});

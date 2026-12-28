@@ -1,0 +1,1005 @@
+{
+  "schema": "robotpulse.fleet-regression-suite.v1",
+  "suiteId": "fleet-budget-v3",
+  "experiment": {
+    "id": "exp-2026-12-26-02",
+    "name": "Policy v3 budget & marginal-cost gate",
+    "hypothesis": "v3 improves handover success without exceeding the evaluation budget or paying more for flat tasks."
+  },
+  "manifest": {
+    "baseline": {
+      "version": "v2.4.1",
+      "modelHash": "sha256:baseline-demo",
+      "datasetHash": "dataset:pick-place-2026q4",
+      "configHash": "cfg:base-17",
+      "artifactUri": "local://policies/v2.4.1"
+    },
+    "candidate": {
+      "version": "v3.0.0-rc3",
+      "modelHash": "sha256:candidate-cost-demo",
+      "datasetHash": "dataset:pick-place-2026q4",
+      "configHash": "cfg:candidate-19",
+      "artifactUri": "local://policies/v3.0.0-rc3"
+    }
+  },
+  "policy": {
+    "minRobotsForEvidence": 3,
+    "minRunsPerRobot": 3,
+    "maxSuccessDrop": 0.02,
+    "maxRequiredTaskDrop": 0.05,
+    "maxInterventionIncrease": 0.05,
+    "maxDurationRegression": 0.1,
+    "blockOnNewCriticalFailure": true
+  },
+  "budget": {
+    "maxUsd": 36,
+    "maxRobotMinutes": 40,
+    "maxGpuMinutes": 100,
+    "maxCostPerSuccessDelta": 0.1,
+    "flatSuccessDeltaPp": 0.5,
+    "minCostDeltaPctForEmpty": 1,
+    "maxMarginalCostPerPpUsd": 0.3
+  },
+  "tasks": [
+    {
+      "id": "pick-cube",
+      "name": "Pick cube",
+      "required": true,
+      "weight": 3,
+      "criticalFailureTypes": [
+        "collision",
+        "dropped_object"
+      ],
+      "strata": [
+        {
+          "id": "robot-01",
+          "baseline": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            }
+          ],
+          "candidate": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            }
+          ]
+        },
+        {
+          "id": "robot-02",
+          "baseline": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            }
+          ],
+          "candidate": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            }
+          ]
+        },
+        {
+          "id": "robot-03",
+          "baseline": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            }
+          ],
+          "candidate": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            }
+          ]
+        },
+        {
+          "id": "robot-04",
+          "baseline": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.5,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1
+            }
+          ],
+          "candidate": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 0.63,
+              "robotMinutes": 0.4,
+              "gpuMinutes": 1.8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "name": "Hand over object",
+      "required": true,
+      "weight": 2,
+      "criticalFailureTypes": [
+        "collision",
+        "dropped_object"
+      ],
+      "strata": [
+        {
+          "id": "robot-01",
+          "baseline": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r5",
+              "success": false,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": "timeout",
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            }
+          ],
+          "candidate": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            }
+          ]
+        },
+        {
+          "id": "robot-02",
+          "baseline": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r5",
+              "success": false,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": "timeout",
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            }
+          ],
+          "candidate": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            }
+          ]
+        },
+        {
+          "id": "robot-03",
+          "baseline": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r5",
+              "success": false,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": "timeout",
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            }
+          ],
+          "candidate": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            }
+          ]
+        },
+        {
+          "id": "robot-04",
+          "baseline": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            },
+            {
+              "id": "r5",
+              "success": false,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": "timeout",
+              "costUsd": 1,
+              "robotMinutes": 0.8,
+              "gpuMinutes": 2
+            }
+          ],
+          "candidate": [
+            {
+              "id": "r1",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r2",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r3",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r4",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            },
+            {
+              "id": "r5",
+              "success": true,
+              "durationMs": 4200,
+              "interventions": 0,
+              "retries": 0,
+              "failureType": null,
+              "costUsd": 1.35,
+              "robotMinutes": 1,
+              "gpuMinutes": 2.5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

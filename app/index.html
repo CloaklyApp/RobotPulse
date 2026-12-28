@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RobotPulse Live Checker — zero-upload robot data health check</title>
-<meta name="description" content="Run a cluster-aware robot fleet release gate, a changeover release gate, an evaluation evidence audit or a release-integrity ledger + search-adjusted gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
+<meta name="description" content="Run a cluster-aware robot fleet release gate (with optional cost-per-success and budget caps), a changeover release gate, an evaluation evidence audit or a release-integrity ledger + search-adjusted gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
 <link rel="canonical" href="https://robotpulse.ai/app/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -12,12 +12,12 @@
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/app/">
 <meta property="og:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta property="og:description" content="Cluster-aware fleet and changeover release evidence, evaluation evidence audits, regression ledgers with search-adjusted gates, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta property="og:description" content="Cluster-aware fleet and changeover release evidence, cost-per-success budgets, evaluation evidence audits, regression ledgers with search-adjusted gates, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta name="twitter:description" content="Cluster-aware fleet and changeover release evidence, evaluation evidence audits, regression ledgers with search-adjusted gates, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta name="twitter:description" content="Cluster-aware fleet and changeover release evidence, cost-per-success budgets, evaluation evidence audits, regression ledgers with search-adjusted gates, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 <script type="application/ld+json">
 {
@@ -26,7 +26,7 @@
   "name": "RobotPulse Live Checker",
   "url": "https://robotpulse.ai/app/",
   "applicationCategory": "DeveloperApplication",
-  "description": "Run a cluster-aware robot fleet release gate, a changeover release gate, an evaluation evidence audit or a release-integrity ledger + search-adjusted gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
+  "description": "Run a cluster-aware robot fleet release gate (with optional cost-per-success and budget caps), a changeover release gate, an evaluation evidence audit or a release-integrity ledger + search-adjusted gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
   "publisher": {
     "@type": "Organization",
     "name": "RobotPulse",
@@ -255,6 +255,25 @@
     </div>
     <div class="pipeline-examples"><a href="examples/release-integrity-submission.example.json" target="_blank" rel="noopener">release-integrity submission JSON example</a></div>
     <div class="pipeline-result" id="integrityResult"><div class="empty-report" data-i18n="t.integrityEmpty">Run the demo or import a release-integrity submission.</div></div>
+  </div>
+</section>
+
+<!-- 场景模板：预算与边际成本闸门（单位成功成本 / 每 +1pp 边际成本 / 预算硬上限） -->
+<section class="bottom" id="budgetSection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.budgetTitle">00E · Budget &amp; marginal-cost gate</h3>
+      <span class="tag" data-i18n="t.budgetTag">Cost per success · marginal $/pp · hard caps</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.budgetDesc">Put a price on the release decision. Each run may carry costUsd, robotMinutes and gpuMinutes; a suite-level budget adds hard caps on candidate spend plus soft gates on cost per success, marginal cost per +1pp success and "paid more for the same score". Caps apply to the candidate runs only; a declared budget with missing or partial cost data is a REVIEW with insufficient evidence, never a silent pass. It reads submitted numbers only — it cannot verify that the costs are real invoices.</p>
+    <div class="convert-row diff-row">
+      <button class="btn btn-primary" id="btnBudgetDemo" data-i18n="t.budgetDemo">Run budget demo</button>
+      <button class="btn" id="btnImportBudget" data-i18n="t.budgetImport">Import cost suite</button>
+      <input type="file" id="budgetFile" accept=".json,application/json" hidden>
+      <button class="btn locked" id="btnExportBudget" data-i18n="t.budgetExport">Export budget report</button>
+    </div>
+    <div class="pipeline-examples"><a href="examples/budget-cost-suite.example.json" target="_blank" rel="noopener">budget &amp; cost suite JSON example</a></div>
+    <div class="pipeline-result" id="budgetResult"><div class="empty-report" data-i18n="t.budgetEmpty">Run the demo or import a fleet suite with cost fields and a budget.</div></div>
   </div>
 </section>
 

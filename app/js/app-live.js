@@ -97,7 +97,7 @@
       't.fbPrivacy':'No backend. The signal goes to a public rule-feedback issue so rules can improve — the flywheel runs on judgment, not data.',
       // fleet release gate → failure → recovery → regression → adapters
       't.fleetTitle':'00 · Fleet release gate','t.fleetTag':'Versioned · cluster-aware · CI-ready',
-      't.fleetDesc':'Compare baseline and candidate policy manifests across a robot fleet. Runs are paired and weighted by robot, with 95% confidence intervals, effect sizes and an explicit evidence-sufficient state. No OTA control and no upload.',
+      't.fleetDesc':'Compare baseline and candidate policy manifests across a robot fleet. Runs are paired and weighted by robot, with 95% confidence intervals, effect sizes and an explicit evidence-sufficient state. Optional per-run cost (costUsd / robotMinutes / gpuMinutes) plus a suite-level budget add cost-per-success and marginal-cost gates. No OTA control and no upload.',
       't.fleetDemo':'Run fleet demo','t.fleetImport':'Import fleet suite','t.fleetExport':'Export CI gate report',
       't.fleetEmpty':'Run the demo or import a multi-robot rollout suite.','t.fleetDone':'Fleet release gate complete','t.fleetExportLocked':'Pro plan to export',
       't.fleetExported':'Fleet CI report exported','t.fleetBadSuite':'Invalid fleet suite',
@@ -105,12 +105,25 @@
       't.fleetManifest':'Policy manifest','t.fleetChanged':'changed','t.fleetMissing':'missing','t.fleetEffect':'Effect size',
       // changeover release gate (Code-as-Policy template)
       't.changeoverTitle':'00B · Changeover gate · Code-as-Policy','t.changeoverTag':'Stations · steps · first-pass yield · CI-ready',
-      't.changeoverDesc':'Gate a line changeover before you switch skill programs. Process steps are paired across stations and fixtures with equal station weighting, 95% confidence intervals and a critical-step override. It evaluates recorded outcomes only — it does not author or run programs, and never controls the line.',
+      't.changeoverDesc':'Gate a line changeover before you switch skill programs. Process steps are paired across stations and fixtures with equal station weighting, 95% confidence intervals and a critical-step override. Optional per-run cost and a suite-level budget add cost-per-success and marginal-cost gates. It evaluates recorded outcomes only — it does not author or run programs, and never controls the line.',
       't.changeoverDemo':'Run changeover demo','t.changeoverImport':'Import changeover suite','t.changeoverExport':'Export changeover report',
       't.changeoverEmpty':'Run the demo or import a changeover suite.','t.changeoverDone':'Changeover gate complete','t.changeoverExportLocked':'Pro plan to export',
       't.changeoverExported':'Changeover report exported','t.changeoverBadSuite':'Invalid changeover suite',
       't.changeoverSteps':'steps','t.changeoverStations':'stations','t.changeoverFirstPass':'First-pass yield','t.changeoverLine':'Line',
       't.changeoverStrata':'Inspect per-station results','t.changeoverFP':'First-pass Δ',
+      // budget & marginal-cost gate (00E)
+      't.budgetTitle':'00E · Budget & marginal-cost gate','t.budgetTag':'Cost per success · marginal $/pp · hard caps',
+      't.budgetDesc':'Put a price on the release decision. Each run may carry costUsd, robotMinutes and gpuMinutes; a suite-level budget adds hard caps on candidate spend plus soft gates on cost per success, marginal cost per +1pp success and "paid more for the same score". Caps apply to the candidate runs only; a declared budget with missing or partial cost data is a REVIEW with insufficient evidence, never a silent pass. It reads submitted numbers only — it cannot verify that the costs are real invoices.',
+      't.budgetDemo':'Run budget demo','t.budgetImport':'Import cost suite','t.budgetExport':'Export budget report',
+      't.budgetEmpty':'Run the demo or import a fleet suite with cost fields and a budget.','t.budgetDone':'Budget gate complete','t.budgetExportLocked':'Pro plan to export',
+      't.budgetExported':'Budget report exported','t.budgetBadSuite':'Invalid cost suite',
+      't.budgetBaseCost':'Baseline cost','t.budgetCandCost':'Candidate cost','t.budgetCps':'Cost / success','t.budgetMarginal':'Marginal $/pp','t.budgetCap':'Budget used',
+      't.budgetNoCost':'This suite carries no cost fields (costUsd / robotMinutes / gpuMinutes), so only the success gates were evaluated.',
+      't.budgetNoBudget':'No budget declared: cost metrics are shown for context and no cost gate fires.',
+      't.budgetChecks':'Inspect budget checks & per-robot costs','t.budgetCheck':'Check','t.budgetStatus':'Status','t.budgetSpent':'Spent / tasks','t.budgetLimit':'Limit / threshold',
+      't.budgetSuccDelta':'Success Δ','t.budgetBaseCps':'Base $/succ','t.budgetCandCps':'Cand $/succ','t.budgetCpsDelta':'Cost/succ Δ','t.budgetTaskCost':'Cost Δ',
+      't.budgetCostCov':'cost coverage','t.budgetPolicy':'Budget policy',
+      't.budgetCheckMaxUsd':'Candidate spend','t.budgetCheckRobot':'Robot minutes','t.budgetCheckGpu':'GPU minutes','t.budgetCheckCps':'Cost per success Δ','t.budgetCheckMarginal':'Marginal cost & empty gain',
       // evaluation evidence audit (third-party evaluation / procurement acceptance)
       't.evalTitle':'00C · Evaluation evidence audit','t.evalTag':'Anti-splicing · cross-embodiment · claim check',
       't.evalDesc':'Audit the rollout evidence a vendor submits for a cross-embodiment claim: a claimed continuous demo vs the longest unbroken block of episodes, duplicate action fingerprints, telemetry vs claimed control rate and latency, holdout-task coverage, cross-embodiment spread and the headline claim — plus grasp recovery, latency P95, continuous runtime and cost per success. It reads submitted logs only; it does not operate robots, host a testbed or certify anyone.',
@@ -226,7 +239,7 @@
       'r.shareCopied':'分享链接已复制（数据未上传）','r.shareFail':'复制失败',
       // 机队发布门禁 → 失败恢复 → 回归门禁 → 训练适配器
       't.fleetTitle':'00 · 机队发布门禁','t.fleetTag':'版本化 · 机器人分层 · CI 就绪',
-      't.fleetDesc':'跨机器人机队对比基线与候选策略清单。先在机器人内汇总、再按机器人配对加权，给出 95% 置信区间、效应量与证据是否充分。不控制 OTA，也不上传数据。',
+      't.fleetDesc':'跨机器人机队对比基线与候选策略清单。先在机器人内汇总、再按机器人配对加权，给出 95% 置信区间、效应量与证据是否充分。每个 run 可选带 costUsd / robotMinutes / gpuMinutes，套件级 budget 会追加单位成功成本与边际成本门禁。不控制 OTA，也不上传数据。',
       't.fleetDemo':'运行机队演示','t.fleetImport':'导入机队套件','t.fleetExport':'导出 CI 门禁报告',
       't.fleetEmpty':'运行演示或导入多机器人 rollout 套件。','t.fleetDone':'机队发布门禁已完成','t.fleetExportLocked':'需 Pro 方案导出',
       't.fleetExported':'机队 CI 报告已导出','t.fleetBadSuite':'机队套件格式无效',
@@ -234,12 +247,25 @@
       't.fleetManifest':'策略清单','t.fleetChanged':'已变更','t.fleetMissing':'缺失','t.fleetEffect':'效应量',
       // 换产回归门禁（Code-as-Policy 模板）
       't.changeoverTitle':'00B · 换产回归门禁 · Code-as-Policy','t.changeoverTag':'工位 · 工艺步骤 · 首件通过率 · CI 就绪',
-      't.changeoverDesc':'换产切换技能程序前先过门禁。按工位/夹具对工艺步骤做配对统计，工位等权，给出 95% 置信区间与关键步骤一票否决。只评估已记录的试跑结果——不编写、不运行技能程序，也不控制产线。',
+      't.changeoverDesc':'换产切换技能程序前先过门禁。按工位/夹具对工艺步骤做配对统计，工位等权，给出 95% 置信区间与关键步骤一票否决。run 可选带成本字段与套件级 budget，追加单位成功成本与边际成本门禁。只评估已记录的试跑结果——不编写、不运行技能程序，也不控制产线。',
       't.changeoverDemo':'运行换产演示','t.changeoverImport':'导入换产套件','t.changeoverExport':'导出换产报告',
       't.changeoverEmpty':'运行演示或导入换产套件。','t.changeoverDone':'换产门禁已完成','t.changeoverExportLocked':'需 Pro 方案导出',
       't.changeoverExported':'换产报告已导出','t.changeoverBadSuite':'换产套件格式无效',
       't.changeoverSteps':'道步骤','t.changeoverStations':'个工位','t.changeoverFirstPass':'首件通过率','t.changeoverLine':'产线',
       't.changeoverStrata':'查看逐工位结果','t.changeoverFP':'首件通过率 Δ',
+      // 预算与边际成本闸门（00E）
+      't.budgetTitle':'00E · 预算与边际成本闸门','t.budgetTag':'单位成功成本 · 每 +1pp 边际成本 · 硬上限',
+      't.budgetDesc':'给发布决策标上价格。每个 run 可带 costUsd、robotMinutes、gpuMinutes；套件级 budget 提供候选花费的硬上限，外加单位成功成本、每 +1pp 成功率的边际成本、「分数没涨却更贵」三类软门禁。上限只作用于候选版本的 runs；声明了预算却没有成本数据或数据不全，一律复核且证据不足，绝不静默通过。只读取提交的数字——无法核实成本是否为真实账单。',
+      't.budgetDemo':'运行预算演示','t.budgetImport':'导入成本套件','t.budgetExport':'导出预算报告',
+      't.budgetEmpty':'运行演示，或导入带成本字段与预算的机队套件。','t.budgetDone':'预算门禁已完成','t.budgetExportLocked':'需 Pro 方案导出',
+      't.budgetExported':'预算报告已导出','t.budgetBadSuite':'成本套件格式无效',
+      't.budgetBaseCost':'基线成本','t.budgetCandCost':'候选成本','t.budgetCps':'单位成功成本','t.budgetMarginal':'边际 $/pp','t.budgetCap':'预算占用',
+      't.budgetNoCost':'该套件没有成本字段（costUsd / robotMinutes / gpuMinutes），只评估了成功率门禁。',
+      't.budgetNoBudget':'未声明预算：成本指标仅作参考，不触发成本门禁。',
+      't.budgetChecks':'查看预算检查与逐机器人成本','t.budgetCheck':'检查项','t.budgetStatus':'状态','t.budgetSpent':'已花费 / 任务','t.budgetLimit':'上限 / 阈值',
+      't.budgetSuccDelta':'成功率变化','t.budgetBaseCps':'基线 $/成功','t.budgetCandCps':'候选 $/成功','t.budgetCpsDelta':'单位成功成本 Δ','t.budgetTaskCost':'成本变化',
+      't.budgetCostCov':'成本覆盖','t.budgetPolicy':'预算策略',
+      't.budgetCheckMaxUsd':'候选总花费','t.budgetCheckRobot':'机器人分钟','t.budgetCheckGpu':'GPU 分钟','t.budgetCheckCps':'单位成功成本 Δ','t.budgetCheckMarginal':'边际成本与无效花费',
       // 评测验收证据核查（第三方评测 / 采购验收）
       't.evalTitle':'00C · 评测验收证据核查','t.evalTag':'防拼接 · 跨本体方差 · 宣称核对',
       't.evalDesc':'核查厂商为「跨本体」宣称提交的 rollout 证据：声称的连续演示 vs 最长不中断片段、重复动作指纹、遥测与声称的控制频率/推理延迟是否自洽、隐藏任务覆盖、跨本体成功率方差与宣称数字偏差，并给出抓空恢复率、延迟 P95、连续运行时长与单位成功成本。只读提交的日志——不操控机器人、不运营测试场、也不做官方认证。',
@@ -327,6 +353,7 @@
     if (state.changeoverReport) renderChangeover();
     if (state.evalReport) renderEvalAudit();
     if (state.integrityReport) renderIntegrity();
+    if (state.budgetReport) renderBudget();
     if (state.recoveryPack) renderRecovery();
     if (state.regressionReport) renderRegression();
     if (state.adapterResult) renderAdapterResult();
@@ -343,7 +370,7 @@
 
   var state = { ds: null, report: null, engine: null, files: [], shared: false,
     episodes: [], epThreshold: 65,
-    fleetReport: null, changeoverReport: null, evalReport: null, integrityReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
+    fleetReport: null, changeoverReport: null, evalReport: null, integrityReport: null, budgetReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
   var batchResult = null;
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
@@ -427,6 +454,7 @@
      ['btnExportChangeover','regression','t.changeoverExportLocked'],
      ['btnExportEval','regression','t.evalExportLocked'],
      ['btnExportIntegrity','regression','t.integrityExportLocked'],
+     ['btnExportBudget','regression','t.budgetExportLocked'],
      ['btnExportRecovery','recovery','t.recoveryExportLocked'],
      ['btnExportRegression','regression','t.regressionExportLocked'],
      ['btnExportAdapter','adapters','t.adapterLocked']].forEach(function (row) {
@@ -1121,6 +1149,142 @@
     $('diffResult').innerHTML = h;
   }
 
+  // ---------- 成本 / 预算展示辅助 ----------
+  function usdTxt(v, d) { return v == null ? '—' : '$' + Number(v).toFixed(d == null ? 2 : d); }
+  function pctDeltaTxt(v) { return v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%'; }
+  function ppDeltaTxt(v) { return v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(1) + ' pp'; }
+  function costTiles(c) {
+    if (!c || !c.available || !c.totals) return '';
+    var tt = c.totals;
+    var capCheck = (c.checks || []).filter(function (x) { return x.id === 'maxUsd'; })[0];
+    var html = '<div class="pipeline-stat ' + (tt.costPerSuccessDeltaPct > 0 ? 'bad' : 'good') + '"><b>' + usdTxt(tt.candidateCostPerSuccessUsd) + '</b><span>' + t('t.budgetCps') + ' (' + pctDeltaTxt(tt.costPerSuccessDeltaPct) + ')</span></div>';
+    html += '<div class="pipeline-stat ' + (tt.marginalCostPerPpUsd == null ? '' : 'warn') + '"><b>' + (tt.marginalCostPerPpUsd == null ? '—' : usdTxt(tt.marginalCostPerPpUsd)) + '</b><span>' + t('t.budgetMarginal') + '</span></div>';
+    if (capCheck) html += '<div class="pipeline-stat ' + (capCheck.status === 'fail' ? 'bad' : capCheck.status === 'pass' ? 'good' : 'warn') + '"><b>' + usdTxt(capCheck.spent) + ' / ' + usdTxt(capCheck.limit) + '</b><span>' + t('t.budgetCap') + '</span></div>';
+    return html;
+  }
+
+  // ---------- 场景模板：预算与边际成本闸门 ----------
+  function runBudgetSuite(suite) {
+    try {
+      state.budgetReport = RO.fleetGate.evaluate(suite);
+      renderBudget();
+      var result = $('budgetResult');
+      if (result && result.scrollIntoView) result.scrollIntoView({ behavior: 'auto', block: 'start' });
+      toast(t('t.budgetDone'));
+    } catch (e) { toast(t('t.budgetBadSuite'), true); }
+  }
+  function renderBudget() {
+    var box = $('budgetResult'); if (!box || !state.budgetReport) return;
+    var r = state.budgetReport, s = r.summary, c = s.cost;
+    var zh = lang === 'zh';
+    var cls = r.verdict === 'PASS' ? 'pass' : r.verdict === 'BLOCK' ? 'block' : 'review';
+    function cap(v) { var x = JSON.stringify(v); return x.length > 200 ? x.slice(0, 197) + '…' : x; }
+    function stCls(st) { return st === 'pass' ? 'pass' : st === 'fail' ? 'block' : 'review'; }
+    var h = '<div class="regression-hero ' + cls + '"><b>' + r.verdict + '</b><span>' + esc(tx(r.recommendationZh, r.recommendation)) + '</span></div>';
+    h += '<div class="fleet-manifest"><b>' + esc(r.manifest.baseline.version) + '</b> → <strong>' + esc(r.manifest.candidate.version) + '</strong>';
+    if (c && c.budget) {
+      var b = c.budget, caps = [];
+      if (b.maxUsd != null) caps.push((zh ? '候选总花费 ≤ ' : 'candidate spend ≤ ') + usdTxt(b.maxUsd));
+      if (b.maxRobotMinutes != null) caps.push('≤ ' + b.maxRobotMinutes + ' robot-min');
+      if (b.maxGpuMinutes != null) caps.push('≤ ' + b.maxGpuMinutes + ' GPU-min');
+      caps.push((zh ? '单位成功成本 Δ ≤ ' : 'cost/success Δ ≤ ') + (b.maxCostPerSuccessDelta * 100).toFixed(0) + '%');
+      if (b.maxMarginalCostPerPpUsd != null) caps.push((zh ? '边际 ≤ ' : 'marginal ≤ ') + usdTxt(b.maxMarginalCostPerPpUsd) + '/pp');
+      h += '<small>' + t('t.budgetPolicy') + ': ' + esc(caps.join(' · ')) + '</small>';
+    }
+    h += '</div>';
+    if (!c || !c.available) {
+      h += '<div class="pipeline-warnings"><div>· ' + t('t.budgetNoCost') + '</div></div>';
+    } else {
+      var tt = c.totals;
+      var capCheck = (c.checks || []).filter(function (x) { return x.id === 'maxUsd'; })[0];
+      var usage = capCheck ? usdTxt(capCheck.spent) + ' / ' + usdTxt(capCheck.limit) : '—';
+      h += '<div class="pipeline-summary">' +
+        '<div class="pipeline-stat"><b>' + usdTxt(tt.baselineUsd) + '</b><span>' + t('t.budgetBaseCost') + '</span></div>' +
+        '<div class="pipeline-stat ' + (tt.costDeltaPct > 0 ? 'bad' : 'good') + '"><b>' + usdTxt(tt.candidateUsd) + '</b><span>' + t('t.budgetCandCost') + ' (' + pctDeltaTxt(tt.costDeltaPct) + ')</span></div>' +
+        '<div class="pipeline-stat ' + (tt.costPerSuccessDeltaPct > 0 ? 'warn' : 'good') + '"><b>' + usdTxt(tt.candidateCostPerSuccessUsd) + '</b><span>' + t('t.budgetCps') + ' (' + pctDeltaTxt(tt.costPerSuccessDeltaPct) + ')</span></div>' +
+        '<div class="pipeline-stat ' + (tt.marginalCostPerPpUsd == null ? '' : 'warn') + '"><b>' + (tt.marginalCostPerPpUsd == null ? '—' : usdTxt(tt.marginalCostPerPpUsd)) + '</b><span>' + t('t.budgetMarginal') + '</span></div>' +
+        '<div class="pipeline-stat ' + (capCheck ? (capCheck.status === 'fail' ? 'bad' : capCheck.status === 'pass' ? 'good' : 'warn') : '') + '"><b>' + usage + '</b><span>' + t('t.budgetCap') + '</span></div>' +
+        '<div class="pipeline-stat ' + (tt.successDeltaPp < 0 ? 'bad' : 'good') + '"><b>' + ppDeltaTxt(tt.successDeltaPp) + '</b><span>' + t('t.budgetSuccDelta') + '</span></div>' +
+        '<div class="pipeline-stat ' + (s.evidenceSufficient ? 'good' : 'warn') + '"><b>' + (s.evidenceSufficient ? 'YES' : 'NO') + '</b><span>' + t('t.fleetEvidence') + ' · ' + (c.coverage ? c.coverage.pct : 0) + '% ' + t('t.budgetCostCov') + '</span></div>' +
+        '<div class="pipeline-stat"><b>' + r.ci.exitCode + '</b><span>' + t('t.fleetCiExit') + '</span></div></div>';
+    }
+    if (r.reasons.length) {
+      var blocks = r.reasons.filter(function (x) { return x.severity === 'block'; });
+      var reviews = r.reasons.filter(function (x) { return x.severity === 'review'; });
+      h += '<div class="pipeline-warnings">' + blocks.concat(reviews).slice(0, 12).map(function (x) {
+        var tag = x.severity === 'block' ? (zh ? '阻断' : 'BLOCK') : (zh ? '复核' : 'REVIEW');
+        return '<div>· [' + tag + '] ' + esc(x.taskId || (zh ? '套件' : 'suite')) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(cap(x.value)) : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    if (c && c.available) {
+      h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (zh ? '任务' : 'Task') + '</th><th>' + t('t.budgetSuccDelta') + '</th><th>' + t('t.colBase') + ' $</th><th>' + t('t.colCand') + ' $</th><th>' + t('t.budgetBaseCps') + '</th><th>' + t('t.budgetCandCps') + '</th><th>' + t('t.budgetCpsDelta') + '</th><th>' + t('t.budgetMarginal') + '</th><th>' + (zh ? '状态' : 'State') + '</th></tr></thead><tbody>';
+      r.tasks.forEach(function (task) {
+        var tc = task.cost;
+        if (!tc || !tc.available) {
+          h += '<tr><td>' + esc(task.name || task.id) + '</td><td colspan="7">—</td><td><span class="gate-state ' + task.verdict.toLowerCase() + '">' + task.verdict + '</span></td></tr>';
+          return;
+        }
+        var cpsPct = tc.delta.costPerSuccessPct;
+        h += '<tr><td>' + esc(task.name || task.id) + (task.required ? ' <small>required</small>' : '') + '</td>' +
+          '<td class="' + (tc.marginal.successDeltaPp < 0 ? 'delta-down' : tc.marginal.successDeltaPp > 0 ? 'delta-up' : 'delta-flat') + '">' + ppDeltaTxt(tc.marginal.successDeltaPp) + '</td>' +
+          '<td>' + usdTxt(tc.baseline.totalUsd) + '</td><td>' + usdTxt(tc.candidate.totalUsd) + '</td>' +
+          '<td>' + usdTxt(tc.baseline.costPerSuccessUsd) + '</td><td>' + usdTxt(tc.candidate.costPerSuccessUsd) + '</td>' +
+          '<td class="' + (cpsPct > 0 ? 'cost-up' : cpsPct < 0 ? 'cost-down' : 'delta-flat') + '">' + pctDeltaTxt(cpsPct) + '</td>' +
+          '<td>' + (tc.marginal.costPerPpUsd == null ? '—' : usdTxt(tc.marginal.costPerPpUsd)) + '</td>' +
+          '<td><span class="gate-state ' + task.verdict.toLowerCase() + '">' + task.verdict + '</span></td></tr>';
+      });
+      h += '</tbody></table></div>';
+      h += '<details class="fleet-details"><summary>' + t('t.budgetChecks') + '</summary>';
+      if (c.checks && c.checks.length) {
+        var checkLabels = { maxUsd: 't.budgetCheckMaxUsd', maxRobotMinutes: 't.budgetCheckRobot', maxGpuMinutes: 't.budgetCheckGpu', costPerSuccessDelta: 't.budgetCheckCps', marginalCost: 't.budgetCheckMarginal' };
+        h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + t('t.budgetCheck') + '</th><th>' + t('t.budgetStatus') + '</th><th>' + t('t.budgetSpent') + '</th><th>' + t('t.budgetLimit') + '</th></tr></thead><tbody>';
+        c.checks.forEach(function (ck) {
+          var spent = '—', limit = '—';
+          if (ck.id === 'maxUsd') { spent = usdTxt(ck.spent); limit = usdTxt(ck.limit); }
+          else if (ck.id === 'maxRobotMinutes' || ck.id === 'maxGpuMinutes') { spent = ck.spent == null ? '—' : Number(ck.spent).toFixed(2) + ' min'; limit = Number(ck.limit) + ' min'; }
+          else if (ck.id === 'costPerSuccessDelta') { spent = (ck.tasks || []).join(', ') || (zh ? '无' : 'none'); limit = ck.thresholdPct == null ? '—' : '+' + ck.thresholdPct + '%'; }
+          else if (ck.id === 'marginalCost') { spent = ((ck.emptyTasks || []).map(function (x) { return x + ' (' + (zh ? '无增益' : 'empty') + ')'; })).concat((ck.exceededTasks || []).map(function (x) { return x + ' (' + (zh ? '超上限' : 'cap') + ')'; })).join(', ') || (zh ? '无' : 'none'); limit = ck.capUsd == null ? '—' : usdTxt(ck.capUsd) + '/pp'; }
+          h += '<tr><td>' + t(checkLabels[ck.id] || ck.id) + '</td><td><span class="gate-state ' + stCls(ck.status) + '">' + String(ck.status).toUpperCase() + '</span></td><td>' + esc(spent) + '</td><td>' + esc(limit) + '</td></tr>';
+        });
+        h += '</tbody></table></div>';
+      } else {
+        h += '<div class="pipeline-warnings"><div>· ' + t('t.budgetNoBudget') + '</div></div>';
+      }
+      r.tasks.forEach(function (task) {
+        var tc = task.cost; if (!tc || !tc.robots || !tc.available) return;
+        h += '<div class="fleet-task"><b>' + esc(task.name || task.id) + '</b><div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (zh ? '机器人' : 'Robot') + '</th><th>' + (zh ? '基线成本' : 'Base cost') + '</th><th>' + (zh ? '候选成本' : 'Cand cost') + '</th><th>' + t('t.budgetBaseCps') + '</th><th>' + t('t.budgetCandCps') + '</th><th>' + t('t.budgetCpsDelta') + '</th><th>' + t('t.budgetTaskCost') + '</th></tr></thead><tbody>';
+        tc.robots.forEach(function (rc) {
+          h += '<tr><td class="mono">' + esc(rc.robotId) + '</td><td>' + usdTxt(rc.baseline.totalUsd) + '</td><td>' + usdTxt(rc.candidate.totalUsd) + '</td>' +
+            '<td>' + usdTxt(rc.baseline.costPerSuccessUsd) + '</td><td>' + usdTxt(rc.candidate.costPerSuccessUsd) + '</td>' +
+            '<td class="' + (rc.costPerSuccessDeltaPct > 0 ? 'cost-up' : rc.costPerSuccessDeltaPct < 0 ? 'cost-down' : 'delta-flat') + '">' + pctDeltaTxt(rc.costPerSuccessDeltaPct) + '</td>' +
+            '<td>' + (rc.costDeltaUsd == null ? '—' : (rc.costDeltaUsd > 0 ? '+' : '') + usdTxt(rc.costDeltaUsd)) + '</td></tr>';
+        });
+        h += '</tbody></table></div></div>';
+      });
+      h += '</details>';
+    }
+    box.innerHTML = h;
+  }
+  function importBudgetSuite(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var suite = JSON.parse(reader.result);
+        if (!RO.fleetGate.validateSuite(suite).ok) throw new Error('bad');
+        runBudgetSuite(suite);
+      } catch (e) { toast(t('t.budgetBadSuite'), true); }
+    };
+    reader.readAsText(file);
+  }
+  function exportBudgetReport() {
+    if (!state.budgetReport) { toast(t('t.budgetEmpty'), true); return; }
+    if (!proFeature('regression')) { toast(t('t.budgetExportLocked'), true); return; }
+    if (RO.track) RO.track('export', 'app');
+    download('budget-gate-' + state.budgetReport.suiteId + '.json', JSON.stringify(state.budgetReport, null, 2), 'application/json');
+    toast(t('t.budgetExported'));
+  }
+
   // ---------- 阶段 0：机队发布门禁 ----------
   function runFleetSuite(suite) {
     try {
@@ -1152,10 +1316,11 @@
       '<div class="pipeline-stat"><b>' + s.robots + '</b><span>' + t('t.fleetRobots') + '</span></div>' +
       '<div class="pipeline-stat"><b>' + s.runs + '</b><span>' + t('t.fleetRuns') + '</span></div>' +
       '<div class="pipeline-stat ' + (s.evidenceSufficient ? 'good' : 'warn') + '"><b>' + (s.evidenceSufficient ? 'YES' : 'NO') + '</b><span>' + t('t.fleetEvidence') + '</span></div>' +
+      costTiles(s.cost) +
       '<div class="pipeline-stat"><b>' + r.ci.exitCode + '</b><span>' + t('t.fleetCiExit') + '</span></div></div>';
     if (r.reasons.length) {
       h += '<div class="pipeline-warnings">' + r.reasons.slice(0, 10).map(function (x) {
-        return '<div>· ' + esc(x.taskId) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>';
+        return '<div>· ' + esc(x.taskId || (lang === 'zh' ? '套件' : 'suite')) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>';
       }).join('') + '</div>';
     }
     h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (lang === 'zh' ? '任务' : 'Task') + '</th><th>' + (lang === 'zh' ? '机器人' : 'Robots') + '</th><th>' + t('t.colBase') + '</th><th>' + t('t.colCand') + '</th><th>Δ pp · 95% CI</th><th>' + t('t.fleetEffect') + '</th><th>' + (lang === 'zh' ? '状态' : 'State') + '</th></tr></thead><tbody>';
@@ -1230,10 +1395,11 @@
       '<div class="pipeline-stat"><b>' + s.stations + '</b><span>' + t('t.changeoverStations') + '</span></div>' +
       '<div class="pipeline-stat"><b>' + s.steps + '</b><span>' + t('t.changeoverSteps') + '</span></div>' +
       '<div class="pipeline-stat ' + (s.evidenceSufficient ? 'good' : 'warn') + '"><b>' + (s.evidenceSufficient ? 'YES' : 'NO') + '</b><span>' + t('t.fleetEvidence') + '</span></div>' +
+      costTiles(s.cost) +
       '<div class="pipeline-stat"><b>' + r.ci.exitCode + '</b><span>' + t('t.fleetCiExit') + '</span></div></div>';
     if (r.reasons.length) {
       h += '<div class="pipeline-warnings">' + r.reasons.slice(0, 10).map(function (x) {
-        return '<div>· ' + esc(x.taskId) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>';
+        return '<div>· ' + esc(x.taskId || (lang === 'zh' ? '套件' : 'suite')) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>';
       }).join('') + '</div>';
     }
     h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (lang === 'zh' ? '工艺步骤' : 'Step') + '</th><th>' + (lang === 'zh' ? '工位' : 'Stations') + '</th><th>' + t('t.colBase') + '</th><th>' + t('t.colCand') + '</th><th>Δ pp · 95% CI</th><th>' + t('t.changeoverFP') + '</th><th>' + t('t.fleetEffect') + '</th><th>' + (lang === 'zh' ? '状态' : 'State') + '</th></tr></thead><tbody>';
@@ -1754,6 +1920,10 @@
     $('btnImportIntegrity').onclick = function () { $('integrityFile').click(); };
     $('integrityFile').onchange = function (e) { if (e.target.files.length) importIntegritySubmission(e.target.files[0]); };
     $('btnExportIntegrity').onclick = exportIntegrityReport;
+    $('btnBudgetDemo').onclick = function () { runBudgetSuite(RO.fleetGate.budgetDemo()); };
+    $('btnImportBudget').onclick = function () { $('budgetFile').click(); };
+    $('budgetFile').onchange = function (e) { if (e.target.files.length) importBudgetSuite(e.target.files[0]); };
+    $('btnExportBudget').onclick = exportBudgetReport;
     $('btnBuildRecovery').onclick = buildRecoveryPack;
     $('btnImportLabels').onclick = function () { $('recoveryLabelsFile').click(); };
     $('recoveryLabelsFile').onchange = function (e) { if (e.target.files.length) importRecoveryLabels(e.target.files[0]); };
@@ -1779,7 +1949,7 @@
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();
     // 首页/落地页 CTA 使用 #fleetSection / #changeoverSection；等待演示渲染完成后显式定位，避免浏览器锚点被动态布局覆盖。
-    if (location.hash === '#fleetSection' || location.hash === '#changeoverSection' || location.hash === '#evalAuditSection' || location.hash === '#integritySection') {
+    if (location.hash === '#fleetSection' || location.hash === '#changeoverSection' || location.hash === '#evalAuditSection' || location.hash === '#integritySection' || location.hash === '#budgetSection') {
       requestAnimationFrame(function () {
         var target = $(location.hash.slice(1));
         if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'auto', block: 'start' });

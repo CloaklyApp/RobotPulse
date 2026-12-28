@@ -37,6 +37,11 @@
     "maxDurationRegression": 0.1,
     "blockOnNewCriticalFailure": true
   },
+  "budget": {
+    "maxUsd": 8,
+    "maxRobotMinutes": 4,
+    "maxCostPerSuccessDelta": 0.1
+  },
   "steps": [
     {
       "id": "locate-part",
@@ -58,35 +63,45 @@
               "durationMs": 2300,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0383,
+              "costUsd": 0.1149
             },
             {
               "success": true,
               "durationMs": 2350,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0392,
+              "costUsd": 0.1176
             },
             {
               "success": true,
               "durationMs": 2280,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.038,
+              "costUsd": 0.114
             },
             {
               "success": true,
               "durationMs": 2320,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0387,
+              "costUsd": 0.1161
             },
             {
               "success": true,
               "durationMs": 2310,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0385,
+              "costUsd": 0.1155
             }
           ],
           "candidate": [
@@ -95,35 +110,45 @@
               "durationMs": 2180,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0363,
+              "costUsd": 0.1089
             },
             {
               "success": true,
               "durationMs": 2200,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0367,
+              "costUsd": 0.1101
             },
             {
               "success": true,
               "durationMs": 2150,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0358,
+              "costUsd": 0.1074
             },
             {
               "success": true,
               "durationMs": 2190,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0365,
+              "costUsd": 0.1095
             },
             {
               "success": true,
               "durationMs": 2170,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0362,
+              "costUsd": 0.1086
             }
           ]
         },
@@ -136,35 +161,45 @@
               "durationMs": 2360,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0393,
+              "costUsd": 0.1179
             },
             {
               "success": true,
               "durationMs": 2310,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0385,
+              "costUsd": 0.1155
             },
             {
               "success": true,
               "durationMs": 2340,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.039,
+              "costUsd": 0.117
             },
             {
               "success": true,
               "durationMs": 2300,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0383,
+              "costUsd": 0.1149
             },
             {
               "success": true,
               "durationMs": 2330,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0388,
+              "costUsd": 0.1164
             }
           ],
           "candidate": [
@@ -173,35 +208,45 @@
               "durationMs": 2210,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0368,
+              "costUsd": 0.1104
             },
             {
               "success": true,
               "durationMs": 2190,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0365,
+              "costUsd": 0.1095
             },
             {
               "success": true,
               "durationMs": 2230,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0372,
+              "costUsd": 0.1116
             },
             {
               "success": true,
               "durationMs": 2180,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0363,
+              "costUsd": 0.1089
             },
             {
               "success": true,
               "durationMs": 2200,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0367,
+              "costUsd": 0.1101
             }
           ]
         },
@@ -214,35 +259,45 @@
               "durationMs": 2400,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.04,
+              "costUsd": 0.12
             },
             {
               "success": true,
               "durationMs": 2420,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0403,
+              "costUsd": 0.1209
             },
             {
               "success": true,
               "durationMs": 2380,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0397,
+              "costUsd": 0.1191
             },
             {
               "success": true,
               "durationMs": 2410,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0402,
+              "costUsd": 0.1206
             },
             {
               "success": false,
               "durationMs": 2600,
               "retries": 0,
               "interventions": 1,
-              "failureType": "alignment_timeout"
+              "failureType": "alignment_timeout",
+              "robotMinutes": 0.0433,
+              "costUsd": 0.1299
             }
           ],
           "candidate": [
@@ -251,35 +306,45 @@
               "durationMs": 2260,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0377,
+              "costUsd": 0.1131
             },
             {
               "success": true,
               "durationMs": 2240,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0373,
+              "costUsd": 0.1119
             },
             {
               "success": true,
               "durationMs": 2280,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.038,
+              "costUsd": 0.114
             },
             {
               "success": true,
               "durationMs": 2230,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0372,
+              "costUsd": 0.1116
             },
             {
               "success": true,
               "durationMs": 2250,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0375,
+              "costUsd": 0.1125
             }
           ]
         }
@@ -305,35 +370,45 @@
               "durationMs": 5200,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0867,
+              "costUsd": 0.2601
             },
             {
               "success": true,
               "durationMs": 5150,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0858,
+              "costUsd": 0.2574
             },
             {
               "success": true,
               "durationMs": 5250,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0875,
+              "costUsd": 0.2625
             },
             {
               "success": true,
               "durationMs": 5180,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0863,
+              "costUsd": 0.2589
             },
             {
               "success": true,
               "durationMs": 5220,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.087,
+              "costUsd": 0.261
             }
           ],
           "candidate": [
@@ -342,35 +417,45 @@
               "durationMs": 4720,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0787,
+              "costUsd": 0.2361
             },
             {
               "success": true,
               "durationMs": 4680,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.078,
+              "costUsd": 0.234
             },
             {
               "success": true,
               "durationMs": 4750,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0792,
+              "costUsd": 0.2376
             },
             {
               "success": true,
               "durationMs": 4700,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0783,
+              "costUsd": 0.2349
             },
             {
               "success": true,
               "durationMs": 4730,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0788,
+              "costUsd": 0.2364
             }
           ]
         },
@@ -383,35 +468,45 @@
               "durationMs": 5300,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0883,
+              "costUsd": 0.2649
             },
             {
               "success": true,
               "durationMs": 5260,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0877,
+              "costUsd": 0.2631
             },
             {
               "success": true,
               "durationMs": 5280,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.088,
+              "costUsd": 0.264
             },
             {
               "success": true,
               "durationMs": 5240,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0873,
+              "costUsd": 0.2619
             },
             {
               "success": true,
               "durationMs": 5270,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0878,
+              "costUsd": 0.2634
             }
           ],
           "candidate": [
@@ -420,35 +515,45 @@
               "durationMs": 4800,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.08,
+              "costUsd": 0.24
             },
             {
               "success": true,
               "durationMs": 4760,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0793,
+              "costUsd": 0.2379
             },
             {
               "success": true,
               "durationMs": 4790,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0798,
+              "costUsd": 0.2394
             },
             {
               "success": true,
               "durationMs": 4740,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.079,
+              "costUsd": 0.237
             },
             {
               "success": true,
               "durationMs": 4770,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0795,
+              "costUsd": 0.2385
             }
           ]
         },
@@ -461,35 +566,45 @@
               "durationMs": 5350,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0892,
+              "costUsd": 0.2676
             },
             {
               "success": true,
               "durationMs": 5320,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0887,
+              "costUsd": 0.2661
             },
             {
               "success": true,
               "durationMs": 5380,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0897,
+              "costUsd": 0.2691
             },
             {
               "success": true,
               "durationMs": 5300,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0883,
+              "costUsd": 0.2649
             },
             {
               "success": true,
               "durationMs": 5340,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.089,
+              "costUsd": 0.267
             }
           ],
           "candidate": [
@@ -498,35 +613,45 @@
               "durationMs": 4840,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0807,
+              "costUsd": 0.2421
             },
             {
               "success": true,
               "durationMs": 4980,
               "retries": 1,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.083,
+              "costUsd": 0.249
             },
             {
               "success": true,
               "durationMs": 4810,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0802,
+              "costUsd": 0.2406
             },
             {
               "success": true,
               "durationMs": 4790,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0798,
+              "costUsd": 0.2394
             },
             {
               "success": true,
               "durationMs": 4820,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0803,
+              "costUsd": 0.2409
             }
           ]
         }
@@ -552,35 +677,45 @@
               "durationMs": 1800,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.03,
+              "costUsd": 0.09
             },
             {
               "success": true,
               "durationMs": 1820,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0303,
+              "costUsd": 0.0909
             },
             {
               "success": true,
               "durationMs": 1790,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0298,
+              "costUsd": 0.0894
             },
             {
               "success": true,
               "durationMs": 1810,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0302,
+              "costUsd": 0.0906
             },
             {
               "success": true,
               "durationMs": 1830,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0305,
+              "costUsd": 0.0915
             }
           ],
           "candidate": [
@@ -589,35 +724,45 @@
               "durationMs": 1660,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0277,
+              "costUsd": 0.0831
             },
             {
               "success": true,
               "durationMs": 1680,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.028,
+              "costUsd": 0.084
             },
             {
               "success": true,
               "durationMs": 1650,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0275,
+              "costUsd": 0.0825
             },
             {
               "success": true,
               "durationMs": 1670,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0278,
+              "costUsd": 0.0834
             },
             {
               "success": true,
               "durationMs": 1690,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0282,
+              "costUsd": 0.0846
             }
           ]
         },
@@ -630,35 +775,45 @@
               "durationMs": 1850,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0308,
+              "costUsd": 0.0924
             },
             {
               "success": true,
               "durationMs": 1830,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0305,
+              "costUsd": 0.0915
             },
             {
               "success": true,
               "durationMs": 1860,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.031,
+              "costUsd": 0.093
             },
             {
               "success": true,
               "durationMs": 1840,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0307,
+              "costUsd": 0.0921
             },
             {
               "success": true,
               "durationMs": 1820,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0303,
+              "costUsd": 0.0909
             }
           ],
           "candidate": [
@@ -667,35 +822,45 @@
               "durationMs": 1700,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0283,
+              "costUsd": 0.0849
             },
             {
               "success": true,
               "durationMs": 1710,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0285,
+              "costUsd": 0.0855
             },
             {
               "success": false,
               "durationMs": 2100,
               "retries": 2,
               "interventions": 1,
-              "failureType": "step_skipped"
+              "failureType": "step_skipped",
+              "robotMinutes": 0.035,
+              "costUsd": 0.105
             },
             {
               "success": true,
               "durationMs": 1690,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0282,
+              "costUsd": 0.0846
             },
             {
               "success": true,
               "durationMs": 1720,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0287,
+              "costUsd": 0.0861
             }
           ]
         },
@@ -708,35 +873,45 @@
               "durationMs": 1880,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0313,
+              "costUsd": 0.0939
             },
             {
               "success": true,
               "durationMs": 1860,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.031,
+              "costUsd": 0.093
             },
             {
               "success": true,
               "durationMs": 1890,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0315,
+              "costUsd": 0.0945
             },
             {
               "success": true,
               "durationMs": 1870,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0312,
+              "costUsd": 0.0936
             },
             {
               "success": true,
               "durationMs": 1850,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0308,
+              "costUsd": 0.0924
             }
           ],
           "candidate": [
@@ -745,35 +920,45 @@
               "durationMs": 1730,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0288,
+              "costUsd": 0.0864
             },
             {
               "success": true,
               "durationMs": 1710,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0285,
+              "costUsd": 0.0855
             },
             {
               "success": true,
               "durationMs": 1740,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.029,
+              "costUsd": 0.087
             },
             {
               "success": true,
               "durationMs": 1720,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0287,
+              "costUsd": 0.0861
             },
             {
               "success": true,
               "durationMs": 1700,
               "retries": 0,
               "interventions": 0,
-              "failureType": null
+              "failureType": null,
+              "robotMinutes": 0.0283,
+              "costUsd": 0.0849
             }
           ]
         }

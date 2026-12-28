@@ -95,6 +95,7 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .diff-score b{display:block;font-size:24px;font-weight:750;line-height:1.1}
 .diff-score span{font-size:11px;color:var(--dim)}
 .delta-up{color:var(--teal)!important}.delta-down{color:var(--red)!important}.delta-flat{color:var(--dim)!important}
+.cost-up{color:var(--red)!important}.cost-down{color:var(--teal)!important}
 .diff-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .diff-table th{text-align:left;font-weight:600;color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .diff-table td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--muted)}
@@ -262,7 +263,7 @@ html[lang="zh-CN"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang S
 .adapter-select select{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit}
 .adapter-ready{padding:13px 15px;border:1px solid var(--teal-d);border-radius:9px;background:var(--teal-dim);color:var(--muted);font-size:12px}
 .adapter-ready b{color:var(--teal);font-size:18px}.adapter-ready small{display:block;margin-top:5px;color:var(--dim);font-family:ui-monospace,monospace}
-#fleetSection,#changeoverSection,#evalAuditSection,#integritySection{scroll-margin-top:84px}
+#fleetSection,#changeoverSection,#evalAuditSection,#integritySection,#budgetSection{scroll-margin-top:84px}
 
 @media(max-width:900px){
   .episodes-grid{grid-template-columns:1fr}

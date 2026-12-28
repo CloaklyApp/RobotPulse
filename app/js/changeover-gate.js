@@ -61,6 +61,8 @@
     if (!suite.manifest || !validManifest(suite.manifest.baseline) || !validManifest(suite.manifest.candidate)) {
       return { ok: false, error: 'invalid_skill_manifest' };
     }
+    var bv = fg().validateBudget(suite.budget);
+    if (!bv.ok) return bv;
     var ids = {};
     for (var i = 0; i < suite.steps.length; i++) {
       var step = suite.steps[i];
@@ -71,6 +73,16 @@
       var strata = strataList(step);
       if (!strata.length || !strata.some(function (s) { return runsOf(s.baseline).length && runsOf(s.candidate).length; })) {
         return { ok: false, error: 'invalid_or_empty_step_strata', stepId: step.id };
+      }
+      var sides = ['baseline', 'candidate'];
+      for (var j = 0; j < strata.length; j++) {
+        for (var k = 0; k < sides.length; k++) {
+          var runs = runsOf(strata[j] && strata[j][sides[k]]);
+          for (var m = 0; m < runs.length; m++) {
+            var bad = fg().validateRunCost(runs[m]);
+            if (bad) return { ok: false, error: 'invalid_run_cost', stepId: step.id, field: bad };
+          }
+        }
       }
     }
     return { ok: true, stepCount: suite.steps.length };
@@ -92,6 +104,7 @@
       manifest: suite.manifest,
       manifestFields: MANIFEST_FIELDS,
       policy: suite.policy || {},
+      budget: suite.budget,
       tasks: suite.steps.map(function (step) {
         return {
           id: step.id,
@@ -204,6 +217,7 @@
       exitCode: report.verdict === 'BLOCK' ? 1 : (report.verdict === 'REVIEW' ? 2 : 0),
       evidenceSufficient: report.summary.evidenceSufficient,
       firstPass: report.summary.firstPass,
+      cost: fg().costCIContract(report),
       blockingReasons: report.reasons.filter(function (r) { return r.severity === 'block'; }),
       reviewReasons: report.reasons.filter(function (r) { return r.severity === 'review'; }),
       stepVerdicts: report.tasks.map(function (t) {
@@ -223,12 +237,16 @@
   // step starts skipping a check -> BLOCK.
   function demo() {
     function run(ok, durationMs, retries, failureType, interventions) {
+      // Illustrative cell cost: $3 per station-minute (robot time = duration).
+      var minutes = round(durationMs / 60000, 4);
       return {
         success: ok,
         durationMs: durationMs,
         retries: retries || 0,
         interventions: interventions || 0,
-        failureType: ok ? null : (failureType || 'unspecified')
+        failureType: ok ? null : (failureType || 'unspecified'),
+        robotMinutes: minutes,
+        costUsd: round(minutes * 3, 4)
       };
     }
     function make(baseRuns, candRuns) {
@@ -362,6 +380,11 @@
         maxInterventionIncrease: 0.05,
         maxDurationRegression: 0.10,
         blockOnNewCriticalFailure: true
+      },
+      budget: {
+        maxUsd: 8,
+        maxRobotMinutes: 4,
+        maxCostPerSuccessDelta: 0.10
       },
       steps: [locate, insert, torque]
     };
