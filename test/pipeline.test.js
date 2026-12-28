@@ -9,6 +9,7 @@ require(path.join(root, 'app/js/regression.js'));
 require(path.join(root, 'app/js/fleet-gate.js'));
 require(path.join(root, 'app/js/changeover-gate.js'));
 require(path.join(root, 'app/js/eval-audit.js'));
+require(path.join(root, 'app/js/release-integrity.js'));
 require(path.join(root, 'app/js/adapters.js'));
 const RO = globalThis.RO;
 
@@ -369,4 +370,213 @@ test('eval audit: invalid schema, duplicate ids and bad timestamps are rejected'
   const badTime = RO.evalAudit.demo(); badTime.embodiments[0].episodes[0].startedAt = 'not-a-date';
   assert.equal(RO.evalAudit.validateSubmission(badTime).error, 'invalid_episode_time');
   assert.throws(() => RO.evalAudit.evaluate({ schema: 'wrong' }), /invalid_eval_audit_schema/);
+});
+
+
+// ---------- release integrity: regression ledger + selection-adjusted gate ----------
+
+function cleanIntegritySubmission() {
+  const sub = RO.releaseIntegrity.demo();
+  sub.ledgerResults = sub.ledger.cases.map((c) => ({ caseId: c.caseId, ran: true, passed: true, taskId: c.taskId, robotId: c.robotId, evidenceHash: 'sha256:rerun-' + c.caseId }));
+  sub.search = {
+    candidatesEvaluated: 1,
+    selectedBy: 'human',
+    alpha: 0.05,
+    searchTaskIds: ['pick-cube', 'handover', 'tray-sort'],
+    trainTaskIds: [],
+    holdoutTaskIds: ['shelf-reach', 'drawer-open'],
+    holdoutUsage: { 'shelf-reach': 1, 'drawer-open': 0 }
+  };
+  sub.tasks = [
+    { id: 'pick-cube', split: 'search', required: true, weight: 3, pairedDeltasPp: [1.2, 0.8, 1.6, 1.0] },
+    { id: 'handover', split: 'search', required: true, weight: 2, pairedDeltasPp: [0.6, 1.0, 0.4, 0.8] },
+    { id: 'tray-sort', split: 'search', required: true, weight: 2, pairedDeltasPp: [-0.5, 0.2, -0.8] },
+    { id: 'shelf-reach', split: 'holdout', required: true, weight: 2, pairedDeltasPp: [0.4, -0.2, 0.6, 0.1] },
+    { id: 'drawer-open', split: 'holdout', required: false, weight: 1, pairedDeltasPp: [-0.3, 0.2, -0.6, 0.1] }
+  ];
+  return sub;
+}
+
+test('release integrity: exact two-sided Student t critical values', () => {
+  const t = RO.releaseIntegrity.tCritical;
+  assert.ok(Math.abs(t(0.05, 1) - 12.7062) < 0.002);
+  assert.ok(Math.abs(t(0.05, 2) - 4.3027) < 0.002);
+  assert.ok(Math.abs(t(0.05, 3) - 3.1824) < 0.002);
+  assert.ok(Math.abs(t(0.05, 10) - 2.2281) < 0.002);
+  assert.ok(Math.abs(t(0.05, 30) - 2.0423) < 0.002);
+  assert.ok(Math.abs(t(0.01, 5) - 4.0321) < 0.002);
+  assert.ok(Math.abs(t(0.05 / 12, 2) - 15.4435) < 0.01);
+  assert.ok(t(0.05 / 12, 3) > t(0.05, 3) * 2);
+});
+
+test('release integrity: demo blocks on a reopened ledger case, contaminated holdout and holdout collapse', () => {
+  const sub = RO.releaseIntegrity.demo();
+  assert.equal(RO.releaseIntegrity.validateSubmission(sub).ok, true);
+  const report = RO.releaseIntegrity.evaluate(sub);
+  assert.equal(report.schema, 'robotpulse.release-integrity-report.v1');
+  assert.equal(report.verdict, 'BLOCK');
+  assert.equal(report.ci.schema, 'robotpulse.release-integrity-result.v1');
+  assert.equal(report.ci.exitCode, 1);
+  assert.equal(report.summary.evidenceSufficient, false);
+
+  const s = report.summary;
+  assert.equal(s.ledgerCases, 5);
+  assert.equal(s.ledgerCovered, 4);
+  assert.equal(s.ledgerReopened, 1);
+  assert.equal(s.ledgerMissing, 1);
+  assert.equal(s.ledgerCoveragePct, 80);
+  assert.equal(s.candidatesEvaluated, 12);
+  assert.equal(s.alpha, 0.05);
+  assert.equal(s.adjustedAlpha, 0.004167);
+  assert.equal(s.correction, 'bonferroni');
+  assert.equal(s.searchWeightedDeltaPp, 0.893);
+  assert.equal(s.holdoutWeightedDeltaPp, -4.417);
+  assert.equal(s.generalizationGapPp, 5.31);
+  assert.deepEqual(s.contaminatedTasks, ['drawer-open']);
+  assert.deepEqual(s.holdoutOverused, [{ taskId: 'shelf-reach', uses: 4, maxHoldoutReuse: 3 }]);
+  assert.equal(s.blockingReasons, 4);
+  assert.equal(s.reviewReasons, 4);
+
+  const codes = (sev) => report.reasons.filter((r) => r.severity === sev).map((r) => r.code).sort();
+  assert.deepEqual(codes('block'), ['historical_regression_reopened', 'holdout_contaminated', 'holdout_divergence', 'success_regression_confirmed']);
+  assert.deepEqual(codes('review'), ['holdout_overused', 'ledger_case_missing', 'regression_not_confirmed_after_adjustment', 'regression_not_confirmed_after_adjustment']);
+  assert.deepEqual(report.ci.ledgerReopened, ['lg-004']);
+  assert.deepEqual(report.ci.ledgerMissing, ['lg-005']);
+
+  const tray = report.tasks.find((x) => x.id === 'tray-sort');
+  assert.equal(tray.required, true);
+  assert.equal(tray.naive.confirmed, true);
+  assert.equal(tray.adjusted.confirmed, false);
+  assert.equal(tray.naiveVerdict, 'BLOCK');
+  assert.equal(tray.verdict, 'REVIEW');
+  assert.ok(tray.adjusted.tCritical > tray.naive.tCritical * 3);
+  assert.ok(tray.naive.ci95Pp.high < 0 && tray.adjusted.ci95Pp.high > 0);
+  assert.ok(tray.reasons.some((r) => r.code === 'regression_not_confirmed_after_adjustment'));
+
+  const shelf = report.tasks.find((x) => x.id === 'shelf-reach');
+  assert.equal(shelf.verdict, 'BLOCK');
+  assert.equal(shelf.adjusted.confirmed, true);
+  assert.equal(report.tasks.find((x) => x.id === 'pick-cube').verdict, 'PASS');
+  assert.equal(report.ledger.cases.find((c) => c.caseId === 'lg-005').outcome, 'missing');
+  assert.equal(report.ledger.cases.find((c) => c.caseId === 'lg-004').outcome, 'reopened');
+});
+
+test('release integrity: the same data without a search (K=1) keeps the tray-sort regression blocking', () => {
+  const sub = RO.releaseIntegrity.demo();
+  sub.search.candidatesEvaluated = 1;
+  sub.search.selectedBy = 'human';
+  const report = RO.releaseIntegrity.evaluate(sub);
+  const s = report.summary;
+  assert.equal(s.candidatesEvaluated, 1);
+  assert.equal(s.adjustedAlpha, 0.05);
+  const tray = report.tasks.find((x) => x.id === 'tray-sort');
+  assert.equal(tray.naiveVerdict, 'BLOCK');
+  assert.equal(tray.verdict, 'BLOCK');
+  assert.equal(tray.adjusted.confirmed, true);
+  assert.ok(tray.reasons.some((r) => r.code === 'success_regression_confirmed' && r.severity === 'block'));
+  assert.ok(report.ci.taskVerdicts.find((t) => t.id === 'tray-sort').reasons.includes('success_regression_confirmed'));
+});
+
+test('release integrity: correction off flags unadjusted_for_search and blocks on the naive interval', () => {
+  const sub = RO.releaseIntegrity.demo();
+  sub.policy = Object.assign({}, RO.releaseIntegrity.DEFAULT_POLICY, { correction: 'none' });
+  const report = RO.releaseIntegrity.evaluate(sub);
+  assert.ok(report.reasons.some((r) => r.code === 'unadjusted_for_search' && r.severity === 'review'));
+  assert.equal(report.summary.adjustedAlpha, 0.05);
+  const tray = report.tasks.find((x) => x.id === 'tray-sort');
+  assert.equal(tray.verdict, 'BLOCK');
+  assert.equal(tray.adjusted.correctionApplied, false);
+});
+
+test('release integrity: clean submission passes with exit code 0', () => {
+  const report = RO.releaseIntegrity.evaluate(cleanIntegritySubmission());
+  assert.equal(report.verdict, 'PASS');
+  assert.equal(report.ci.exitCode, 0);
+  assert.equal(report.summary.evidenceSufficient, true);
+  assert.equal(report.summary.ledgerCoveragePct, 100);
+  assert.equal(report.summary.adjustedAlpha, 0.05);
+  assert.equal(report.summary.blockingReasons, 0);
+  assert.equal(report.summary.reviewReasons, 0);
+  assert.ok(report.summary.generalizationGapPp < report.policy.maxGeneralizationGapPp);
+  assert.ok(report.tasks.every((t) => t.verdict === 'PASS' && t.naiveVerdict === 'PASS'));
+  assert.deepEqual(report.ci.blockingReasons, []);
+  assert.deepEqual(report.ci.reviewReasons, []);
+});
+
+test('release integrity: ledger mismatch and empty ledger need review, not pass', () => {
+  const mism = cleanIntegritySubmission();
+  mism.ledgerResults[2].taskId = 'handover';
+  const r1 = RO.releaseIntegrity.evaluate(mism);
+  assert.equal(r1.verdict, 'REVIEW');
+  assert.equal(r1.ci.exitCode, 2);
+  assert.ok(r1.reasons.some((r) => r.code === 'ledger_case_mismatch' && r.caseId === 'lg-003'));
+  assert.equal(r1.summary.ledgerCovered, 4);
+  assert.deepEqual(r1.ci.ledgerMissing, ['lg-003']);
+
+  const empty = cleanIntegritySubmission();
+  empty.ledger.cases = [];
+  empty.ledgerResults = [];
+  const r2 = RO.releaseIntegrity.evaluate(empty);
+  assert.equal(r2.verdict, 'REVIEW');
+  assert.ok(r2.reasons.some((r) => r.code === 'ledger_empty'));
+  assert.equal(r2.summary.ledgerCoveragePct, null);
+  assert.equal(r2.summary.evidenceSufficient, false);
+});
+
+test('release integrity: a positive but lagging holdout is divergence review; a leaked search task is contamination block', () => {
+  const lag = cleanIntegritySubmission();
+  lag.tasks = [
+    { id: 'pick-cube', split: 'search', required: true, weight: 3, pairedDeltasPp: [7.0, 7.4, 7.2, 7.6] },
+    { id: 'handover', split: 'search', required: true, weight: 2, pairedDeltasPp: [6.3, 6.5, 6.7, 6.5] },
+    { id: 'tray-sort', split: 'search', required: true, weight: 1, pairedDeltasPp: [0.0, 0.2, -0.1] },
+    { id: 'shelf-reach', split: 'holdout', required: true, weight: 2, pairedDeltasPp: [0.2, 0.0, 0.4, 0.1] },
+    { id: 'drawer-open', split: 'holdout', required: false, weight: 1, pairedDeltasPp: [0.1, 0.2, 0.0, 0.1] }
+  ];
+  const r = RO.releaseIntegrity.evaluate(lag);
+  const div = r.reasons.find((x) => x.code === 'holdout_divergence');
+  assert.ok(div, 'divergence should fire');
+  assert.equal(div.severity, 'review');
+  assert.ok(div.value.gapPp > 5 && div.value.holdoutWeightedDeltaPp > 0);
+  assert.equal(r.verdict, 'REVIEW');
+  assert.equal(r.ci.exitCode, 2);
+  assert.equal(r.summary.evidenceSufficient, true);
+
+  const leak = cleanIntegritySubmission();
+  leak.search.trainTaskIds = ['shelf-reach'];
+  leak.tasks = leak.tasks.map((t) => t.id === 'shelf-reach' ? Object.assign({}, t, { split: undefined }) : t);
+  const r2 = RO.releaseIntegrity.evaluate(leak);
+  assert.ok(r2.reasons.some((x) => x.code === 'holdout_contaminated' && x.severity === 'block'));
+  assert.deepEqual(r2.summary.contaminatedTasks, ['shelf-reach']);
+  assert.equal(r2.verdict, 'BLOCK');
+});
+
+test('release integrity: insufficient robots is evidence review; malformed submissions are rejected', () => {
+  const few = cleanIntegritySubmission();
+  few.tasks.find((t) => t.id === 'tray-sort').pairedDeltasPp = [-0.5, 0.2];
+  const r = RO.releaseIntegrity.evaluate(few);
+  assert.equal(r.verdict, 'REVIEW');
+  assert.ok(r.reasons.some((x) => x.code === 'insufficient_cluster_evidence' && x.taskId === 'tray-sort'));
+  assert.equal(r.summary.evidenceSufficient, false);
+
+  const V = RO.releaseIntegrity.validateSubmission;
+  assert.equal(V({ schema: 'wrong' }).error, 'invalid_release_integrity_schema');
+  const noVer = RO.releaseIntegrity.demo(); noVer.candidate.version = '';
+  assert.equal(V(noVer).error, 'invalid_candidate_manifest');
+  const badLedger = RO.releaseIntegrity.demo(); badLedger.ledger.schema = 'nope';
+  assert.equal(V(badLedger).error, 'invalid_regression_ledger');
+  const dupCase = RO.releaseIntegrity.demo(); dupCase.ledger.cases[1].caseId = dupCase.ledger.cases[0].caseId;
+  assert.equal(V(dupCase).error, 'invalid_or_duplicate_ledger_case_id');
+  const unknown = RO.releaseIntegrity.demo(); unknown.ledgerResults.push({ caseId: 'lg-999', ran: true, passed: true });
+  assert.equal(V(unknown).error, 'unknown_ledger_case');
+  const dupRes = RO.releaseIntegrity.demo(); dupRes.ledgerResults.push(Object.assign({}, dupRes.ledgerResults[0]));
+  assert.equal(V(dupRes).error, 'duplicate_ledger_case_result');
+  const noTasks = RO.releaseIntegrity.demo(); noTasks.tasks = [];
+  assert.equal(V(noTasks).error, 'invalid_or_empty_tasks');
+  const dupTask = RO.releaseIntegrity.demo(); dupTask.tasks[1].id = dupTask.tasks[0].id;
+  assert.equal(V(dupTask).error, 'invalid_or_duplicate_task_id');
+  const badDelta = RO.releaseIntegrity.demo(); badDelta.tasks[0].pairedDeltasPp = [1, 'x'];
+  assert.equal(V(badDelta).error, 'invalid_paired_deltas');
+  const badK = RO.releaseIntegrity.demo(); badK.search.candidatesEvaluated = 0;
+  assert.equal(V(badK).error, 'invalid_candidates_evaluated');
+  assert.throws(() => RO.releaseIntegrity.evaluate({ schema: 'wrong' }), /invalid_release_integrity_schema/);
 });

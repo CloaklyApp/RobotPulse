@@ -122,6 +122,16 @@
       't.evalEpisodes':'episodes','t.evalTaskPack':'Task pack','t.evalHoldout':'holdout','t.evalStrata':'Inspect per-embodiment evidence',
       't.evalSuccess':'Success','t.evalControl':'Control Hz (claim → log)','t.evalLatency':'Latency P50 (claim → log)','t.evalHoldoutCovered':'Holdout covered',
       't.evalRecoveryShort':'Grasp recovery','t.evalCostShort':'Cost / success','t.evalEmbodiment':'Embodiment',
+      // release integrity: regression ledger + selection-adjusted gate
+      't.integrityTitle':'00D · Release integrity · ledger + search-adjusted gate','t.integrityTag':'History guardrail · Bonferroni α/K · holdout hygiene',
+      't.integrityDesc':'Re-run every critical failure frozen in your regression ledger and report what happened; then re-score the candidate as the best of K search trials. A regression confirmed at α that no longer holds at α/K is downgraded to review, a holdout task seen during search or reused too often is flagged, and a search-vs-holdout gap above the threshold blocks. It reads submitted numbers only — it cannot verify that the ledger is complete or that K is the real number of trials.',
+      't.integrityDemo':'Run release integrity demo','t.integrityImport':'Import submission','t.integrityExport':'Export integrity report',
+      't.integrityEmpty':'Run the demo or import a release-integrity submission.','t.integrityDone':'Release integrity check complete','t.integrityExportLocked':'Pro plan to export',
+      't.integrityExported':'Integrity report exported','t.integrityBadSubmission':'Invalid release-integrity submission',
+      't.integrityLedger':'Regression ledger','t.integrityCoverage':'Ledger coverage','t.integrityReopened':'Reopened','t.integrityMissing':'Not re-run',
+      't.integrityTrials':'Search trials K','t.integrityAlpha':'Adjusted α','t.integritySearchDelta':'Search Δ','t.integrityHoldoutDelta':'Holdout Δ','t.integrityGap':'Search − holdout gap',
+      't.integrityTask':'Task','t.integritySplit':'Split','t.integrityRobots':'Robots','t.integrityMean':'Mean Δ','t.integrityNaiveCi':'95% CI (naive)','t.integrityAdjCi':'95% CI (α/K)','t.integrityNaive':'Naive','t.integrityAdjusted':'Adjusted',
+      't.integrityDetails':'Inspect ledger cases & holdout hygiene','t.integrityCase':'Case','t.integrityOutcome':'Outcome','t.integritySourceRelease':'Source release',
       't.recoveryTitle':'01 · Failure → recovery data pack','t.recoveryTag':'Traceable segments, not blind conversion',
       't.recoveryDesc':'Turn rejected episodes into traceable success, failure and recovery candidates. Real logs stay in review until task outcomes are verified; failures never become SFT positives.',
       't.recoveryBuild':'Build recovery pack','t.recoveryLabels':'Import outcome labels','t.recoveryExport':'Export recovery pack',
@@ -241,6 +251,16 @@
       't.evalEpisodes':'次试跑','t.evalTaskPack':'任务包','t.evalHoldout':'隐藏任务','t.evalStrata':'查看逐本体证据',
       't.evalSuccess':'等权成功率','t.evalControl':'控制频率（声称→实测）','t.evalLatency':'延迟 P50（声称→实测）','t.evalHoldoutCovered':'隐藏任务覆盖',
       't.evalRecoveryShort':'抓空恢复','t.evalCostShort':'单位成功成本','t.evalEmbodiment':'本体',
+      // 发布完整性：回归台账 + 搜索校正门禁
+      't.integrityTitle':'00D · 发布完整性 · 回归台账 + 搜索校正','t.integrityTag':'历史护栏 · Bonferroni α/K · 留出集卫生',
+      't.integrityDesc':'把回归台账里冻结的历史 critical failure 全部重跑并报告结果；再按「从 K 个搜索变体里挑出的最优」重新计算显著性：在 α 下确认的退化若在 α/K 下不再显著，降级为复核；隐藏任务若出现在搜索/训练集或被反复使用会被标记；搜索集与留出集的落差超过阈值则阻断。只读取提交的数字——无法核实台账是否完整、也无法核实 K 是否就是真实试验次数。',
+      't.integrityDemo':'运行发布完整性演示','t.integrityImport':'导入提交材料','t.integrityExport':'导出完整性报告',
+      't.integrityEmpty':'运行演示，或导入发布完整性提交材料。','t.integrityDone':'发布完整性检查已完成','t.integrityExportLocked':'需 Pro 方案导出',
+      't.integrityExported':'完整性报告已导出','t.integrityBadSubmission':'提交材料格式无效',
+      't.integrityLedger':'回归台账','t.integrityCoverage':'台账覆盖','t.integrityReopened':'历史回归复发','t.integrityMissing':'未重跑',
+      't.integrityTrials':'搜索试验 K','t.integrityAlpha':'校正 α','t.integritySearchDelta':'搜索集 Δ','t.integrityHoldoutDelta':'留出集 Δ','t.integrityGap':'搜索−留出落差',
+      't.integrityTask':'任务','t.integritySplit':'分组','t.integrityRobots':'机器人数','t.integrityMean':'均值 Δ','t.integrityNaiveCi':'95% CI（未校正）','t.integrityAdjCi':'95% CI（α/K）','t.integrityNaive':'未校正','t.integrityAdjusted':'校正后',
+      't.integrityDetails':'查看台账用例与留出集卫生','t.integrityCase':'用例','t.integrityOutcome':'结果','t.integritySourceRelease':'来源版本',
       't.recoveryTitle':'01 · 失败 → 恢复数据包','t.recoveryTag':'可追溯片段，而不是盲目转换',
       't.recoveryDesc':'把被剔除的 episode 变成可追溯的成功、失败与恢复候选。真实日志在任务结果被验证前只进入复核；失败片段永不成为 SFT 正样本。',
       't.recoveryBuild':'生成恢复数据包','t.recoveryLabels':'导入结果标注','t.recoveryExport':'导出恢复数据包',
@@ -306,6 +326,7 @@
     if (state.fleetReport) renderFleet();
     if (state.changeoverReport) renderChangeover();
     if (state.evalReport) renderEvalAudit();
+    if (state.integrityReport) renderIntegrity();
     if (state.recoveryPack) renderRecovery();
     if (state.regressionReport) renderRegression();
     if (state.adapterResult) renderAdapterResult();
@@ -322,7 +343,7 @@
 
   var state = { ds: null, report: null, engine: null, files: [], shared: false,
     episodes: [], epThreshold: 65,
-    fleetReport: null, changeoverReport: null, evalReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
+    fleetReport: null, changeoverReport: null, evalReport: null, integrityReport: null, recoveryPack: null, recoveryAnnotations: null, regressionReport: null, adapterResult: null };
   var batchResult = null;
   var baselineReport = null;   // 回归对比的基线报告
   var diffResult = null;       // 最近一次对比结果
@@ -405,6 +426,7 @@
     [['btnExportFleet','regression','t.fleetExportLocked'],
      ['btnExportChangeover','regression','t.changeoverExportLocked'],
      ['btnExportEval','regression','t.evalExportLocked'],
+     ['btnExportIntegrity','regression','t.integrityExportLocked'],
      ['btnExportRecovery','recovery','t.recoveryExportLocked'],
      ['btnExportRegression','regression','t.regressionExportLocked'],
      ['btnExportAdapter','adapters','t.adapterLocked']].forEach(function (row) {
@@ -1360,6 +1382,104 @@
     toast(t('t.evalExported'));
   }
 
+  // ---------- 场景模板：发布完整性（历史回归台账 + 搜索校正门禁） ----------
+  function runIntegrity(sub) {
+    try {
+      state.integrityReport = RO.releaseIntegrity.evaluate(sub);
+      renderIntegrity();
+      var result = $('integrityResult');
+      if (result && result.scrollIntoView) result.scrollIntoView({ behavior: 'auto', block: 'start' });
+      toast(t('t.integrityDone'));
+    } catch (e) { toast(t('t.integrityBadSubmission'), true); }
+  }
+  function renderIntegrity() {
+    var box = $('integrityResult'); if (!box || !state.integrityReport) return;
+    var r = state.integrityReport, s = r.summary;
+    var zh = lang === 'zh';
+    var cls = r.verdict === 'PASS' ? 'pass' : r.verdict === 'BLOCK' ? 'block' : 'review';
+    function pp(v) { return v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + ' pp'; }
+    function ci(c) { return c ? '[' + Number(c.low).toFixed(2) + ', ' + Number(c.high).toFixed(2) + ']' : '—'; }
+    function vcls(v) { return v === 'PASS' ? 'pass' : v === 'BLOCK' ? 'block' : 'review'; }
+    function cap(v) { var x = JSON.stringify(v); return x.length > 220 ? x.slice(0, 217) + '…' : x; }
+    var h = '<div class="regression-hero ' + cls + '"><b>' + r.verdict + '</b><span>' + esc(tx(r.recommendationZh, r.recommendation)) + '</span></div>';
+    h += '<div class="fleet-manifest"><b>' + esc(r.candidate.version) + '</b> · ' + t('t.integrityLedger') + ': ' + esc(r.ledger.ledgerId) +
+      ' · K=' + s.candidatesEvaluated + (s.selectedBy ? ' (' + esc(s.selectedBy) + ')' : '') +
+      ' · α ' + s.alpha + (s.adjustedAlpha !== s.alpha ? ' → α/K ' + s.adjustedAlpha : '') + ' · ' + esc(s.correction) + '</div>';
+    var covCls = s.ledgerReopened > 0 ? 'bad' : (s.ledgerMissing > 0 ? 'warn' : 'good');
+    h += '<div class="pipeline-summary">' +
+      '<div class="pipeline-stat ' + covCls + '"><b>' + s.ledgerCovered + '/' + s.ledgerCases + '</b><span>' + t('t.integrityCoverage') + (s.ledgerCoveragePct == null ? '' : ' · ' + s.ledgerCoveragePct.toFixed(0) + '%') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.ledgerReopened > 0 ? 'bad' : 'good') + '"><b>' + s.ledgerReopened + '</b><span>' + t('t.integrityReopened') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.ledgerMissing > 0 ? 'warn' : 'good') + '"><b>' + s.ledgerMissing + '</b><span>' + t('t.integrityMissing') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.candidatesEvaluated > 1 ? 'warn' : '') + '"><b>' + s.candidatesEvaluated + '</b><span>' + t('t.integrityTrials') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.searchWeightedDeltaPp != null && s.searchWeightedDeltaPp < 0 ? 'bad' : 'good') + '"><b>' + pp(s.searchWeightedDeltaPp) + '</b><span>' + t('t.integritySearchDelta') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.holdoutWeightedDeltaPp != null && s.holdoutWeightedDeltaPp < 0 ? 'bad' : 'good') + '"><b>' + pp(s.holdoutWeightedDeltaPp) + '</b><span>' + t('t.integrityHoldoutDelta') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.generalizationGapPp != null && s.generalizationGapPp > r.policy.maxGeneralizationGapPp ? 'bad' : 'good') + '"><b>' + (s.generalizationGapPp == null ? '—' : Number(s.generalizationGapPp).toFixed(2) + ' pp') + '</b><span>' + t('t.integrityGap') + '</span></div>' +
+      '<div class="pipeline-stat ' + (s.evidenceSufficient ? 'good' : 'warn') + '"><b>' + (s.evidenceSufficient ? 'YES' : 'NO') + '</b><span>' + t('t.fleetEvidence') + '</span></div>' +
+      '<div class="pipeline-stat"><b>' + r.ci.exitCode + '</b><span>' + t('t.fleetCiExit') + '</span></div></div>';
+    var blocks = r.reasons.filter(function (x) { return x.severity === 'block'; });
+    var reviews = r.reasons.filter(function (x) { return x.severity === 'review'; });
+    if (r.reasons.length) {
+      h += '<div class="pipeline-warnings">' + blocks.concat(reviews).slice(0, 14).map(function (x) {
+        var tag = x.severity === 'block' ? (zh ? '阻断' : 'BLOCK') : (zh ? '复核' : 'REVIEW');
+        var who = x.taskId || x.caseId || (x.value && x.value.caseId) || '';
+        return '<div>· [' + tag + '] ' + (who ? esc(who) + ' · ' : '') + esc(x.code) +
+          (x.value != null ? ' · ' + esc(cap(x.value)) : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + t('t.integrityTask') + '</th><th>' + t('t.integritySplit') + '</th><th>' + t('t.integrityRobots') + '</th><th>' + t('t.integrityMean') + '</th><th>' + t('t.integrityNaiveCi') + '</th><th>' + t('t.integrityAdjCi') + '</th><th>' + t('t.integrityNaive') + '</th><th>' + t('t.integrityAdjusted') + '</th></tr></thead><tbody>';
+    r.tasks.forEach(function (x) {
+      var splitLbl = x.split === 'holdout' ? (zh ? '留出' : 'holdout') : (x.split === 'search' ? (zh ? '搜索' : 'search') : (zh ? '泛化' : 'generalize'));
+      h += '<tr><td>' + esc(x.name || x.id) + '<small>' + esc(x.id) + (x.required ? ' · required' : '') + '</small></td>' +
+        '<td>' + splitLbl + '</td>' +
+        '<td>' + x.robots + '</td>' +
+        '<td>' + pp(x.meanDeltaPp) + '</td>' +
+        '<td>' + ci(x.naive.ci95Pp) + '</td>' +
+        '<td>' + ci(x.adjusted.ci95Pp) + '</td>' +
+        '<td><span class="gate-state ' + vcls(x.naiveVerdict) + '">' + x.naiveVerdict + '</span></td>' +
+        '<td><span class="gate-state ' + vcls(x.verdict) + '">' + x.verdict + '</span></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<details class="fleet-details"><summary>' + t('t.integrityDetails') + '</summary>';
+    h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + t('t.integrityCase') + '</th><th>' + t('t.integrityTask') + '</th><th>Failure</th><th>Robot</th><th>' + t('t.integritySourceRelease') + '</th><th>' + t('t.integrityOutcome') + '</th></tr></thead><tbody>';
+    r.ledger.cases.forEach(function (c) {
+      var oc = c.outcome === 'passed' ? 'pass' : (c.outcome === 'reopened' ? 'block' : 'review');
+      var ocLbl = c.outcome === 'passed' ? (zh ? '通过' : 'passed') : (c.outcome === 'reopened' ? (zh ? '复发' : 'reopened') : (c.outcome === 'missing' ? (zh ? '未重跑' : 'missing') : (zh ? '任务不符' : 'mismatch')));
+      h += '<tr><td>' + esc(c.caseId) + '</td><td>' + esc(c.taskId) + '</td><td>' + esc(c.failureType) + '</td><td>' + esc(c.robotId || '—') + '</td><td>' + esc(c.sourceRelease || '—') + '</td>' +
+        '<td><span class="gate-state ' + oc + '">' + ocLbl + '</span></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<div class="pipeline-warnings">' +
+      '<div>· ' + t('t.integrityTrials') + ': ' + s.candidatesEvaluated + (s.selectedBy ? ' · ' + esc(s.selectedBy) : '') + ' · α=' + s.alpha + ' → α/K=' + s.adjustedAlpha +
+      ' (' + esc(s.correction) + ')</div>' +
+      '<div>· ' + (zh ? '隐藏任务' : 'holdout') + ': ' + esc(r.search.holdoutTaskIds.join(', ') || '—') +
+      ' · ' + (zh ? '污染' : 'contaminated') + ': ' + esc((s.contaminatedTasks || []).join(', ') || (zh ? '无' : 'none')) +
+      ' · ' + (zh ? '复用超限' : 'overused') + ': ' + esc((s.holdoutOverused || []).map(function (u) { return u.taskId + '×' + u.uses; }).join(', ') || (zh ? '无' : 'none')) + '</div>' +
+      '<div>· ' + t('t.integritySearchDelta') + ' ' + pp(s.searchWeightedDeltaPp) + ' · ' + t('t.integrityHoldoutDelta') + ' ' + pp(s.holdoutWeightedDeltaPp) +
+      ' · ' + t('t.integrityGap') + ' ' + (s.generalizationGapPp == null ? '—' : Number(s.generalizationGapPp).toFixed(2) + ' pp / ' + r.policy.maxGeneralizationGapPp + ' pp') + '</div>' +
+      '</div>';
+    h += '</details>';
+    box.innerHTML = h;
+  }
+  function importIntegritySubmission(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var sub = JSON.parse(reader.result);
+        if (!RO.releaseIntegrity.validateSubmission(sub).ok) throw new Error('bad');
+        runIntegrity(sub);
+      } catch (e) { toast(t('t.integrityBadSubmission'), true); }
+    };
+    reader.readAsText(file);
+  }
+  function exportIntegrityReport() {
+    if (!state.integrityReport) { toast(t('t.integrityEmpty'), true); return; }
+    if (!proFeature('regression')) { toast(t('t.integrityExportLocked'), true); return; }
+    if (RO.track) RO.track('export', 'app');
+    download('release-integrity-' + state.integrityReport.candidate.version + '.json', JSON.stringify(state.integrityReport, null, 2), 'application/json');
+    toast(t('t.integrityExported'));
+  }
+
   // ---------- 阶段 1：失败恢复数据包 ----------
   function buildRecoveryPack() {
     if (!state.ds || !state.episodes.length) { toast(t('t.recoveryEmpty'), true); return; }
@@ -1630,6 +1750,10 @@
     $('btnImportEval').onclick = function () { $('evalFile').click(); };
     $('evalFile').onchange = function (e) { if (e.target.files.length) importEvalSubmission(e.target.files[0]); };
     $('btnExportEval').onclick = exportEvalReport;
+    $('btnIntegrityDemo').onclick = function () { runIntegrity(RO.releaseIntegrity.demo()); };
+    $('btnImportIntegrity').onclick = function () { $('integrityFile').click(); };
+    $('integrityFile').onchange = function (e) { if (e.target.files.length) importIntegritySubmission(e.target.files[0]); };
+    $('btnExportIntegrity').onclick = exportIntegrityReport;
     $('btnBuildRecovery').onclick = buildRecoveryPack;
     $('btnImportLabels').onclick = function () { $('recoveryLabelsFile').click(); };
     $('recoveryLabelsFile').onchange = function (e) { if (e.target.files.length) importRecoveryLabels(e.target.files[0]); };
@@ -1655,7 +1779,7 @@
     // 若从分享链接打开则只读展示，否则载入演示数据
     if (!loadFromHash()) loadDemo();
     // 首页/落地页 CTA 使用 #fleetSection / #changeoverSection；等待演示渲染完成后显式定位，避免浏览器锚点被动态布局覆盖。
-    if (location.hash === '#fleetSection' || location.hash === '#changeoverSection' || location.hash === '#evalAuditSection') {
+    if (location.hash === '#fleetSection' || location.hash === '#changeoverSection' || location.hash === '#evalAuditSection' || location.hash === '#integritySection') {
       requestAnimationFrame(function () {
         var target = $(location.hash.slice(1));
         if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'auto', block: 'start' });

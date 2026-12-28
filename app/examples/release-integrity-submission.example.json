@@ -1,0 +1,201 @@
+{
+  "schema": "robotpulse.release-integrity-submission.v1",
+  "submissionId": "release-integrity-v4.0.0-rc1",
+  "candidate": {
+    "version": "v4.0.0-rc1",
+    "modelHash": "sha256:candidate-v4-demo",
+    "note": "best of 12 optimizer variants; illustrative numbers"
+  },
+  "ledger": {
+    "schema": "robotpulse.regression-ledger.v1",
+    "ledgerId": "ledger-pick-place",
+    "cases": [
+      {
+        "caseId": "lg-001",
+        "taskId": "handover",
+        "failureType": "dropped_object",
+        "robotId": "robot-02",
+        "severity": "critical",
+        "sourceRelease": "v3.0.0-rc2",
+        "firstSeenAt": "2026-12-24T09:10:00Z",
+        "evidenceHash": "sha256:ledger-lg-001"
+      },
+      {
+        "caseId": "lg-002",
+        "taskId": "handover",
+        "failureType": "dropped_object",
+        "robotId": "robot-03",
+        "severity": "critical",
+        "sourceRelease": "v3.0.0-rc2",
+        "firstSeenAt": "2026-12-24T09:10:00Z",
+        "evidenceHash": "sha256:ledger-lg-002"
+      },
+      {
+        "caseId": "lg-003",
+        "taskId": "pick-cube",
+        "failureType": "collision",
+        "robotId": "robot-01",
+        "severity": "critical",
+        "sourceRelease": "v3.1.0",
+        "firstSeenAt": "2026-12-26T11:40:00Z",
+        "evidenceHash": "sha256:ledger-lg-003"
+      },
+      {
+        "caseId": "lg-004",
+        "taskId": "tray-sort",
+        "failureType": "timeout",
+        "robotId": "robot-04",
+        "severity": "critical",
+        "sourceRelease": "v3.1.0",
+        "firstSeenAt": "2026-12-26T11:40:00Z",
+        "evidenceHash": "sha256:ledger-lg-004"
+      },
+      {
+        "caseId": "lg-005",
+        "taskId": "tray-sort",
+        "failureType": "dropped_object",
+        "robotId": "robot-01",
+        "severity": "critical",
+        "sourceRelease": "v3.2.0",
+        "firstSeenAt": "2026-12-27T15:05:00Z",
+        "evidenceHash": "sha256:ledger-lg-005"
+      }
+    ]
+  },
+  "ledgerResults": [
+    {
+      "caseId": "lg-001",
+      "ran": true,
+      "passed": true,
+      "taskId": "handover",
+      "robotId": "robot-02",
+      "evidenceHash": "sha256:rerun-lg-001"
+    },
+    {
+      "caseId": "lg-002",
+      "ran": true,
+      "passed": true,
+      "taskId": "handover",
+      "robotId": "robot-03",
+      "evidenceHash": "sha256:rerun-lg-002"
+    },
+    {
+      "caseId": "lg-003",
+      "ran": true,
+      "passed": true,
+      "taskId": "pick-cube",
+      "robotId": "robot-01",
+      "evidenceHash": "sha256:rerun-lg-003"
+    },
+    {
+      "caseId": "lg-004",
+      "ran": true,
+      "passed": false,
+      "taskId": "tray-sort",
+      "robotId": "robot-04",
+      "failureType": "timeout",
+      "evidenceHash": "sha256:rerun-lg-004"
+    },
+    {
+      "caseId": "lg-005",
+      "ran": false
+    }
+  ],
+  "search": {
+    "candidatesEvaluated": 12,
+    "selectedBy": "optimizer",
+    "alpha": 0.05,
+    "searchTaskIds": [
+      "pick-cube",
+      "handover",
+      "tray-sort"
+    ],
+    "trainTaskIds": [
+      "pick-cube",
+      "handover",
+      "drawer-open"
+    ],
+    "holdoutTaskIds": [
+      "shelf-reach",
+      "drawer-open"
+    ],
+    "holdoutUsage": {
+      "shelf-reach": 4,
+      "drawer-open": 2
+    }
+  },
+  "tasks": [
+    {
+      "id": "pick-cube",
+      "name": "Pick cube",
+      "split": "search",
+      "required": true,
+      "weight": 3,
+      "pairedDeltasPp": [
+        2.6,
+        2,
+        3,
+        2.2
+      ]
+    },
+    {
+      "id": "handover",
+      "name": "Hand over object",
+      "split": "search",
+      "required": true,
+      "weight": 2,
+      "pairedDeltasPp": [
+        1.4,
+        2,
+        1.2,
+        1.6
+      ]
+    },
+    {
+      "id": "tray-sort",
+      "name": "Tray sort",
+      "split": "search",
+      "required": true,
+      "weight": 2,
+      "pairedDeltasPp": [
+        -1.9,
+        -2.7,
+        -1.7
+      ]
+    },
+    {
+      "id": "shelf-reach",
+      "name": "Shelf reach (holdout)",
+      "split": "holdout",
+      "required": true,
+      "weight": 2,
+      "pairedDeltasPp": [
+        -4.8,
+        -6.2,
+        -5.4,
+        -4.6
+      ]
+    },
+    {
+      "id": "drawer-open",
+      "name": "Drawer open (holdout)",
+      "split": "holdout",
+      "required": false,
+      "weight": 1,
+      "pairedDeltasPp": [
+        -3,
+        -2,
+        -3.6,
+        -2.4
+      ]
+    }
+  ],
+  "policy": {
+    "alpha": 0.05,
+    "correction": "bonferroni",
+    "maxSuccessDropPp": 2,
+    "minRobots": 3,
+    "maxHoldoutReuse": 3,
+    "maxGeneralizationGapPp": 5
+  }
+}

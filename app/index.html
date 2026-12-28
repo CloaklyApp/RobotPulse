@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RobotPulse Live Checker — zero-upload robot data health check</title>
-<meta name="description" content="Run a cluster-aware robot fleet release gate, a changeover release gate or an evaluation evidence audit, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
+<meta name="description" content="Run a cluster-aware robot fleet release gate, a changeover release gate, an evaluation evidence audit or a release-integrity ledger + search-adjusted gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
 <link rel="canonical" href="https://robotpulse.ai/app/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -12,12 +12,12 @@
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/app/">
 <meta property="og:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta property="og:description" content="Cluster-aware fleet and changeover release evidence, evaluation evidence audits, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta property="og:description" content="Cluster-aware fleet and changeover release evidence, evaluation evidence audits, regression ledgers with search-adjusted gates, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta name="twitter:description" content="Cluster-aware fleet and changeover release evidence, evaluation evidence audits, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta name="twitter:description" content="Cluster-aware fleet and changeover release evidence, evaluation evidence audits, regression ledgers with search-adjusted gates, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 <script type="application/ld+json">
 {
@@ -26,7 +26,7 @@
   "name": "RobotPulse Live Checker",
   "url": "https://robotpulse.ai/app/",
   "applicationCategory": "DeveloperApplication",
-  "description": "Run a cluster-aware robot fleet release gate, a changeover release gate or an evaluation evidence audit, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
+  "description": "Run a cluster-aware robot fleet release gate, a changeover release gate, an evaluation evidence audit or a release-integrity ledger + search-adjusted gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
   "publisher": {
     "@type": "Organization",
     "name": "RobotPulse",
@@ -239,6 +239,25 @@
   </div>
 </section>
 
+<!-- 场景模板：发布完整性（历史回归台账 + 搜索校正门禁） -->
+<section class="bottom" id="integritySection">
+  <div class="panel pipeline-panel">
+    <div class="panel-head">
+      <h3 data-i18n="t.integrityTitle">00D · Release integrity · ledger + search-adjusted gate</h3>
+      <span class="tag" data-i18n="t.integrityTag">History guardrail · Bonferroni α/K · holdout hygiene</span>
+    </div>
+    <p class="convert-desc" data-i18n="t.integrityDesc">Re-run every critical failure frozen in your regression ledger and report what happened; then re-score the candidate as the best of K search trials. A regression confirmed at α that no longer holds at α/K is downgraded to review, a holdout task seen during search or reused too often is flagged, and a search-versus-holdout gap above the threshold blocks. It reads submitted numbers only — it cannot verify that the ledger is complete or that K is the real number of trials.</p>
+    <div class="convert-row diff-row">
+      <button class="btn btn-primary" id="btnIntegrityDemo" data-i18n="t.integrityDemo">Run release integrity demo</button>
+      <button class="btn" id="btnImportIntegrity" data-i18n="t.integrityImport">Import submission</button>
+      <input type="file" id="integrityFile" accept=".json,application/json" hidden>
+      <button class="btn locked" id="btnExportIntegrity" data-i18n="t.integrityExport">Export integrity report</button>
+    </div>
+    <div class="pipeline-examples"><a href="examples/release-integrity-submission.example.json" target="_blank" rel="noopener">release-integrity submission JSON example</a></div>
+    <div class="pipeline-result" id="integrityResult"><div class="empty-report" data-i18n="t.integrityEmpty">Run the demo or import a release-integrity submission.</div></div>
+  </div>
+</section>
+
 <section class="bottom">
   <div class="panel convert-panel">
     <div class="panel-head">
@@ -391,6 +410,7 @@
 <script src="js/fleet-gate.js"></script>
 <script src="js/changeover-gate.js"></script>
 <script src="js/eval-audit.js"></script>
+<script src="js/release-integrity.js"></script>
 <script src="js/adapters.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/wasm-core-inline.js"></script>
