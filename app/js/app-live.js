@@ -1286,7 +1286,7 @@
   function exportBudgetReport() {
     if (!state.budgetReport) { toast(t('t.budgetEmpty'), true); return; }
     if (!proFeature('regression')) { toast(t('t.budgetExportLocked'), true); return; }
-    if (RO.track) RO.track('export', 'app');
+    if (RO.track) { RO.track('export', 'app'); RO.track('gate_budget_export', 'app'); }
     download('budget-gate-' + state.budgetReport.suiteId + '.json', JSON.stringify(state.budgetReport, null, 2), 'application/json');
     toast(t('t.budgetExported'));
   }
@@ -1374,7 +1374,7 @@
   function exportFleetReport() {
     if (!state.fleetReport) { toast(t('t.fleetEmpty'), true); return; }
     if (!proFeature('regression')) { toast(t('t.fleetExportLocked'), true); return; }
-    if (RO.track) RO.track('export', 'app');
+    if (RO.track) { RO.track('export', 'app'); RO.track('gate_fleet_export', 'app'); }
     download('fleet-gate-' + state.fleetReport.suiteId + '.json', JSON.stringify(state.fleetReport, null, 2), 'application/json');
     toast(t('t.fleetExported'));
   }
@@ -1459,7 +1459,7 @@
   function exportChangeoverReport() {
     if (!state.changeoverReport) { toast(t('t.changeoverEmpty'), true); return; }
     if (!proFeature('regression')) { toast(t('t.changeoverExportLocked'), true); return; }
-    if (RO.track) RO.track('export', 'app');
+    if (RO.track) { RO.track('export', 'app'); RO.track('gate_changeover_export', 'app'); }
     download('changeover-gate-' + state.changeoverReport.suiteId + '.json', JSON.stringify(state.changeoverReport, null, 2), 'application/json');
     toast(t('t.changeoverExported'));
   }
@@ -1544,7 +1544,7 @@
   function exportEvalReport() {
     if (!state.evalReport) { toast(t('t.evalEmpty'), true); return; }
     if (!proFeature('regression')) { toast(t('t.evalExportLocked'), true); return; }
-    if (RO.track) RO.track('export', 'app');
+    if (RO.track) { RO.track('export', 'app'); RO.track('gate_eval_export', 'app'); }
     download('eval-audit-' + state.evalReport.submissionId + '.json', JSON.stringify(state.evalReport, null, 2), 'application/json');
     toast(t('t.evalExported'));
   }
@@ -1636,7 +1636,7 @@
   function exportIntegrityReport() {
     if (!state.integrityReport) { toast(t('t.integrityEmpty'), true); return; }
     if (!proFeature('regression')) { toast(t('t.integrityExportLocked'), true); return; }
-    if (RO.track) RO.track('export', 'app');
+    if (RO.track) { RO.track('export', 'app'); RO.track('gate_integrity_export', 'app'); }
     download('release-integrity-' + state.integrityReport.candidate.version + '.json', JSON.stringify(state.integrityReport, null, 2), 'application/json');
     toast(t('t.integrityExported'));
   }
@@ -1945,23 +1945,23 @@
     $('btnCleanBase').onclick = loadCleanBaseline;
     $('btnSetBase').onclick = setCurrentAsBaseline;
     $('btnCompare').onclick = runCompare;
-    $('btnFleetDemo').onclick = function () { runFleetSuite(RO.fleetGate.demo()); };
+    $('btnFleetDemo').onclick = function () { if (RO.track) RO.track('gate_fleet_demo', 'app'); runFleetSuite(RO.fleetGate.demo()); };
     $('btnImportFleet').onclick = function () { $('fleetFile').click(); };
     $('fleetFile').onchange = function (e) { if (e.target.files.length) importFleetSuite(e.target.files[0]); e.target.value = ''; };
     $('btnExportFleet').onclick = exportFleetReport;
-    $('btnChangeoverDemo').onclick = function () { runChangeoverSuite(RO.changeoverGate.demo()); };
+    $('btnChangeoverDemo').onclick = function () { if (RO.track) RO.track('gate_changeover_demo', 'app'); runChangeoverSuite(RO.changeoverGate.demo()); };
     $('btnImportChangeover').onclick = function () { $('changeoverFile').click(); };
     $('changeoverFile').onchange = function (e) { if (e.target.files.length) importChangeoverSuite(e.target.files[0]); e.target.value = ''; };
     $('btnExportChangeover').onclick = exportChangeoverReport;
-    $('btnEvalDemo').onclick = function () { runEvalAudit(RO.evalAudit.demo()); };
+    $('btnEvalDemo').onclick = function () { if (RO.track) RO.track('gate_eval_demo', 'app'); runEvalAudit(RO.evalAudit.demo()); };
     $('btnImportEval').onclick = function () { $('evalFile').click(); };
     $('evalFile').onchange = function (e) { if (e.target.files.length) importEvalSubmission(e.target.files[0]); e.target.value = ''; };
     $('btnExportEval').onclick = exportEvalReport;
-    $('btnIntegrityDemo').onclick = function () { runIntegrity(RO.releaseIntegrity.demo()); };
+    $('btnIntegrityDemo').onclick = function () { if (RO.track) RO.track('gate_integrity_demo', 'app'); runIntegrity(RO.releaseIntegrity.demo()); };
     $('btnImportIntegrity').onclick = function () { $('integrityFile').click(); };
     $('integrityFile').onchange = function (e) { if (e.target.files.length) importIntegritySubmission(e.target.files[0]); e.target.value = ''; };
     $('btnExportIntegrity').onclick = exportIntegrityReport;
-    $('btnBudgetDemo').onclick = function () { runBudgetSuite(RO.fleetGate.budgetDemo()); };
+    $('btnBudgetDemo').onclick = function () { if (RO.track) RO.track('gate_budget_demo', 'app'); runBudgetSuite(RO.fleetGate.budgetDemo()); };
     $('btnImportBudget').onclick = function () { $('budgetFile').click(); };
     $('budgetFile').onchange = function (e) { if (e.target.files.length) importBudgetSuite(e.target.files[0]); e.target.value = ''; };
     $('btnExportBudget').onclick = exportBudgetReport;

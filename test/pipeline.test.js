@@ -1022,3 +1022,20 @@ test('regression gate: every gate emits the same CI contract with exit codes 0/2
     assert.equal(r.ci.exitCode, r.verdict === 'PASS' || r.verdict === 'ACCEPT' ? 0 : r.verdict === 'BLOCK' || r.verdict === 'REJECT' ? 1 : 2);
   }
 });
+
+test('analytics: site track() events stay inside the auth worker allow-list', () => {
+  const fs = require('node:fs');
+  const worker = path.resolve(root, '../robotpulse-auth/src/index.ts');
+  const src = fs.readFileSync(worker, 'utf8');
+  const m = src.match(/const ANALYTICS_EVENTS = new Set\(\[([\s\S]*?)\]\);/);
+  assert.ok(m, 'worker ANALYTICS_EVENTS allow-list not found');
+  const allowed = new Set([...m[1].matchAll(/"([a-z0-9_]+)"/g)].map(x => x[1]));
+  const files = ['app/js/app-live.js', 'assets/app.js', 'assets/account.js', 'policy-check.html'];
+  const used = new Set();
+  for (const f of files) {
+    const text = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const x of text.matchAll(/\.track\(\s*['"]([a-z0-9_]+)['"]/g)) used.add(x[1]);
+  }
+  assert.ok(used.size >= 14, 'expected demo, export and per-gate tracking calls');
+  assert.deepEqual([...used].filter(k => !allowed.has(k)), [], 'site events missing from worker allow-list');
+});
