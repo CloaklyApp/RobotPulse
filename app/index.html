@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RobotPulse Live Checker — zero-upload robot data health check</title>
-<meta name="description" content="Run a cluster-aware robot fleet release gate (with optional cost-per-success and budget caps), a changeover release gate, an evaluation evidence audit or a release-integrity ledger + search-adjusted gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.">
+<title>RobotPulse Live Checker — release gates, evidence audit, budget &amp; log check</title>
+<meta name="description" content="Run five browser-local release gates — fleet, changeover, evaluation evidence audit, release integrity (ledger + search-adjusted) and budget & marginal cost — plus MCAP log health, recovery data and CI/training exports. No upload.">
 <link rel="canonical" href="https://robotpulse.ai/app/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/app/">
-<meta property="og:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta property="og:description" content="Cluster-aware fleet and changeover release evidence, cost-per-success budgets, evaluation evidence audits, regression ledgers with search-adjusted gates, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta property="og:title" content="RobotPulse Live Checker — release gates, evidence audit, budget &amp; log check">
+<meta property="og:description" content="Five browser-local release gates (fleet, changeover, evidence audit, release integrity, budget & marginal cost) plus MCAP health checks, recovery data and CI/training exports. No upload.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RobotPulse Live Checker — zero-upload robot data health check">
-<meta name="twitter:description" content="Cluster-aware fleet and changeover release evidence, cost-per-success budgets, evaluation evidence audits, regression ledgers with search-adjusted gates, MCAP health checks, recovery data and CI/training exports — entirely in your browser. No upload.">
+<meta name="twitter:title" content="RobotPulse Live Checker — release gates, evidence audit, budget &amp; log check">
+<meta name="twitter:description" content="Five browser-local release gates (fleet, changeover, evidence audit, release integrity, budget & marginal cost) plus MCAP health checks, recovery data and CI/training exports. No upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 <script type="application/ld+json">
 {
@@ -26,7 +26,7 @@
   "name": "RobotPulse Live Checker",
   "url": "https://robotpulse.ai/app/",
   "applicationCategory": "DeveloperApplication",
-  "description": "Run a cluster-aware robot fleet release gate (with optional cost-per-success and budget caps), a changeover release gate, an evaluation evidence audit or a release-integrity ledger + search-adjusted gate, inspect MCAP health, build recovery data and export CI/training reports — entirely in your browser. No upload.",
+  "description": "Run five browser-local release gates — fleet, changeover, evaluation evidence audit, release integrity (ledger + search-adjusted) and budget & marginal cost — plus MCAP log health, recovery data and CI/training exports. No upload.",
   "publisher": {
     "@type": "Organization",
     "name": "RobotPulse",
@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<h1 class="sr-only" data-i18n="t.pageH1">RobotPulse Live Checker — local release evidence for robot policies</h1>
 <header class="topbar">
   <div class="brand">
     <a href="../index.html" class="home-link" title="Back to home"><img src="../assets/logo.png" alt="RobotPulse"></a>
@@ -86,7 +87,23 @@
   </div>
 </div>
 
-<main class="layout">
+<!-- 区块导航：10 个面板一屏可达 -->
+<nav class="suite-nav" id="suiteNav" aria-label="Sections">
+  <a href="#checkSection" class="active" data-i18n="t.navCheck">Log check</a>
+  <span class="suite-sep" aria-hidden="true"></span>
+  <a href="#fleetSection" data-i18n="t.navFleet">Fleet gate</a>
+  <a href="#changeoverSection" data-i18n="t.navChangeover">Changeover</a>
+  <a href="#evalAuditSection" data-i18n="t.navEval">Evidence audit</a>
+  <a href="#integritySection" data-i18n="t.navIntegrity">Release integrity</a>
+  <a href="#budgetSection" data-i18n="t.navBudget">Budget gate</a>
+  <span class="suite-sep" aria-hidden="true"></span>
+  <a href="#wasmSection" data-i18n="t.navWasm">Batch &amp; diff</a>
+  <a href="#recoverySection" data-i18n="t.navRecovery">Recovery pack</a>
+  <a href="#regressionSection" data-i18n="t.navRegression">Regression gate</a>
+  <a href="#adapterSection" data-i18n="t.navAdapter">Adapters</a>
+</nav>
+
+<main class="layout" id="checkSection">
   <section class="panel replay-panel">
     <div class="panel-head"><h3 data-i18n="t.replay">Synchronized replay</h3><span class="tag">ReplayEngine</span></div>
     <div class="views">
@@ -277,7 +294,7 @@
   </div>
 </section>
 
-<section class="bottom">
+<section class="bottom" id="wasmSection">
   <div class="panel convert-panel">
     <div class="panel-head">
       <h3 data-i18n="t.wasmh">WASM repair &amp; convert core</h3>

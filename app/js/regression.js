@@ -130,13 +130,14 @@
     overall.successDelta = pct(overall.candidateSuccessRate - overall.baselineSuccessRate);
     var hasBlock = reasons.some(function (r) { return r.severity === 'block'; });
     var hasReview = reasons.some(function (r) { return r.severity === 'review'; });
-    return {
+    var verdict = hasBlock ? 'BLOCK' : (hasReview ? 'REVIEW' : 'PASS');
+    var report = {
       schema: 'robotpulse.regression-report.v1',
       suiteId: suite.suiteId || 'local-suite',
       generatedAt: new Date().toISOString(),
-      toolVersion: '0.2.0',
+      toolVersion: '0.3.0',
       policy: policy,
-      verdict: hasBlock ? 'BLOCK' : (hasReview ? 'REVIEW' : 'PASS'),
+      verdict: verdict,
       summary: overall,
       reasons: reasons,
       tasks: taskRows,
@@ -144,6 +145,27 @@
         : (hasReview ? 'Ship only after reviewing the flagged regressions or collecting more rollouts.' : 'Ship. No configured regression gate was crossed.'),
       recommendationZh: hasBlock ? '暂不发布。先修复阻断项，并用同一组任务重跑。'
         : (hasReview ? '先复核告警或补充 rollout，再决定是否发布。' : '允许发布。未越过任何已配置的回归门禁。')
+    };
+    // 与其余门禁同构的 CI 合约：退出码 0 / 2 / 1 = PASS / REVIEW / BLOCK
+    report.ci = toCIContract(report);
+    return report;
+  }
+
+  function toCIContract(report) {
+    return {
+      schema: 'robotpulse.regression-result.v1',
+      suiteId: report.suiteId,
+      verdict: report.verdict,
+      exitCode: report.verdict === 'BLOCK' ? 1 : (report.verdict === 'REVIEW' ? 2 : 0),
+      blockingReasons: report.reasons.filter(function (r) { return r.severity === 'block'; }),
+      reviewReasons: report.reasons.filter(function (r) { return r.severity === 'review'; }),
+      taskVerdicts: report.tasks.map(function (t) {
+        return {
+          id: t.id,
+          verdict: t.reasons.some(function (r) { return r.severity === 'block'; }) ? 'BLOCK'
+            : (t.reasons.length ? 'REVIEW' : 'PASS')
+        };
+      })
     };
   }
 
@@ -173,5 +195,5 @@
     };
   }
 
-  RO.regression = { evaluate: evaluate, validateSuite: validateSuite, summarizeRuns: summarizeRuns, demo: demo, DEFAULT_POLICY: DEFAULT_POLICY };
+  RO.regression = { evaluate: evaluate, validateSuite: validateSuite, summarizeRuns: summarizeRuns, toCIContract: toCIContract, demo: demo, DEFAULT_POLICY: DEFAULT_POLICY };
 })(typeof window !== 'undefined' ? window : globalThis);

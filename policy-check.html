@@ -169,6 +169,7 @@
   var DICT = {
     en: {
       'nav.home': 'Home', 'nav.checker': 'Live checker',
+      'title': 'Did your data curation actually work? — RobotPulse',
       'pc.eyebrow': 'Outcome check · runs locally · nothing uploaded',
       'pc.title': 'Did cleaning your data actually make the policy better?',
       'pc.lead': 'A high detection score does not mean better training. Paste your baseline and curated success rates — one number per rollout — and see the absolute gain, relative gain and effect size. This is the check that matters.',
@@ -192,6 +193,7 @@
     },
     zh: {
       'nav.home': '首页', 'nav.checker': '在线体检',
+      'title': '数据清洗真的让策略变好了吗？— RobotPulse',
       'pc.eyebrow': '结果对照 · 本地计算 · 不上传数据',
       'pc.title': '清洗完数据，策略真的变好了吗？',
       'pc.lead': '检测分数高，不等于训练效果更好。把你基线组和策展组的成功率贴进来——每次 rollout 一个数字——看绝对增益、相对变化和效应量。这才是真正该做的检验。',
@@ -218,6 +220,7 @@
   function t(k) { return (DICT[lang] && DICT[lang][k]) || (DICT.en[k] || k); }
   function applyLang() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = t('title');
     var nodes = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < nodes.length; i++) {
       var k = nodes[i].getAttribute('data-i18n');

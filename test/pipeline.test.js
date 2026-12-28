@@ -11,6 +11,7 @@ require(path.join(root, 'app/js/changeover-gate.js'));
 require(path.join(root, 'app/js/eval-audit.js'));
 require(path.join(root, 'app/js/release-integrity.js'));
 require(path.join(root, 'app/js/adapters.js'));
+require(path.join(root, 'app/js/share.js'));
 const RO = globalThis.RO;
 
 function episodesFor(ds) {
@@ -829,4 +830,195 @@ test('changeover gate: cost and budget fields flow through the shared fleet stat
   assert.equal(v.error, 'invalid_run_cost');
   assert.equal(v.stepId, 'locate-part');
   assert.equal(v.field, 'costUsd');
+});
+
+// ---------------------------------------------------------------------------
+// Systematic checks: share sanitisation, i18n parity, bundled examples, page wiring
+// ---------------------------------------------------------------------------
+
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+function b64url(obj) {
+  return Buffer.from(JSON.stringify(obj), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+test('share: encode/decode round-trips a real report and rejects junk hashes', () => {
+  const report = RO.diagnostics.run(RO.demo.generate(30, { dirty: true }));
+  const link = RO.share.makeLink(report, 'https://robotpulse.ai/app/');
+  const hash = link.slice(link.indexOf('#'));
+  const back = RO.share.decode(hash);
+  assert.ok(back);
+  assert.equal(back.healthScore, report.healthScore);
+  assert.equal(back.metrics.length, report.metrics.length);
+  assert.equal(back.metrics[0].name, report.metrics[0].name);
+  assert.equal(back.metrics[0].findings[0].message, report.metrics[0].findings[0].message);
+  assert.equal(back.shared, true);
+
+  for (const junk of ['', '#', '#r=', '#r=!!!not-base64!!!', '#r=' + b64url('a string'), '#r=' + b64url([1, 2, 3]), '#r=' + b64url(null), '#foo=bar']) {
+    assert.equal(RO.share.decode(junk), null, 'must reject ' + junk);
+  }
+});
+
+test('share: decoded payload is whitelisted, bounded and type-coerced', () => {
+  const hostile = {
+    d: 'x'.repeat(1000), s: 'not-a-number', g: 'G'.repeat(100), v: 'v'.repeat(500), ve: null, t: '12.6',
+    extra: { polluted: true },
+    m: Array.from({ length: 40 }, (_, i) => ({
+      i: 'id' + i, n: 'n'.repeat(2000), ne: null, s: 'NaN', sv: '<script>', su: 's'.repeat(3000), sue: 42,
+      f: Array.from({ length: 30 }, () => ({ fr: 'abc', tm: '1e999', m: '<img src=x onerror=alert(1)>'.repeat(50), me: 7, dt: null, dte: {} })),
+      evil: '<b>'
+    }))
+  };
+  const rep = RO.share.decode('#r=' + b64url(hostile));
+  assert.ok(rep);
+  assert.equal(rep.metrics.length, 12);
+  assert.equal(rep.dataset.length, 200);
+  assert.equal(rep.healthScore, 0);
+  assert.equal(rep.totalFindings, 13);
+  assert.equal(rep.extra, undefined);
+  assert.equal(rep.metrics[0].evil, undefined);
+  assert.equal(rep.metrics[0].name.length, 400);
+  assert.equal(rep.metrics[0].score, 0);
+  assert.equal(rep.metrics[0].severity, 'warning');
+  assert.equal(rep.metrics[0].summary.length, 600);
+  assert.equal(rep.metrics[0].summaryEn, '42');
+  assert.equal(rep.metrics[0].findings.length, 8);
+  assert.equal(rep.metrics[0].findings[0].frame, null);
+  assert.equal(rep.metrics[0].findings[0].timeUs, null);
+  assert.equal(rep.metrics[0].findings[0].message.length, 400);
+  assert.equal(typeof rep.metrics[0].findings[0].message, 'string', 'HTML must stay inert text, not markup');
+});
+
+function extractDict(source, file) {
+  const m = source.match(/var DICT = (\{[\s\S]*?\n  \});/);
+  assert.ok(m, 'DICT literal not found in ' + file);
+  return vm.runInNewContext('(' + m[1] + ')', {});
+}
+
+test('i18n: site and tool dictionaries keep en/zh keys in sync and cover all markup keys', () => {
+  const site = extractDict(fs.readFileSync(path.join(root, 'assets/i18n.js'), 'utf8'), 'assets/i18n.js');
+  const app = extractDict(fs.readFileSync(path.join(root, 'app/js/app-live.js'), 'utf8'), 'app/js/app-live.js');
+  for (const [name, dict] of [['site', site], ['app', app]]) {
+    const en = Object.keys(dict.en), zh = Object.keys(dict.zh);
+    assert.deepEqual(en.filter(k => !(k in dict.zh)), [], name + ' keys missing in zh');
+    assert.deepEqual(zh.filter(k => !(k in dict.en)), [], name + ' keys missing in en');
+    assert.ok(en.length > 250);
+    for (const k of en) assert.ok(String(dict.en[k]).trim().length > 0, name + ' empty en value for ' + k);
+    for (const k of zh) assert.ok(String(dict.zh[k]).trim().length > 0, name + ' empty zh value for ' + k);
+  }
+  assert.equal(Object.keys(site.en).length, Object.keys(site.zh).length);
+  assert.equal(Object.keys(app.en).length, Object.keys(app.zh).length);
+
+  const sitePages = ['index.html', 'changeover.html', 'account.html', 'success.html', 'privacy.html', 'terms.html', 'refund.html'];
+  const used = new Set();
+  for (const f of sitePages) {
+    const html = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of html.matchAll(/data-i18n(?:-html|-content|-title|-placeholder|-aria)?="([^"]+)"/g)) used.add(m[1]);
+  }
+  const missingSite = [...used].filter(k => !(k in site.en) || !(k in site.zh));
+  assert.deepEqual(missingSite, [], 'site markup keys missing from assets/i18n.js');
+
+  const appHtml = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  const appUsed = new Set();
+  for (const m of appHtml.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)) appUsed.add(m[1]);
+  const appSrc = fs.readFileSync(path.join(root, 'app/js/app-live.js'), 'utf8');
+  for (const m of appSrc.matchAll(/\bt\('([^']+)'\)/g)) appUsed.add(m[1]);
+  const missingApp = [...appUsed].filter(k => !(k in app.en) || !(k in app.zh));
+  assert.deepEqual(missingApp, [], 'tool keys missing from app-live.js DICT');
+
+  // policy-check.html ships its own inline dictionary
+  const pcHtml = fs.readFileSync(path.join(root, 'policy-check.html'), 'utf8');
+  const pc = extractDict(pcHtml, 'policy-check.html');
+  assert.deepEqual(Object.keys(pc.en).filter(k => !(k in pc.zh)), [], 'policy-check keys missing in zh');
+  assert.deepEqual(Object.keys(pc.zh).filter(k => !(k in pc.en)), [], 'policy-check keys missing in en');
+  const pcUsed = [...pcHtml.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1]).filter(k => k.indexOf('nav.') !== 0);
+  const missingPc = [...new Set(pcUsed)].filter(k => !(k in pc.en) || !(k in pc.zh));
+  assert.deepEqual(missingPc, [], 'policy-check markup keys missing from its DICT');
+
+  // account.html ships its own dictionary in assets/account.js
+  const acct = extractDict(fs.readFileSync(path.join(root, 'assets/account.js'), 'utf8'), 'assets/account.js');
+  assert.deepEqual(Object.keys(acct.en).filter(k => !(k in acct.zh)), [], 'account keys missing in zh');
+  assert.deepEqual(Object.keys(acct.zh).filter(k => !(k in acct.en)), [], 'account keys missing in en');
+  assert.ok(acct.en.title && acct.zh.title, 'account dictionary has a localized document title');
+});
+
+test('site assets: every local script, stylesheet, example link and nav target resolves', () => {
+  for (const page of ['app/index.html', 'index.html', 'changeover.html', 'policy-check.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const dir = path.dirname(path.join(root, page));
+    for (const m of html.matchAll(/(?:src|href)="([^"#][^"]*)"/g)) {
+      const ref = m[1];
+      if (/^(https?:|mailto:|data:)/.test(ref)) continue;
+      const clean = ref.split('#')[0].split('?')[0];
+      if (!clean) continue;
+      assert.ok(fs.existsSync(path.resolve(dir, clean)), page + ' references missing file: ' + ref);
+    }
+  }
+  for (const page of ['app/index.html', 'index.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+    const dups = ids.filter((id, i) => ids.indexOf(id) !== i);
+    assert.deepEqual([...new Set(dups)], [], page + ' has duplicate ids');
+  }
+  const appHtml = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  const appIds = new Set([...appHtml.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+  const navBlock = appHtml.match(/<nav class="suite-nav"[\s\S]*?<\/nav>/);
+  assert.ok(navBlock, 'suite nav must exist');
+  const navTargets = [...navBlock[0].matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
+  assert.ok(navTargets.length >= 10, 'suite nav should link every panel group');
+  for (const id of navTargets) assert.ok(appIds.has(id), 'suite nav target missing in app/index.html: #' + id);
+  for (const id of ['fleetSection', 'changeoverSection', 'evalAuditSection', 'integritySection', 'budgetSection']) {
+    assert.ok(appIds.has(id), 'deep-link section missing: #' + id);
+  }
+});
+
+test('examples: every bundled example validates and evaluates to its documented verdict', () => {
+  const load = n => JSON.parse(fs.readFileSync(path.join(root, 'app/examples', n), 'utf8'));
+  const cases = [
+    ['fleet-regression-suite.example.json', RO.fleetGate.validateSuite, RO.fleetGate.evaluate, 'BLOCK', 'new_critical_failure'],
+    ['budget-cost-suite.example.json', RO.fleetGate.validateSuite, RO.fleetGate.evaluate, 'BLOCK', 'budget_exceeded'],
+    ['changeover-regression-suite.example.json', RO.changeoverGate.validateSuite, RO.changeoverGate.evaluate, 'BLOCK', 'new_critical_failure'],
+    ['eval-audit-submission.example.json', RO.evalAudit.validateSubmission, RO.evalAudit.evaluate, 'REJECT', 'claim_mismatch'],
+    ['release-integrity-submission.example.json', RO.releaseIntegrity.validateSubmission, RO.releaseIntegrity.evaluate, 'BLOCK', 'historical_regression_reopened'],
+    ['regression-suite.example.json', RO.regression.validateSuite, RO.regression.evaluate, 'PASS', null]
+  ];
+  for (const [file, validate, evaluate, verdict, reason] of cases) {
+    const obj = load(file);
+    assert.equal(validate(obj).ok, true, file + ' should validate');
+    const report = evaluate(obj);
+    assert.equal(report.verdict, verdict, file + ' verdict');
+    assert.equal(report.ci.exitCode, verdict === 'PASS' || verdict === 'ACCEPT' ? 0 : 1, file + ' exit code');
+    if (reason) assert.ok(report.reasons.some(r => r.code === reason), file + ' should include ' + reason);
+    const json = JSON.stringify(report);
+    assert.ok(!/NaN|Infinity/.test(json), file + ' report contains non-finite numbers');
+  }
+});
+
+test('regression gate: every gate emits the same CI contract with exit codes 0/2/1', () => {
+  const block = RO.regression.evaluate(RO.regression.demo());
+  assert.equal(block.verdict, 'BLOCK');
+  assert.equal(block.ci.schema, 'robotpulse.regression-result.v1');
+  assert.equal(block.ci.exitCode, 1);
+  assert.ok(block.ci.blockingReasons.length > 0);
+  assert.ok(block.ci.taskVerdicts.some(t => t.id === 'handover' && t.verdict === 'BLOCK'));
+  const suite = RO.regression.demo();
+  suite.tasks.forEach(t => { t.candidate = t.baseline; });
+  const pass = RO.regression.evaluate(suite);
+  assert.equal(pass.verdict, 'PASS');
+  assert.equal(pass.ci.exitCode, 0);
+  // 六个门禁报告全部带 ci.exitCode，且取值只可能是 0 / 1 / 2
+  const reports = [
+    RO.fleetGate.evaluate(RO.fleetGate.demo()),
+    RO.changeoverGate.evaluate(RO.changeoverGate.demo()),
+    RO.evalAudit.evaluate(RO.evalAudit.demo()),
+    RO.releaseIntegrity.evaluate(RO.releaseIntegrity.demo()),
+    RO.fleetGate.evaluate(RO.fleetGate.budgetDemo()),
+    block
+  ];
+  for (const r of reports) {
+    assert.ok(r.ci && [0, 1, 2].includes(r.ci.exitCode), r.schema + ' missing a valid ci.exitCode');
+    assert.equal(r.ci.verdict, r.verdict);
+    assert.equal(r.ci.exitCode, r.verdict === 'PASS' || r.verdict === 'ACCEPT' ? 0 : r.verdict === 'BLOCK' || r.verdict === 'REJECT' ? 1 : 2);
+  }
 });

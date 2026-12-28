@@ -44,15 +44,40 @@
       })
     };
   }
+  // 分享链接里的内容来自 URL，不可信：展开时只接受白名单内的字段，
+  // 限制数量 / 长度并强制数值类型，避免被构造的链接塞进超大对象或非数值。
+  var LIMITS = { metrics: 12, findings: 8, text: 400, longText: 600 };
+  function cleanStr(v, max) {
+    if (v == null) return '';
+    return String(v).slice(0, max || LIMITS.text);
+  }
+  function cleanNum(v, fallback) {
+    if (v == null || v === '') return fallback;
+    var n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+  function cleanSeverity(v) {
+    return v === 'ok' || v === 'warning' || v === 'critical' ? v : 'warning';
+  }
+
   function expand(c) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
+    var metrics = Array.isArray(c.m) ? c.m.slice(0, LIMITS.metrics) : [];
     return {
-      dataset: c.d, healthScore: c.s, grade: c.g, verdict: c.v, verdictEn: c.ve,
-      totalFindings: c.t, generatedAt: null, toolVersion: 'shared',
-      metrics: (c.m || []).map(function (m) {
+      dataset: cleanStr(c.d, 200), healthScore: cleanNum(c.s, 0), grade: cleanStr(c.g, 16),
+      verdict: cleanStr(c.v, 120), verdictEn: cleanStr(c.ve, 120), shared: true,
+      totalFindings: Math.max(0, Math.round(cleanNum(c.t, 0))), generatedAt: null, toolVersion: 'shared',
+      metrics: metrics.filter(function (m) { return m && typeof m === 'object'; }).map(function (m) {
+        var findings = Array.isArray(m.f) ? m.f.slice(0, LIMITS.findings) : [];
         return {
-          id: m.i, name: m.n, nameEn: m.ne, score: m.s, severity: m.sv, summary: m.su, summaryEn: m.sue,
-          findings: (m.f || []).map(function (f) {
-            return { frame: f.fr, timeUs: f.tm, message: f.m, messageEn: f.me, detail: f.dt, detailEn: f.dte };
+          id: cleanStr(m.i, 40), name: cleanStr(m.n), nameEn: cleanStr(m.ne),
+          score: Math.max(0, Math.min(100, cleanNum(m.s, 0))), severity: cleanSeverity(m.sv),
+          summary: cleanStr(m.su, LIMITS.longText), summaryEn: cleanStr(m.sue, LIMITS.longText),
+          findings: findings.filter(function (f) { return f && typeof f === 'object'; }).map(function (f) {
+            return {
+              frame: f.fr == null ? null : cleanNum(f.fr, null), timeUs: f.tm == null ? null : cleanNum(f.tm, null),
+              message: cleanStr(f.m), messageEn: cleanStr(f.me), detail: cleanStr(f.dt, LIMITS.longText), detailEn: cleanStr(f.dte, LIMITS.longText)
+            };
           })
         };
       })

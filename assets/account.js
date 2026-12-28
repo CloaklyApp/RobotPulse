@@ -14,6 +14,7 @@
 
   var DICT = {
     en: {
+      title: 'Account — RobotPulse',
       loginTitle: 'Sign in', loginSub: "Enter your email and we'll send you a one-time sign-in link. No password.",
       sendBtn: 'Send link', emailPh: 'you@company.com',
       loginNote: 'Your account manages your subscription, devices and rule-pack downloads.',
@@ -40,6 +41,7 @@
       githubErr: 'GitHub sign-in did not complete. Try again, or use an email link below.'
     },
     zh: {
+      title: '账户 — RobotPulse',
       loginTitle: '登录', loginSub: '输入邮箱，我们会发送一次性登录链接，无需密码。',
       sendBtn: '发送链接', emailPh: 'you@company.com',
       loginNote: '账户用于管理订阅、设备与规则包下载。',
@@ -75,8 +77,9 @@
   function $(id) { return document.getElementById(id); }
 
   function applyLang() {
-    var L = DICT[lang()];
+    var L = DICT[lang()] || DICT.en;
     document.documentElement.lang = lang() === 'zh' ? 'zh-CN' : 'en';
+    if (L.title) document.title = L.title;
     $('loginTitle').textContent = L.loginTitle;
     $('loginSub').textContent = L.loginSub;
     $('sendBtn').textContent = L.sendBtn;

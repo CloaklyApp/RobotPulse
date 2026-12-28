@@ -108,6 +108,16 @@ h2{font-size:33px;font-weight:730;letter-spacing:-.7px;margin-bottom:14px}
 .feat h3{font-size:16px;margin-bottom:7px;font-weight:650}
 .feat p{font-size:13.5px;color:var(--muted)}
 
+/* gate suite */
+.suite-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.suite-card{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 18px;color:inherit;text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
+.suite-card:hover{border-color:var(--teal-d);background:var(--card2);text-decoration:none;transform:translateY(-2px)}
+.suite-card .suite-n{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:650;color:var(--teal);letter-spacing:.5px}
+.suite-card h3{font-size:16px;font-weight:650;color:var(--txt)}
+.suite-card p{font-size:13px;color:var(--muted);flex:1}
+.suite-card .suite-v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--dim);letter-spacing:.3px}
+.suite-card .suite-go{font-size:12.5px;font-weight:600;color:var(--teal);margin-top:2px}
+
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
 .step{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px}
@@ -224,3 +234,4 @@ footer a{color:var(--muted)}
   .nav-links a:not(.btn-nav){display:none}
   .plan.featured{order:-1}
 }
+@media(prefers-reduced-motion:reduce){.suite-card{transition:none}}

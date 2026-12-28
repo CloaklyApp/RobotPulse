@@ -11,6 +11,11 @@
   var DICT = {
     en: {
       't.brand':'ROBOTPULSE · LIVE CHECKER','t.brandsub':'Zero-upload · browser-local · neutral third party',
+      't.pageTitle':'RobotPulse Live Checker — release gates, evidence audit, budget & log check',
+      't.pageH1':'RobotPulse Live Checker — local release evidence for robot policies',
+      't.navAria':'Jump to a section',
+      't.navCheck':'Log check','t.navFleet':'Fleet gate','t.navChangeover':'Changeover','t.navEval':'Evidence audit','t.navIntegrity':'Release integrity','t.navBudget':'Budget gate',
+      't.navWasm':'Batch & diff','t.navRecovery':'Recovery pack','t.navRegression':'Regression gate','t.navAdapter':'Adapters',
       't.local':'Data never leaves your device','t.demo':'Load demo','t.open':'Open .mcap',
       't.hint':'Drop your own .mcap anywhere, or open several files for a batch check.',
       't.hintTag':'DEMO', 't.hintTitle':'Demo dataset loaded · 5 injected defects',
@@ -172,6 +177,11 @@
     },
     zh: {
       't.brand':'ROBOTPULSE · 在线体检','t.brandsub':'零上传 · 浏览器本地 · 中立第三方',
+      't.pageTitle':'RobotPulse 在线工具 — 发布门禁、证据核查、预算与日志体检',
+      't.pageH1':'RobotPulse 在线工具 — 机器人策略的本地发布证据',
+      't.navAria':'跳转到功能区块',
+      't.navCheck':'日志体检','t.navFleet':'机队门禁','t.navChangeover':'换产门禁','t.navEval':'证据核查','t.navIntegrity':'发布完整性','t.navBudget':'预算门禁',
+      't.navWasm':'批量与对比','t.navRecovery':'恢复数据包','t.navRegression':'回归门禁','t.navAdapter':'训练适配器',
       't.local':'数据不出本机','t.demo':'载入演示数据','t.open':'打开 .mcap',
       't.hint':'把你的 .mcap 拖到任意位置，或一次打开多个文件做批量体检。',
       't.hintTag':'演示数据', 't.hintTitle':'已载入演示数据 · 含 5 类注入缺陷',
@@ -338,6 +348,7 @@
   // 体检引擎输出为中文（面向演示），英文模式下翻译关键 UI 文案
   function applyLang() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = t('t.pageTitle');
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var v = t(el.getAttribute('data-i18n'));
       if (el.tagName === 'INPUT') return;
@@ -610,26 +621,27 @@
   }
 
   // ---------- 指标清单 ----------
+  // 报告可能来自分享链接（URL 里编码的第三方内容），所有字段一律转义后再写入 innerHTML。
   function renderMetrics() {
     var box = $('metrics'), html = '';
     state.report.metrics.forEach(function (m) {
       html += '<div class="metric"><div class="metric-head">' +
-        '<span class="metric-dot ' + m.severity + '"></span><span class="metric-name">' + tx(m.name, m.nameEn) + '</span>' +
-        '<span class="metric-score ' + m.severity + '">' + m.score + '</span></div>' +
-        '<div class="metric-sum">' + tx(m.summary, m.summaryEn) + '</div>';
+        '<span class="metric-dot ' + esc(m.severity) + '"></span><span class="metric-name">' + esc(tx(m.name, m.nameEn)) + '</span>' +
+        '<span class="metric-score ' + esc(m.severity) + '">' + esc(m.score) + '</span></div>' +
+        '<div class="metric-sum">' + esc(tx(m.summary, m.summaryEn)) + '</div>';
       if (rulesOn && global.RO.rules) {
         var rule = global.RO.rules.get(m.id);
         if (rule) {
-          html += '<div class="metric-detail"><span class="rule-code">' + rule.code + '</span>' +
-            '<b>' + (lang === 'zh' ? '信号' : 'Signal') + ':</b> ' + tx(rule.signal, rule.signalEn) + ' · ' +
-            '<b>' + (lang === 'zh' ? '阈值' : 'Threshold') + ':</b> ' + tx(rule.threshold, rule.thresholdEn) + '<br>' +
-            '<b>' + (lang === 'zh' ? '修复' : 'Fix') + ':</b> ' + tx(rule.fix, rule.fixEn) + '<br>' +
-            '<span class="rule-topics">' + rule.topics.join('  ') + '</span></div>';
+          html += '<div class="metric-detail"><span class="rule-code">' + esc(rule.code) + '</span>' +
+            '<b>' + (lang === 'zh' ? '信号' : 'Signal') + ':</b> ' + esc(tx(rule.signal, rule.signalEn)) + ' · ' +
+            '<b>' + (lang === 'zh' ? '阈值' : 'Threshold') + ':</b> ' + esc(tx(rule.threshold, rule.thresholdEn)) + '<br>' +
+            '<b>' + (lang === 'zh' ? '修复' : 'Fix') + ':</b> ' + esc(tx(rule.fix, rule.fixEn)) + '<br>' +
+            '<span class="rule-topics">' + esc(rule.topics.join('  ')) + '</span></div>';
         }
       }
       m.findings.forEach(function (f) {
         var tm = f.timeUs != null ? (f.timeUs / RO.demo.US).toFixed(2) + 's' : '—';
-        html += '<div class="finding" data-frame="' + (f.frame != null ? f.frame : '') + '"><span class="ft">' + tm + '</span>' + tx(f.message, f.messageEn) + '</div>';
+        html += '<div class="finding" data-frame="' + esc(f.frame != null ? f.frame : '') + '"><span class="ft">' + esc(tm) + '</span>' + esc(tx(f.message, f.messageEn)) + '</div>';
       });
       html += '</div>';
     });
@@ -660,12 +672,12 @@
       var color = e.healthScore >= 90 ? '#22d3a6' : e.healthScore >= 75 ? '#f5a623' : '#ef4444';
       var why = e.keep ? (t('t.epKeep') + ' · ' + e.grade)
         : (e.topIssues.length ? tx(e.topIssues[0].name, e.topIssues[0].nameEn) : t('t.epDrop'));
-      html += '<div class="episode ' + cls + '" data-frame="' + e.startFrame + '" data-index="' + e.index + '" title="' +
-        (e.dropReason ? (tx(e.dropReason, e.dropReasonEn)) : (e.grade + ' · ' + fmt('t.epFrame', e.frameCount) + ' ' + t('t.epFrame'))) + '">' +
-        '<span class="ep-id">' + e.id + '</span>' +
-        '<span class="ep-bar"><i style="width:' + e.healthScore + '%;background:' + color + '"></i></span>' +
-        '<span class="ep-score" style="color:' + color + '">' + e.healthScore + '</span>' +
-        '<span class="ep-why">' + why + '</span></div>';
+      html += '<div class="episode ' + cls + '" data-frame="' + esc(e.startFrame) + '" data-index="' + esc(e.index) + '" title="' +
+        esc(e.dropReason ? (tx(e.dropReason, e.dropReasonEn)) : (e.grade + ' · ' + fmt('t.epFrame', e.frameCount) + ' ' + t('t.epFrame'))) + '">' +
+        '<span class="ep-id">' + esc(e.id) + '</span>' +
+        '<span class="ep-bar"><i style="width:' + Number(e.healthScore) + '%;background:' + esc(color) + '"></i></span>' +
+        '<span class="ep-score" style="color:' + esc(color) + '">' + esc(e.healthScore) + '</span>' +
+        '<span class="ep-why">' + esc(why) + '</span></div>';
     });
     grid.innerHTML = html;
     grid.querySelectorAll('.episode').forEach(function (el) {
@@ -730,9 +742,9 @@
       '<span class="bo-label">' + fmt('t.benchOverall', overall.percentile) + '</span></div>';
     html += '<div class="bench-dims">';
     cmp.dimensions.forEach(function (d) {
-      html += '<div class="bench-dim"><span class="bd-name">' + tx(d.name, d.nameEn) + '</span>' +
-        '<span class="bd-bar"><i style="width:' + d.percentile + '%"></i></span>' +
-        '<span class="bd-pct">P' + d.percentile + '</span></div>';
+      html += '<div class="bench-dim"><span class="bd-name">' + esc(tx(d.name, d.nameEn)) + '</span>' +
+        '<span class="bd-bar"><i style="width:' + Number(d.percentile) + '%"></i></span>' +
+        '<span class="bd-pct">P' + esc(d.percentile) + '</span></div>';
     });
     html += '</div>';
     body.innerHTML = html;
@@ -866,10 +878,10 @@
         var rule = (global.RO.rules && global.RO.rules.get(id));
         return tx(rule ? rule.name : id, rule ? rule.nameEn : id);
       }).join(' + ');
-      html += '<div class="sim-row" data-members="' + g.members.join(',') + '">' +
-        '<span class="sim-count">×' + g.ids.length + '</span>' +
-        '<span class="sim-issues">' + issueNames + '</span>' +
-        '<span class="sim-ids">' + g.ids.slice(0, 4).join(' ') + (g.ids.length > 4 ? '…' : '') + '</span></div>';
+      html += '<div class="sim-row" data-members="' + esc(g.members.join(',')) + '">' +
+        '<span class="sim-count">×' + esc(g.ids.length) + '</span>' +
+        '<span class="sim-issues">' + esc(issueNames) + '</span>' +
+        '<span class="sim-ids">' + esc(g.ids.slice(0, 4).join(' ') + (g.ids.length > 4 ? '…' : '')) + '</span></div>';
     });
     body.innerHTML = html;
     body.querySelectorAll('.sim-row').forEach(function (el) {
@@ -894,10 +906,10 @@
     members.forEach(function (i) {
       var e = state.episodes[i]; if (!e) return;
       var why = e.topIssues.length ? tx(e.topIssues[0].name, e.topIssues[0].nameEn) : (e.keep ? t('t.epKeep') : e.grade);
-      html += '<div class="sim-row" data-frame="' + e.startFrame + '">' +
+      html += '<div class="sim-row" data-frame="' + esc(e.startFrame) + '">' +
         '<span class="sim-count ' + (e.keep ? 'ok' : '') + '">' + (e.keep ? '✓' : '✕') + '</span>' +
-        '<span class="sim-issues">' + e.id + ' · ' + why + '</span>' +
-        '<span class="sim-ids">P' + e.healthScore + '</span></div>';
+        '<span class="sim-issues">' + esc(e.id + ' · ' + why) + '</span>' +
+        '<span class="sim-ids">P' + esc(e.healthScore) + '</span></div>';
     });
     body.innerHTML = html;
     body.querySelectorAll('.sim-row').forEach(function (el) {
@@ -1038,7 +1050,7 @@
       '<div class="gate-verdict ' + (b.result==='PASS'?'g-ok':'g-bad') + '">' + t(b.result) + '</div>';
     var h = '<table class="bt"><thead><tr><th>' + (lang==='zh'?'文件':'File') + '</th><th>' + (lang==='zh'?'健康分':'Score') + '</th><th>' + (lang==='zh'?'等级':'Grade') + '</th><th>' + (lang==='zh'?'问题':'Issues') + '</th><th>' + (lang==='zh'?'门禁':'Gate') + '</th></tr></thead><tbody>';
     b.rows.forEach(function (r) {
-      h += '<tr><td class="bn">' + r.name + '</td><td>' + r.score + '</td><td>' + r.grade + '</td><td>' + r.findings + '</td><td class="' + (r.result==='PASS'?'g-ok':'g-bad') + '">' + t(r.result) + '</td></tr>';
+      h += '<tr><td class="bn">' + esc(r.name) + '</td><td>' + esc(r.score) + '</td><td>' + esc(r.grade) + '</td><td>' + esc(r.findings) + '</td><td class="' + (r.result==='PASS'?'g-ok':'g-bad') + '">' + t(r.result) + '</td></tr>';
     });
     h += '</tbody></table>';
     $('batchTable').innerHTML = h;
@@ -1061,9 +1073,9 @@
     if (state.report && global.RO.rules) {
       state.report.metrics.forEach(function (m) {
         var r = global.RO.rules.get(m.id);
-        if (r) note.innerHTML += '<div class="rule-row"><span class="rule-code">' + r.code + '</span><b>' + tx(m.name, m.nameEn) + '</b> — ' +
-          tx(r.why, r.whyEn) + '<br><span class="rule-fix">' + (lang === 'zh' ? '修复' : 'Fix') + ': ' + tx(r.fix, r.fixEn) + '</span> ' +
-          '<span class="rule-topics">' + r.topics.join(' ') + '</span></div>';
+        if (r) note.innerHTML += '<div class="rule-row"><span class="rule-code">' + esc(r.code) + '</span><b>' + esc(tx(m.name, m.nameEn)) + '</b> — ' +
+          esc(tx(r.why, r.whyEn)) + '<br><span class="rule-fix">' + (lang === 'zh' ? '修复' : 'Fix') + ': ' + esc(tx(r.fix, r.fixEn)) + '</span> ' +
+          '<span class="rule-topics">' + esc(r.topics.join(' ')) + '</span></div>';
       });
     }
   }
@@ -1138,8 +1150,8 @@
     d.perMetric.forEach(function (m) {
       var dcls = m.delta > 0 ? 'delta-up' : m.delta < 0 ? 'delta-down' : 'delta-flat';
       var ds = (m.delta > 0 ? '+' : '') + m.delta;
-      h += '<tr><td class="dname">' + tx(m.name, m.nameEn) + '</td><td>' + m.baselineScore + '</td><td>' + m.candidateScore + '</td>' +
-        '<td class="' + dcls + '">' + ds + '</td><td class="' + dcls + '">' + t('t.state.' + m.status) + '</td></tr>';
+      h += '<tr><td class="dname">' + esc(tx(m.name, m.nameEn)) + '</td><td>' + esc(m.baselineScore) + '</td><td>' + esc(m.candidateScore) + '</td>' +
+        '<td class="' + dcls + '">' + esc(ds) + '</td><td class="' + dcls + '">' + t('t.state.' + m.status) + '</td></tr>';
     });
     h += '</tbody></table>';
     h += '<div class="diff-chips">' +
@@ -1266,16 +1278,10 @@
     box.innerHTML = h;
   }
   function importBudgetSuite(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var suite = JSON.parse(reader.result);
-        if (!RO.fleetGate.validateSuite(suite).ok) throw new Error('bad');
-        runBudgetSuite(suite);
-      } catch (e) { toast(t('t.budgetBadSuite'), true); }
-    };
-    reader.readAsText(file);
+    readJson(file, 't.budgetBadSuite', function (suite) {
+      if (!RO.fleetGate.validateSuite(suite).ok) throw new Error('bad');
+      runBudgetSuite(suite);
+    });
   }
   function exportBudgetReport() {
     if (!state.budgetReport) { toast(t('t.budgetEmpty'), true); return; }
@@ -1346,17 +1352,24 @@
     h += '</details>';
     box.innerHTML = h;
   }
-  function importFleetSuite(file) {
+  // 读取用户选择的 JSON 文件：解析失败 / 读取失败 / 校验抛错都落到同一条错误提示。
+  function readJson(file, badKey, fn) {
     if (!file) return;
     var reader = new FileReader();
+    function fail() { toast(t(badKey), true); }
     reader.onload = function () {
-      try {
-        var suite = JSON.parse(reader.result);
-        if (!RO.fleetGate.validateSuite(suite).ok) throw new Error('bad');
-        runFleetSuite(suite);
-      } catch (e) { toast(t('t.fleetBadSuite'), true); }
+      var obj;
+      try { obj = JSON.parse(reader.result); } catch (e) { fail(); return; }
+      try { fn(obj); } catch (e) { fail(); }
     };
+    reader.onerror = fail;
     reader.readAsText(file);
+  }
+  function importFleetSuite(file) {
+    readJson(file, 't.fleetBadSuite', function (suite) {
+      if (!RO.fleetGate.validateSuite(suite).ok) throw new Error('bad');
+      runFleetSuite(suite);
+    });
   }
   function exportFleetReport() {
     if (!state.fleetReport) { toast(t('t.fleetEmpty'), true); return; }
@@ -1438,16 +1451,10 @@
     box.innerHTML = h;
   }
   function importChangeoverSuite(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var suite = JSON.parse(reader.result);
-        if (!RO.changeoverGate.validateSuite(suite).ok) throw new Error('bad');
-        runChangeoverSuite(suite);
-      } catch (e) { toast(t('t.changeoverBadSuite'), true); }
-    };
-    reader.readAsText(file);
+    readJson(file, 't.changeoverBadSuite', function (suite) {
+      if (!RO.changeoverGate.validateSuite(suite).ok) throw new Error('bad');
+      runChangeoverSuite(suite);
+    });
   }
   function exportChangeoverReport() {
     if (!state.changeoverReport) { toast(t('t.changeoverEmpty'), true); return; }
@@ -1529,16 +1536,10 @@
     box.innerHTML = h;
   }
   function importEvalSubmission(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var sub = JSON.parse(reader.result);
-        if (!RO.evalAudit.validateSubmission(sub).ok) throw new Error('bad');
-        runEvalAudit(sub);
-      } catch (e) { toast(t('t.evalBadSubmission'), true); }
-    };
-    reader.readAsText(file);
+    readJson(file, 't.evalBadSubmission', function (sub) {
+      if (!RO.evalAudit.validateSubmission(sub).ok) throw new Error('bad');
+      runEvalAudit(sub);
+    });
   }
   function exportEvalReport() {
     if (!state.evalReport) { toast(t('t.evalEmpty'), true); return; }
@@ -1627,16 +1628,10 @@
     box.innerHTML = h;
   }
   function importIntegritySubmission(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var sub = JSON.parse(reader.result);
-        if (!RO.releaseIntegrity.validateSubmission(sub).ok) throw new Error('bad');
-        runIntegrity(sub);
-      } catch (e) { toast(t('t.integrityBadSubmission'), true); }
-    };
-    reader.readAsText(file);
+    readJson(file, 't.integrityBadSubmission', function (sub) {
+      if (!RO.releaseIntegrity.validateSubmission(sub).ok) throw new Error('bad');
+      runIntegrity(sub);
+    });
   }
   function exportIntegrityReport() {
     if (!state.integrityReport) { toast(t('t.integrityEmpty'), true); return; }
@@ -1680,18 +1675,12 @@
     box.innerHTML = h;
   }
   function importRecoveryLabels(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var obj = JSON.parse(reader.result);
-        var list = Array.isArray(obj) ? obj : obj.episodes;
-        if (!Array.isArray(list) || !list.length || !list.some(function (a) { return a && a.episodeId && ['success','failure','recovery'].indexOf(a.outcome) >= 0; })) throw new Error('bad');
-        state.recoveryAnnotations = obj;
-        buildRecoveryPack();
-      } catch (e) { toast(t('t.recoveryBadLabels'), true); }
-    };
-    reader.readAsText(file);
+    readJson(file, 't.recoveryBadLabels', function (obj) {
+      var list = Array.isArray(obj) ? obj : obj.episodes;
+      if (!Array.isArray(list) || !list.length || !list.some(function (a) { return a && a.episodeId && ['success','failure','recovery'].indexOf(a.outcome) >= 0; })) throw new Error('bad');
+      state.recoveryAnnotations = obj;
+      buildRecoveryPack();
+    });
   }
   function exportRecoveryPack() {
     if (!state.recoveryPack) { toast(t('t.recoveryEmpty'), true); return; }
@@ -1718,7 +1707,8 @@
       '<div class="pipeline-stat"><b>' + (s.baselineSuccessRate * 100).toFixed(1) + '%</b><span>' + t('t.colBase') + '</span></div>' +
       '<div class="pipeline-stat"><b>' + (s.candidateSuccessRate * 100).toFixed(1) + '%</b><span>' + t('t.colCand') + '</span></div>' +
       '<div class="pipeline-stat ' + (s.successDelta < 0 ? 'bad' : 'good') + '"><b>' + (s.successDelta > 0 ? '+' : '') + s.successDelta + ' pp</b><span>' + (lang === 'zh' ? '成功率变化' : 'Success Δ') + '</span></div>' +
-      '<div class="pipeline-stat"><b>' + s.runs + '</b><span>rollouts</span></div></div>';
+      '<div class="pipeline-stat"><b>' + s.runs + '</b><span>rollouts</span></div>' +
+      '<div class="pipeline-stat"><b>' + (r.ci ? r.ci.exitCode : '—') + '</b><span>' + t('t.fleetCiExit') + '</span></div></div>';
     if (r.reasons.length) h += '<div class="pipeline-warnings">' + r.reasons.slice(0, 8).map(function (x) { return '<div>· ' + esc(x.taskId) + ' · ' + esc(x.code) + (x.value != null ? ' · ' + esc(JSON.stringify(x.value)) : '') + '</div>'; }).join('') + '</div>';
     h += '<div class="pipeline-table-wrap"><table class="pipeline-table"><thead><tr><th>' + (lang === 'zh' ? '任务' : 'Task') + '</th><th>' + t('t.colBase') + '</th><th>' + t('t.colCand') + '</th><th>Δ</th><th>' + (lang === 'zh' ? '干预率' : 'Intervention') + '</th><th>' + (lang === 'zh' ? '状态' : 'State') + '</th></tr></thead><tbody>';
     r.tasks.forEach(function (task) {
@@ -1731,16 +1721,10 @@
     box.innerHTML = h;
   }
   function importRegressionSuite(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var suite = JSON.parse(reader.result);
-        if (!RO.regression.validateSuite(suite).ok) throw new Error('bad');
-        runRegressionSuite(suite);
-      } catch (e) { toast(t('t.regressionBadSuite'), true); }
-    };
-    reader.readAsText(file);
+    readJson(file, 't.regressionBadSuite', function (suite) {
+      if (!RO.regression.validateSuite(suite).ok) throw new Error('bad');
+      runRegressionSuite(suite);
+    });
   }
   function exportRegressionReport() {
     if (!state.regressionReport) { toast(t('t.regressionEmpty'), true); return; }
@@ -1807,8 +1791,8 @@
         var row = document.createElement('div');
         row.className = 'fb-rule';
         var v = fbVerdicts[code];
-        row.innerHTML = '<span class="fb-rule-code">' + code + '</span>' +
-          '<span class="fb-rule-name">' + name + '</span>' +
+        row.innerHTML = '<span class="fb-rule-code">' + esc(code) + '</span>' +
+          '<span class="fb-rule-name">' + esc(name) + '</span>' +
           '<div class="fb-pick">' +
             '<button type="button" data-code="' + code + '" data-verdict="false_positive" class="' + (v === 'false_positive' ? 'fp-on' : '') + '">' + t('t.fbFalsePos') + '</button>' +
             '<button type="button" data-code="' + code + '" data-verdict="useful" class="' + (v === 'useful' ? 'use-on' : '') + '">' + t('t.fbUseful') + '</button>' +
@@ -1858,10 +1842,67 @@
     } else fallback();
   }
 
+  // ---------- 区块导航：10 个面板的滚动高亮 + 平滑跳转 ----------
+  function initSuiteNav() {
+    var nav = $('suiteNav'); if (!nav) return;
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    if (!links.length) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    function setActive(id) {
+      var hit = null;
+      links.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('active', on);
+        if (on) { a.setAttribute('aria-current', 'true'); hit = a; } else a.removeAttribute('aria-current');
+      });
+      // 窄屏时把当前项滚到导航条中间
+      if (hit && nav.scrollWidth > nav.clientWidth + 4 && typeof nav.scrollTo === 'function') {
+        var left = hit.offsetLeft - (nav.clientWidth - hit.offsetWidth) / 2;
+        try { nav.scrollTo({ left: Math.max(0, left), behavior: 'auto' }); } catch (e) { nav.scrollLeft = Math.max(0, left); }
+      }
+    }
+    var lastId = links[links.length - 1].getAttribute('href').slice(1);
+    var docEl = document.documentElement;
+    function atBottom() { return global.innerHeight + global.scrollY >= docEl.scrollHeight - 4; }
+    if ('IntersectionObserver' in global) {
+      var io = new global.IntersectionObserver(function (entries) {
+        // 已滚到页面底部时以底部兜底为准，避免末尾短区块把高亮抢回去
+        if (atBottom()) return;
+        entries.forEach(function (en) { if (en.isIntersecting && byId[en.target.id]) setActive(en.target.id); });
+      }, { rootMargin: '-150px 0px -62% 0px', threshold: 0 });
+      Object.keys(byId).forEach(function (id) { var el = $(id); if (el) io.observe(el); });
+    }
+    links.forEach(function (a) {
+      a.onclick = function (e) {
+        var id = a.getAttribute('href').slice(1), target = $(id);
+        if (!target) return;
+        e.preventDefault();
+        var reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (target.scrollIntoView) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        if (global.history && global.history.replaceState) global.history.replaceState(null, '', '#' + id);
+        setActive(id);
+      };
+    });
+    // 滚到页面底部时末尾区块很短，观察器可能命中不到：直接高亮最后一项
+    var ticking = false;
+    global.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+        ticking = false;
+        if (atBottom()) setActive(lastId);
+      });
+    }, { passive: true });
+    var initial = (location.hash || '').slice(1);
+    setActive(byId[initial] ? initial : 'checkSection');
+  }
+
   // ---------- 事件绑定 ----------
   function bind() {
     $('btnSample').onclick = function () { if (RO.track) RO.track("load_demo", "app"); loadDemo(); };
-    $('fileInput').onchange = function (e) { handleFiles(e.target.files); };
+    // 选择文件后清空 input.value：同一个文件改完再导入一次也能触发 change
+    $('fileInput').onchange = function (e) { handleFiles(e.target.files); e.target.value = ''; };
     $('btnPlay').onclick = function () { if (!state.engine) return; state.engine.toggle(); $('btnPlay').textContent = state.engine.playing ? '❚❚' : '▶'; };
     $('btnPrev').onclick = function () { state.engine && state.engine.step(-1); };
     $('btnNext').onclick = function () { state.engine && state.engine.step(1); };
@@ -1872,7 +1913,7 @@
     if ($('btnCleanExport')) $('btnCleanExport').onclick = exportCleanSet;
     if ($('btnImportBench') && $('benchFile')) {
       $('btnImportBench').onclick = function () { $('benchFile').click(); };
-      $('benchFile').onchange = function (e) { if (e.target.files.length) importBenchmark(e.target.files[0]); };
+      $('benchFile').onchange = function (e) { if (e.target.files.length) importBenchmark(e.target.files[0]); e.target.value = ''; };
     }
     if ($('btnSimClear')) $('btnSimClear').onclick = renderSimClusters;
     if ($('btnPolicyDemo')) $('btnPolicyDemo').onclick = runPolicyDemo;
@@ -1884,7 +1925,7 @@
     }
     if ($('btnPolicyImport') && $('policyFile')) {
       $('btnPolicyImport').onclick = function () { $('policyFile').click(); };
-      $('policyFile').onchange = function (e) { if (e.target.files.length) importPolicy(e.target.files[0]); };
+      $('policyFile').onchange = function (e) { if (e.target.files.length) importPolicy(e.target.files[0]); e.target.value = ''; };
     }
     $('btnPack').onclick = loadRulePack;
     $('btnExportMcap').onclick = exportMcap;
@@ -1906,31 +1947,31 @@
     $('btnCompare').onclick = runCompare;
     $('btnFleetDemo').onclick = function () { runFleetSuite(RO.fleetGate.demo()); };
     $('btnImportFleet').onclick = function () { $('fleetFile').click(); };
-    $('fleetFile').onchange = function (e) { if (e.target.files.length) importFleetSuite(e.target.files[0]); };
+    $('fleetFile').onchange = function (e) { if (e.target.files.length) importFleetSuite(e.target.files[0]); e.target.value = ''; };
     $('btnExportFleet').onclick = exportFleetReport;
     $('btnChangeoverDemo').onclick = function () { runChangeoverSuite(RO.changeoverGate.demo()); };
     $('btnImportChangeover').onclick = function () { $('changeoverFile').click(); };
-    $('changeoverFile').onchange = function (e) { if (e.target.files.length) importChangeoverSuite(e.target.files[0]); };
+    $('changeoverFile').onchange = function (e) { if (e.target.files.length) importChangeoverSuite(e.target.files[0]); e.target.value = ''; };
     $('btnExportChangeover').onclick = exportChangeoverReport;
     $('btnEvalDemo').onclick = function () { runEvalAudit(RO.evalAudit.demo()); };
     $('btnImportEval').onclick = function () { $('evalFile').click(); };
-    $('evalFile').onchange = function (e) { if (e.target.files.length) importEvalSubmission(e.target.files[0]); };
+    $('evalFile').onchange = function (e) { if (e.target.files.length) importEvalSubmission(e.target.files[0]); e.target.value = ''; };
     $('btnExportEval').onclick = exportEvalReport;
     $('btnIntegrityDemo').onclick = function () { runIntegrity(RO.releaseIntegrity.demo()); };
     $('btnImportIntegrity').onclick = function () { $('integrityFile').click(); };
-    $('integrityFile').onchange = function (e) { if (e.target.files.length) importIntegritySubmission(e.target.files[0]); };
+    $('integrityFile').onchange = function (e) { if (e.target.files.length) importIntegritySubmission(e.target.files[0]); e.target.value = ''; };
     $('btnExportIntegrity').onclick = exportIntegrityReport;
     $('btnBudgetDemo').onclick = function () { runBudgetSuite(RO.fleetGate.budgetDemo()); };
     $('btnImportBudget').onclick = function () { $('budgetFile').click(); };
-    $('budgetFile').onchange = function (e) { if (e.target.files.length) importBudgetSuite(e.target.files[0]); };
+    $('budgetFile').onchange = function (e) { if (e.target.files.length) importBudgetSuite(e.target.files[0]); e.target.value = ''; };
     $('btnExportBudget').onclick = exportBudgetReport;
     $('btnBuildRecovery').onclick = buildRecoveryPack;
     $('btnImportLabels').onclick = function () { $('recoveryLabelsFile').click(); };
-    $('recoveryLabelsFile').onchange = function (e) { if (e.target.files.length) importRecoveryLabels(e.target.files[0]); };
+    $('recoveryLabelsFile').onchange = function (e) { if (e.target.files.length) importRecoveryLabels(e.target.files[0]); e.target.value = ''; };
     $('btnExportRecovery').onclick = exportRecoveryPack;
     $('btnRegressionDemo').onclick = function () { runRegressionSuite(RO.regression.demo()); };
     $('btnImportRegression').onclick = function () { $('regressionFile').click(); };
-    $('regressionFile').onchange = function (e) { if (e.target.files.length) importRegressionSuite(e.target.files[0]); };
+    $('regressionFile').onchange = function (e) { if (e.target.files.length) importRegressionSuite(e.target.files[0]); e.target.value = ''; };
     $('btnExportRegression').onclick = exportRegressionReport;
     $('btnExportAdapter').onclick = exportAdapter;
     $('adapterSelect').onchange = renderAdapterResult;
@@ -1940,7 +1981,7 @@
     window.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
   }
   function init() {
-    bind(); initWasm(); applyLang();
+    bind(); initWasm(); initSuiteNav(); applyLang();
     // 语言切换统一由 lang.js 的下拉框派发事件驱动
     document.addEventListener('robotpulse:langchange', function (e) {
       var next = e.detail && e.detail.lang;
