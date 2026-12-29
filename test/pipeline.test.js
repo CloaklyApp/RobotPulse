@@ -13,6 +13,7 @@ require(path.join(root, 'app/js/release-integrity.js'));
 require(path.join(root, 'app/js/adapters.js'));
 require(path.join(root, 'app/js/share.js'));
 require(path.join(root, 'assets/acceptance.js'));
+require(path.join(root, 'assets/report.js'));
 const RO = globalThis.RO;
 
 function episodesFor(ds) {
@@ -911,7 +912,7 @@ test('i18n: site and tool dictionaries keep en/zh keys in sync and cover all mar
   assert.equal(Object.keys(site.en).length, Object.keys(site.zh).length);
   assert.equal(Object.keys(app.en).length, Object.keys(app.zh).length);
 
-  const sitePages = ['index.html', 'changeover.html', 'account.html', 'success.html', 'privacy.html', 'terms.html', 'refund.html'];
+  const sitePages = ['index.html', 'report-sample.html', 'changeover.html', 'account.html', 'success.html', 'privacy.html', 'terms.html', 'refund.html'];
   const used = new Set();
   for (const f of sitePages) {
     const html = fs.readFileSync(path.join(root, f), 'utf8');
@@ -945,7 +946,7 @@ test('i18n: site and tool dictionaries keep en/zh keys in sync and cover all mar
 });
 
 test('site assets: every local script, stylesheet, example link and nav target resolves', () => {
-  for (const page of ['app/index.html', 'index.html', 'changeover.html', 'policy-check.html']) {
+  for (const page of ['app/index.html', 'index.html', 'report-sample.html', 'changeover.html', 'policy-check.html']) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     const dir = path.dirname(path.join(root, page));
     for (const m of html.matchAll(/(?:src|href)="([^"#][^"]*)"/g)) {
@@ -1031,7 +1032,7 @@ test('analytics: site track() events stay inside the auth worker allow-list', ()
   const m = src.match(/const ANALYTICS_EVENTS = new Set\(\[([\s\S]*?)\]\);/);
   assert.ok(m, 'worker ANALYTICS_EVENTS allow-list not found');
   const allowed = new Set([...m[1].matchAll(/"([a-z0-9_]+)"/g)].map(x => x[1]));
-  const files = ['app/js/app-live.js', 'assets/app.js', 'assets/account.js', 'policy-check.html'];
+  const files = ['app/js/app-live.js', 'assets/app.js', 'assets/report.js', 'assets/account.js', 'policy-check.html'];
   const used = new Set();
   for (const f of files) {
     const text = fs.readFileSync(path.join(root, f), 'utf8');
@@ -1069,4 +1070,47 @@ test('acceptance sheet: pasted numbers map to the same CI contract and critical-
   assert.equal(incomplete.verdict, 'REVIEW');
   assert.equal(incomplete.ci.exitCode, 2);
   assert.deepEqual(incomplete.ci.reviewReasons, ['insufficient_evidence']);
+});
+
+test('report generator: signable payload, CSV and print HTML match the acceptance CI contract', async () => {
+  const R = RO.report;
+  assert.equal(R.SCHEMA, 'robotpulse.acceptance-report.v1');
+  const result = RO.acceptance.evaluate({
+    baseline: '98%, 60/h, 5%', candidate: '98%, 30/h, 10%', criticalFailure: false
+  });
+  const report = R.build(result, {
+    lang: 'zh', demo: true, station: 'Line 2 · "bin" picking',
+    claimedThroughput: 60, cycles: 150, attribution: 'conditions', decision: 'relocate',
+    note: '<img src=x onerror="alert(1)">'
+  });
+  assert.equal(report.verdict, 'BLOCK');
+  assert.equal(report.exitCode, 1);
+  assert.equal(report.lang, 'zh');
+  assert.equal(report.attribution, 'conditions');
+  const payload = R.payloadForSigning(report);
+  assert.ok(!('digest' in payload) && !('signature' in payload), 'signature payload excludes digest and signature');
+  assert.equal(JSON.stringify(payload), JSON.stringify(R.payloadForSigning(report)), 'signature payload is deterministic');
+
+  await R.finalize(report);
+  assert.equal(report.signature, null, 'unsigned when no auth token');
+  if (report.digest) assert.match(report.digest, /^[0-9a-f]{64}$/);
+
+  const csvText = R.csv(report);
+  assert.ok(csvText.startsWith('\uFEFF'), 'CSV has UTF-8 BOM for Excel');
+  assert.match(csvText, /station,"Line 2 · ""bin"" picking"/);
+  assert.match(csvText, /ci_exit_code,1/);
+  assert.match(csvText, /candidate_successes_per_hour,30/);
+
+  const htmlText = R.html(report);
+  assert.match(htmlText, /@page\{size:A4/);
+  assert.match(htmlText, /测量口径与验收规则/);
+  assert.match(htmlText, /签字栏/);
+  assert.match(htmlText, /公开数据示例/);
+  assert.ok(!htmlText.includes('<img src=x'), 'report HTML escapes injected markup');
+  assert.ok(htmlText.includes('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;'), 'escaped note appears as text');
+
+  const signed = Object.assign({}, report, { signature: { alg: 'HMAC-SHA256', signedAt: '2026-12-29T00:00:00.000Z', sig: 'a'.repeat(64) } });
+  const signedHtml = R.html(signed);
+  assert.match(signedHtml, /RobotPulse 已签名/);
+  assert.match(signedHtml, /a{64}/);
 });

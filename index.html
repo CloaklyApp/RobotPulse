@@ -50,8 +50,9 @@
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any (runs in a modern web browser)",
       "url": "https://robotpulse.ai/app/index.html",
-      "description": "Browser-local integration handoff acceptance sheet: paste successes per hour, intervention rate and critical failures for an instant PASS / REVIEW / BLOCK CI verdict, backed by five local release gates. Raw rollout data never leaves your machine.",
+      "description": "Browser-local integration handoff acceptance sheet: paste successes per hour, intervention rate and critical failures for an instant PASS / REVIEW / BLOCK CI verdict, then generate a signable acceptance report (HTML + CSV + methodology + verifiable SHA-256). Raw rollout data never leaves your machine.",
       "featureList": [
+        "Signable handoff acceptance report: print-ready HTML, raw CSV, methodology page, deviation attribution, decision sign-off and verifiable digest / server signature",
         "Instant handoff acceptance sheet: successes per hour, intervention rate, critical-failure veto and CI exit code 0 / 2 / 1",
         "Cluster-aware fleet release gate with policy manifests, paired robot statistics, 95% confidence intervals and CI exit codes",
         "Six-dimension health check with 0-100 score and one-click jump to suspect frames",
@@ -151,6 +152,7 @@
         <span><b class="tick">✓</b> <span data-i18n="hero.note1">Successes per hour</span></span>
         <span><b class="tick">✓</b> <span data-i18n="hero.note2">Intervention rate</span></span>
         <span><b class="tick">✓</b> <span data-i18n="hero.note3">Critical-failure veto</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note4">Signable report</span></span>
       </div>
     </div>
     <div class="mock acc" id="acceptance">
@@ -179,7 +181,35 @@
         <div class="mock-item"><span class="badge b-amber"></span><span class="nm" data-i18n="acc.m3">Intervention Δ</span><span class="val" id="accM3">0.00 pp</span></div>
         <div class="mock-item"><span class="badge b-red" id="accDot"></span><span class="nm" data-i18n="acc.m4">Sign-off</span><span class="val" id="accSignoff" style="color:var(--red)">Blocked</span></div>
       </div>
-      <div class="acc-foot"><span data-i18n="acc.hint">Order: success %, successes/hour, intervention %</span><a href="app/index.html#fleetSection" data-i18n="acc.open">Full gate suite →</a></div>
+      <div class="acc-report">
+        <details class="acc-extra">
+          <summary data-i18n="acc.extraTitle">Station details (optional)</summary>
+          <div class="acc-extra-grid">
+            <label><span data-i18n="acc.fStation">Station</span><input id="accStation" type="text" maxlength="120" placeholder="Line 2 · bin picking" data-i18n-placeholder="acc.phStation"></label>
+            <label><span data-i18n="acc.fClaimed">Claimed successes/h</span><input id="accClaimed" type="number" min="0" step="0.01" placeholder="30"></label>
+            <label><span data-i18n="acc.fCycles">Observed cycles</span><input id="accCycles" type="number" min="1" step="1" placeholder="150"></label>
+            <label><span data-i18n="acc.fAtt">Deviation attribution</span>
+              <select id="accAtt">
+                <option value="undetermined" data-i18n="acc.att.undetermined">Not determined</option>
+                <option value="equipment" data-i18n="acc.att.equipment">Equipment capability</option>
+                <option value="conditions" data-i18n="acc.att.conditions">Conditions &amp; material</option>
+                <option value="management" data-i18n="acc.att.management">Management &amp; scheduling</option>
+              </select></label>
+            <label><span data-i18n="acc.fDecision">Decision</span>
+              <select id="accDecision">
+                <option value="auto" data-i18n="acc.dec.auto">Follow gate verdict</option>
+                <option value="replicate" data-i18n="acc.dec.replicate">Replicate to next station</option>
+                <option value="relocate" data-i18n="acc.dec.relocate">Move to another station</option>
+                <option value="return" data-i18n="acc.dec.return">Return / do not renew</option>
+              </select></label>
+          </div>
+        </details>
+        <div class="acc-report-row">
+          <button type="button" class="btn btn-primary acc-report-btn" id="accReportBtn" data-i18n="acc.genReport">Generate signable report →</button>
+          <span class="acc-report-note" id="accReportState" data-i18n="acc.reportNote">HTML + CSV · local SHA-256 · zero upload</span>
+        </div>
+      </div>
+      <div class="acc-foot"><span data-i18n="acc.hint">Order: success %, successes/hour, intervention %</span><a href="report-sample.html" data-i18n="acc.sample">Sample report</a><a href="app/index.html#fleetSection" data-i18n="acc.open">Full gate suite →</a></div>
     </div>
   </div>
 </header>
@@ -446,6 +476,7 @@
 <script src="assets/lang.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/acceptance.js"></script>
+<script src="assets/report.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/nav-account.js"></script>
 </body>

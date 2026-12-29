@@ -99,6 +99,19 @@ h1 .grad{color:var(--teal)}
 .acc-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px;margin-top:12px;font-size:11.5px;color:var(--dim)}
 .acc-foot a{color:var(--teal);text-decoration:none}
 .acc-foot a:hover{text-decoration:underline}
+.acc-report{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.acc-extra summary{cursor:pointer;font-size:12px;color:var(--teal);list-style:none;display:inline-flex;align-items:center;gap:6px}
+.acc-extra summary::-webkit-details-marker{display:none}
+.acc-extra summary::before{content:'▸';font-size:11px}
+.acc-extra[open] summary::before{content:'▾'}
+.acc-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.acc-extra-grid label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--dim)}
+.acc-extra-grid input,.acc-extra-grid select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--txt);font-size:12px}
+.acc-extra-grid input:focus,.acc-extra-grid select:focus{outline:1px solid var(--teal);border-color:var(--teal)}
+.acc-report-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.acc-report-btn{padding:8px 13px;font-size:12.5px}
+.acc-report-note{font-size:11px;color:var(--dim)}
+@media(max-width:640px){.acc-extra-grid{grid-template-columns:1fr}}
 .acc .mock-item{padding:7px 10px}
 
 /* sections */

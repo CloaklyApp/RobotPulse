@@ -146,20 +146,67 @@
     updateAcceptance(false);
   }
 
+  // 首屏可签字验收报告：本地生成 HTML + CSV，签名只发 SHA-256 摘要
+  var lastReport = null;
+  function reportStateText() {
+    if (!lastReport) return accText("acc.reportNote", "HTML + CSV · local SHA-256 · zero upload");
+    var prefix = accText(lastReport.signature ? "acc.reportSigned" : "acc.reportLocal", "SHA-256");
+    return prefix + " " + (lastReport.digest ? lastReport.digest.slice(0, 12) + "…" : "—");
+  }
+  function updateReportState() {
+    var el = document.getElementById("accReportState");
+    if (el) el.textContent = reportStateText();
+  }
+  function readMeta() {
+    var val = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; };
+    var lang = window.RobotPulseLang ? window.RobotPulseLang.get() : "en";
+    return {
+      station: val("accStation"),
+      claimedThroughput: val("accClaimed"),
+      cycles: val("accCycles"),
+      attribution: val("accAtt"),
+      decision: val("accDecision"),
+      lang: lang === "zh" ? "zh" : "en"
+    };
+  }
+  async function generateReport() {
+    if (!window.RO || !window.RO.acceptance || !window.RO.report) return;
+    updateAcceptance(false);
+    var result = window.RO.acceptance.evaluate(accInput);
+    var report = window.RO.report.build(result, readMeta());
+    await window.RO.report.finalize(report);
+    lastReport = report;
+    var stamp = report.generatedAt.slice(0, 10);
+    window.RO.report.download("handoff-acceptance-" + stamp + ".html", window.RO.report.html(report), "text/html;charset=utf-8");
+    window.RO.report.download("handoff-acceptance-" + stamp + ".csv", window.RO.report.csv(report), "text/csv;charset=utf-8");
+    updateReportState();
+    if (window.RO.track) window.RO.track("report_generate", "index");
+  }
+  function initReport() {
+    var btn = document.getElementById("accReportBtn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var p = generateReport();
+      if (p && p.catch) p.catch(function () {});
+    });
+  }
+
   function init() {
     bindBuyButtons();
     initCycleSwitch();
     fillEmails();
     fillYear();
     initAcceptance();
+    initReport();
   }
 
-  // 语言切换后重绑动态文案（降级按钮文字、邮箱、当前计价周期、验收判定）
+  // 语言切换后重绑动态文案（降级按钮文字、邮箱、当前计价周期、验收判定、报告状态）
   document.addEventListener("robotpulse:langchange", function () {
     bindBuyButtons();
     applyCycle(currentCycle, false);
     fillEmails();
     renderAcceptance();
+    updateReportState();
   });
 
   if (document.readyState === "loading") {

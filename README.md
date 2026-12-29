@@ -10,7 +10,8 @@ RobotPulse 的官网与在线工具。纯静态站点（无构建步骤、零后
 
 | 文件 | 说明 |
 |---|---|
-| `index.html` | 主页（首屏交付验收单 `assets/acceptance.js`：粘贴两行数字即出 PASS / REVIEW / BLOCK + CI 0/2/1；其后是门禁套件 / 功能 / 流程 / 定位对比 / 定价 / FAQ） |
+| `index.html` | 主页（首屏交付验收单 `assets/acceptance.js` + 可签字报告生成器 `assets/report.js`：粘贴两行数字即出 PASS / REVIEW / BLOCK + CI 0/2/1，一键生成含口径定义页、原始 CSV、偏差归因与可复算 SHA-256 的验收报告；其后是门禁套件 / 功能 / 流程 / 定位对比 / 定价 / FAQ） |
+| `report-sample.html` | 验收报告示例页（用公开口径数字演示生成器的真实产物，明确标注非现场实测） |
 | `changeover.html` | 换产回归门禁落地页（Code-as-Policy） |
 | `policy-check.html` | 策略效果对照（粘贴两组成功率，算绝对增益 / 相对增益 / Cohen's d） |
 | `app/index.html` | 在线工具（真实可玩，非截图）：10 个面板 + 区块导航 |
