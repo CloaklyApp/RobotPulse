@@ -120,7 +120,7 @@
       'how.4t': 'Export the gate result', 'how.4d': 'Download a CI-ready JSON report with PASS / REVIEW / BLOCK and exit code 0 / 2 / 1.',
 
       'price.kicker': 'Pricing', 'price.title': 'Sign the handoff, not another dashboard.',
-      'price.sub': 'Free: paste two lines and get an instant verdict. Pro: generate a signable acceptance report for each station handoff (about ¥990 per report in value) with methodology page, raw CSV and verifiable digest — zero upload. Team: shared baselines across projects.',
+      'price.sub': 'Free: paste two lines and get an instant verdict. Pro: generate a signable acceptance report for each station handoff (about $149 per report in value) with methodology page, raw CSV and verifiable digest — zero upload. Team: shared baselines across projects.',
       'price.open': '<strong>Open core, clear upgrade path.</strong> The local engine and base rules are open source. All five gate demos are free. Pro turns a verdict into a signable acceptance report (HTML + CSV + methodology + deviation attribution + SHA-256 / server signature) and unlocks export for all five gates (fleet, changeover, evidence audit, release integrity, budget), recovery packs and training adapters. Team adds shared baselines and project thresholds. Enterprise deployment options are on the roadmap.',
       'plan.free.desc': 'Check a log before you commit to the pipeline.', 'plan.free.per': 'forever · open source',
       'plan.pro.desc': 'For integrators settling a station handoff.', 'plan.pro.per': 'billed monthly · cancel anytime', 'plan.pro.pop': 'SIGNABLE REPORT',
