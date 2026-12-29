@@ -12,6 +12,7 @@ require(path.join(root, 'app/js/eval-audit.js'));
 require(path.join(root, 'app/js/release-integrity.js'));
 require(path.join(root, 'app/js/adapters.js'));
 require(path.join(root, 'app/js/share.js'));
+require(path.join(root, 'assets/acceptance.js'));
 const RO = globalThis.RO;
 
 function episodesFor(ds) {
@@ -1038,4 +1039,34 @@ test('analytics: site track() events stay inside the auth worker allow-list', ()
   }
   assert.ok(used.size >= 14, 'expected demo, export and per-gate tracking calls');
   assert.deepEqual([...used].filter(k => !allowed.has(k)), [], 'site events missing from worker allow-list');
+});
+
+test('acceptance sheet: pasted numbers map to the same CI contract and critical-failure veto', () => {
+  const A = RO.acceptance;
+  assert.deepEqual(A.parseLine('92.5%, 24.86/h, 2%'), { successPct: 92.5, throughputPerHour: 24.86, interventionPct: 2 });
+  assert.deepEqual(A.parseLine('92.5 24.86 2'), { successPct: 92.5, throughputPerHour: 24.86, interventionPct: 2 });
+
+  const veto = A.evaluate({ baseline: '92.5%, 24.86/h, 2%', candidate: '92.5%, 24.86/h, 2%', criticalFailure: true });
+  assert.equal(veto.verdict, 'BLOCK');
+  assert.equal(veto.ci.exitCode, 1);
+  assert.equal(veto.signOff.allowed, false);
+  assert.ok(veto.ci.blockingReasons.includes('new_critical_failure'));
+
+  const pass = A.evaluate({ baseline: '92.5%, 24.86/h, 2%', candidate: '93.0%, 25.10/h, 1.5%', criticalFailure: false });
+  assert.equal(pass.verdict, 'PASS');
+  assert.equal(pass.ci.exitCode, 0);
+  assert.equal(pass.signOff.allowed, true);
+
+  const throughput = A.evaluate({ baseline: '92.5%, 24.86/h, 2%', candidate: '92.5%, 20.00/h, 2%', criticalFailure: false });
+  assert.equal(throughput.verdict, 'BLOCK');
+  assert.ok(throughput.ci.blockingReasons.includes('throughput_regression'));
+
+  const marginal = A.evaluate({ baseline: '92.5%, 24.86/h, 2%', candidate: '91.5%, 24.86/h, 2%', criticalFailure: false });
+  assert.equal(marginal.verdict, 'REVIEW');
+  assert.equal(marginal.ci.exitCode, 2);
+
+  const incomplete = A.evaluate({ baseline: '92.5%', candidate: '93%, 25/h, 1%', criticalFailure: false });
+  assert.equal(incomplete.verdict, 'REVIEW');
+  assert.equal(incomplete.ci.exitCode, 2);
+  assert.deepEqual(incomplete.ci.reviewReasons, ['insufficient_evidence']);
 });

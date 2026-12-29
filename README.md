@@ -1,4 +1,4 @@
-# RobotPulse — Local release evidence for robot policies
+# RobotPulse — Integration handoff acceptance sheet & local release gates
 
 RobotPulse 的官网与在线工具。纯静态站点（无构建步骤、零后端），支持 **English / 中文** 双语切换。
 
@@ -10,7 +10,7 @@ RobotPulse 的官网与在线工具。纯静态站点（无构建步骤、零后
 
 | 文件 | 说明 |
 |---|---|
-| `index.html` | 主页（Hero / 门禁套件 / 功能 / 流程 / 对比 / 定价 / FAQ） |
+| `index.html` | 主页（首屏交付验收单 `assets/acceptance.js`：粘贴两行数字即出 PASS / REVIEW / BLOCK + CI 0/2/1；其后是门禁套件 / 功能 / 流程 / 定位对比 / 定价 / FAQ） |
 | `changeover.html` | 换产回归门禁落地页（Code-as-Policy） |
 | `policy-check.html` | 策略效果对照（粘贴两组成功率，算绝对增益 / 相对增益 / Cohen's d） |
 | `app/index.html` | 在线工具（真实可玩，非截图）：10 个面板 + 区块导航 |

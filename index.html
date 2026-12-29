@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title data-i18n="title.index">RobotPulse — Local release gate for robot policies</title>
-<meta name="description" data-i18n-content="meta.desc" content="Turn multi-robot rollout results into release evidence: paired robot statistics, 95% confidence intervals, critical-failure blocks and CI verdicts. Browser-local, zero upload.">
+<title data-i18n="title.index">RobotPulse — Integration handoff acceptance sheet</title>
+<meta name="description" data-i18n-content="meta.desc" content="Paste two lines of rollout numbers — successes per hour, intervention rate and critical failures — and get a PASS / REVIEW / BLOCK CI verdict for integration handoff sign-off. Browser-local, zero upload.">
 <link rel="canonical" href="https://robotpulse.ai/">
 <meta name="theme-color" content="#0B0F17">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -13,14 +13,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RobotPulse">
 <meta property="og:url" content="https://robotpulse.ai/">
-<meta property="og:title" content="RobotPulse — Local release gate for robot policies">
-<meta property="og:description" content="Catch critical robot policy regressions with paired fleet statistics, 95% confidence intervals and CI verdicts. Raw data never uploaded.">
+<meta property="og:title" content="RobotPulse — Integration handoff acceptance sheet">
+<meta property="og:description" content="Paste baseline and candidate numbers: successes/hour, intervention rate, critical-failure veto. Get a CI verdict for handoff sign-off. Zero upload.">
 <meta property="og:image" content="https://robotpulse.ai/assets/logo.png">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RobotPulse — Local release gate for robot policies">
-<meta name="twitter:description" content="Multi-robot release evidence, critical-failure blocks and CI verdicts. Browser-local. Zero upload.">
+<meta name="twitter:title" content="RobotPulse — Integration handoff acceptance sheet">
+<meta name="twitter:description" content="Successes/hour, intervention rate, critical-failure veto → PASS / REVIEW / BLOCK for handoff sign-off. Zero upload.">
 <meta name="twitter:image" content="https://robotpulse.ai/assets/logo.png">
 
 <script type="application/ld+json">
@@ -50,8 +50,9 @@
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any (runs in a modern web browser)",
       "url": "https://robotpulse.ai/app/index.html",
-      "description": "Browser-local release gate for robot policies: paired multi-robot statistics, 95% confidence intervals, critical-failure blocks, and CI-ready PASS / REVIEW / BLOCK reports. Raw rollout data never leaves your machine.",
+      "description": "Browser-local integration handoff acceptance sheet: paste successes per hour, intervention rate and critical failures for an instant PASS / REVIEW / BLOCK CI verdict, backed by five local release gates. Raw rollout data never leaves your machine.",
       "featureList": [
+        "Instant handoff acceptance sheet: successes per hour, intervention rate, critical-failure veto and CI exit code 0 / 2 / 1",
         "Cluster-aware fleet release gate with policy manifests, paired robot statistics, 95% confidence intervals and CI exit codes",
         "Six-dimension health check with 0-100 score and one-click jump to suspect frames",
         "Failure-to-recovery data pack: success / failure / recovery candidates with provenance",
@@ -139,33 +140,46 @@
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Local release evidence for robot policies</span></div>
-      <h1 data-i18n-html="hero.h1">Know before you ship.<br>Catch the regression.<br><span class="grad">Keep your data local.</span></h1>
-      <p class="lead" data-i18n="hero.lead">RobotPulse turns multi-robot rollout results into release evidence. Compare baseline and candidate policies with paired robot statistics, catch critical task failures, and export a PASS / REVIEW / BLOCK verdict for CI — all in your browser, with zero upload.</p>
+      <div class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Integration handoff acceptance sheet</span></div>
+      <h1 data-i18n-html="hero.h1">Sign the handoff.<br>Or block it.<br><span class="grad">With numbers, not vibes.</span></h1>
+      <p class="lead" data-i18n="hero.lead">Paste two lines of rollout numbers — success rate, successes per hour and manual intervention — plus any critical failure. Get a PASS / REVIEW / BLOCK verdict with a CI exit code on the spot. Browser-local, zero upload.</p>
       <div class="hero-cta">
-        <a href="app/index.html#fleetSection" class="btn btn-primary" data-i18n="hero.cta1">Run the fleet demo →</a>
-        <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">See how it works</a>
+        <a href="#acceptance" class="btn btn-primary" data-i18n="hero.cta1">Paste numbers →</a>
+        <a href="#suite" class="btn btn-ghost" data-i18n="hero.cta2">See the five gates</a>
       </div>
       <div class="hero-note">
-        <span><b class="tick">✓</b> <span data-i18n="hero.note1">4-robot demo</span></span>
-        <span><b class="tick">✓</b> <span data-i18n="hero.note2">95% confidence intervals</span></span>
-        <span><b class="tick">✓</b> <span data-i18n="hero.note3">Raw data stays on device</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note1">Successes per hour</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note2">Intervention rate</span></span>
+        <span><b class="tick">✓</b> <span data-i18n="hero.note3">Critical-failure veto</span></span>
       </div>
     </div>
-    <div class="mock">
+    <div class="mock acc" id="acceptance">
       <div class="mock-bar"><i></i><i></i><i></i></div>
-      <div class="mock-head"><b>fleet-gate-result.json</b><b style="color:var(--red)" data-i18n="mock.analyzed">● release evidence</b></div>
-      <div class="mock-score">
-        <div class="ring" style="border-color:var(--red);color:var(--red)">1<small data-i18n="mock.score">EXIT</small></div>
-        <div class="sinfo"><b style="color:var(--red)" data-i18n="mock.grade">BLOCK — critical regression</b><p data-i18n="mock.desc">4 robots · 80 rollouts · evidence sufficient</p></div>
+      <div class="mock-head"><b data-i18n="acc.title">Handoff acceptance sheet</b><b style="color:var(--red)" data-i18n="acc.local">● local · zero upload</b></div>
+      <div class="acc-fields">
+        <label class="acc-row">
+          <span data-i18n="acc.baseline">Baseline</span>
+          <input id="accBaseline" type="text" inputmode="decimal" value="92.5%, 24.86/h, 2%" data-i18n-placeholder="acc.ph" placeholder="92.5%, 24.86/h, 2%" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="acc-row">
+          <span data-i18n="acc.candidate">Candidate</span>
+          <input id="accCandidate" type="text" inputmode="decimal" value="92.5%, 24.86/h, 2%" data-i18n-placeholder="acc.ph" placeholder="92.5%, 24.86/h, 2%" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="acc-crit">
+          <label><input id="accCritical" type="checkbox" checked> <span data-i18n="acc.critical">New critical failure (dropped_object)</span></label>
+        </div>
+      </div>
+      <div class="mock-score" id="accScore">
+        <div class="ring" id="accExit" style="border-color:var(--red);color:var(--red)">1<small data-i18n="mock.score">EXIT</small></div>
+        <div class="sinfo"><b id="accVerdict" style="color:var(--red)" data-i18n="acc.veto">BLOCK — critical regression</b><p id="accReason" data-i18n="acc.vetoReason">Critical failure overrides averages — do not sign off</p></div>
       </div>
       <div class="mock-list">
-        <div class="mock-item"><span class="badge b-teal"></span><span class="nm" data-i18n="mock.i1n">Baseline success</span><span class="val" data-i18n="mock.i1v">92.5%</span></div>
-        <div class="mock-item"><span class="badge b-teal"></span><span class="nm" data-i18n="mock.i2n">Candidate success</span><span class="val" data-i18n="mock.i2v">92.5%</span></div>
-        <div class="mock-item"><span class="badge b-red"></span><span class="nm" data-i18n="mock.i3n">Critical failure</span><span class="val" data-i18n="mock.i3v">dropped_object</span></div>
-        <div class="mock-item"><span class="badge b-amber"></span><span class="nm" data-i18n="mock.i4n">Required task</span><span class="val" data-i18n="mock.i4v">handover</span></div>
-        <div class="mock-item"><span class="badge b-red"></span><span class="nm" data-i18n="mock.i5n">CI exit code</span><span class="val" data-i18n="mock.i5v">1 · BLOCK</span></div>
+        <div class="mock-item"><span class="badge b-teal"></span><span class="nm" data-i18n="acc.m1">Success rate Δ</span><span class="val" id="accM1">0.00 pp</span></div>
+        <div class="mock-item"><span class="badge b-teal"></span><span class="nm" data-i18n="acc.m2">Successes / hour Δ</span><span class="val" id="accM2">0.00 /h</span></div>
+        <div class="mock-item"><span class="badge b-amber"></span><span class="nm" data-i18n="acc.m3">Intervention Δ</span><span class="val" id="accM3">0.00 pp</span></div>
+        <div class="mock-item"><span class="badge b-red" id="accDot"></span><span class="nm" data-i18n="acc.m4">Sign-off</span><span class="val" id="accSignoff" style="color:var(--red)">Blocked</span></div>
       </div>
+      <div class="acc-foot"><span data-i18n="acc.hint">Order: success %, successes/hour, intervention %</span><a href="app/index.html#fleetSection" data-i18n="acc.open">Full gate suite →</a></div>
     </div>
   </div>
 </header>
@@ -217,7 +231,7 @@
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-kicker" data-i18n="loop.kicker">RELEASE WORKFLOW</div>
-      <h2 data-i18n="loop.title">From fleet rollouts to a release decision</h2>
+      <h2 data-i18n="loop.title">From pasted numbers to a signed handoff</h2>
       <p class="sec-sub" data-i18n="loop.sub">Built for robot teams that need evidence before shipping — not another dashboard to watch after something breaks.</p>
     </div>
     <div class="steps loop-steps">
@@ -232,8 +246,8 @@
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-kicker" data-i18n="suite.kicker">THE GATE SUITE</div>
-      <h2 data-i18n="suite.title">Five gates, one release decision</h2>
-      <p class="sec-sub" data-i18n="suite.sub">Every gate runs in your browser on the numbers you submit and returns a verdict with a CI exit code. Start with the fleet gate; the rest share the same statistics core — and none of them uploads anything.</p>
+      <h2 data-i18n="suite.title">Five gates behind one sign-off</h2>
+      <p class="sec-sub" data-i18n="suite.sub">Use the acceptance sheet for a quick verdict, then back it with paired per-robot statistics, changeover checks, evidence audit, release integrity and budget gates — all local, all returning CI exit codes 0 / 2 / 1.</p>
     </div>
     <div class="suite-grid">
       <a class="suite-card" href="app/index.html#fleetSection">
@@ -278,20 +292,20 @@
 <section id="compare">
   <div class="wrap">
     <div class="sec-head">
-      <div class="sec-kicker" data-i18n="cmp.kicker">WHY ROBOTPULSE</div>
-      <h2 data-i18n="cmp.title">The difference is where your data goes</h2>
-      <p class="sec-sub" data-i18n="cmp.sub">Cloud observability is powerful — and it requires you to upload your data. We made the opposite trade.</p>
+      <div class="sec-kicker" data-i18n="cmp.kicker">POSITIONING</div>
+      <h2 data-i18n="cmp.title">We grade the handoff, not the dataset</h2>
+      <p class="sec-sub" data-i18n="cmp.sub">Local open-source tools parse, clean and export MCAP / LeRobot recordings. RobotPulse takes the numbers at handoff and turns them into a signable CI verdict. Complementary, not a replacement.</p>
     </div>
     <div class="cmp-table">
-      <div class="cmp-row cmp-head"><div data-i18n="cmp.h">Capability</div><div class="cmp-us" data-i18n="cmp.h1">RobotPulse</div><div data-i18n="cmp.h2">Cloud platform</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r1">Where data is processed</div><div class="cmp-us" data-i18n="cmp.r1a">100% in your browser</div><div data-i18n="cmp.r1b">Uploaded to vendor cloud</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r2">Time to first insight</div><div class="cmp-us" data-i18n="cmp.r2a">Seconds, no account</div><div data-i18n="cmp.r2b">Sign up, index, then query</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r3">Auditability</div><div class="cmp-us" data-i18n="cmp.r3a">Open core, verifiable</div><div data-i18n="cmp.r3b">Closed black box</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r4">Release decision</div><div class="cmp-us" data-i18n="cmp.r4a">PASS / REVIEW / BLOCK</div><div data-i18n="cmp.r4b">Dashboards and alerts</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r5">Fleet evidence</div><div class="cmp-us" data-i18n="cmp.r5a">Paired robots + 95% CI</div><div data-i18n="cmp.r5b">Aggregate metrics</div></div>
-      <div class="cmp-row"><div data-i18n="cmp.r6">Data residency</div><div class="cmp-us" data-i18n="cmp.r6a">Local, zero upload</div><div data-i18n="cmp.r6b">Vendor cloud required</div></div>
+      <div class="cmp-row cmp-head"><div data-i18n="cmp.h">Capability</div><div class="cmp-us" data-i18n="cmp.h1">RobotPulse</div><div data-i18n="cmp.h2">Local data tools</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r1">Primary job</div><div class="cmp-us" data-i18n="cmp.r1a">Acceptance gate: throughput, intervention, critical failures</div><div data-i18n="cmp.r1b">Parse, clean and export datasets</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r2">Input</div><div class="cmp-us" data-i18n="cmp.r2a">Two lines of numbers or a gate JSON</div><div data-i18n="cmp.r2b">MCAP / ROS bag / LeRobot directories</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r3">Time to first verdict</div><div class="cmp-us" data-i18n="cmp.r3a">Seconds, no install</div><div data-i18n="cmp.r3b">Install Python, run a CLI</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r4">Decision</div><div class="cmp-us" data-i18n="cmp.r4a">PASS / REVIEW / BLOCK + CI 0 / 2 / 1</div><div data-i18n="cmp.r4b">Quality report / clean dataset</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r5">Where it runs</div><div class="cmp-us" data-i18n="cmp.r5a">Browser, zero upload</div><div data-i18n="cmp.r5b">Local workstation, zero upload</div></div>
+      <div class="cmp-row"><div data-i18n="cmp.r6">Relationship</div><div class="cmp-us" data-i18n="cmp.r6a">Signs off at delivery time</div><div data-i18n="cmp.r6b">Prepares the data and evidence</div></div>
     </div>
-    <p class="cmp-note" data-i18n="cmp.note">RobotPulse complements observability suites at the moment you decide whether a policy is safe to release.</p>
+    <p class="cmp-note" data-i18n="cmp.note">Use a local data tool to get clean numbers; use RobotPulse to decide whether those numbers are allowed to be signed off.</p>
   </div>
 </section>
 
@@ -405,9 +419,9 @@
 
 <section class="cta-final">
   <div class="wrap">
-    <h2 data-i18n="cta.title">Your next policy release needs evidence.</h2>
-    <p data-i18n="cta.sub">Run the 4-robot demo and watch a critical task failure turn an unchanged average into BLOCK.</p>
-    <a href="app/index.html#fleetSection" class="btn btn-primary" data-i18n="cta.btn">Run the release gate →</a>
+      <h2 data-i18n="cta.title">Your handoff needs a number, not a feeling.</h2>
+    <p data-i18n="cta.sub">Paste baseline and candidate numbers on the page above, or open the full gate suite for paired per-robot evidence.</p>
+    <a href="#acceptance" class="btn btn-primary" data-i18n="cta.btn">Back to the acceptance sheet →</a>
   </div>
 </section>
 
@@ -431,6 +445,7 @@
 <script src="assets/config.js"></script>
 <script src="assets/lang.js"></script>
 <script src="assets/i18n.js"></script>
+<script src="assets/acceptance.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/nav-account.js"></script>
 </body>
