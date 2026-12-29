@@ -21,6 +21,8 @@
       acctTitle: 'Your account', kPlan: 'Plan', kRole: 'Seat role', kPacks: 'Rule packs', packsTitle: 'Rule packs',
       roleViewer: 'Viewer — inspect only', roleDeveloper: 'Developer — full access', roleAdmin: 'Admin — team owner',
       upgradeBtn: 'Upgrade', logoutBtn: 'Sign out',
+      portalBtn: 'Manage billing / cancel', portalHint: "Subscriptions, payment method and invoices are managed in Creem's customer portal.",
+      portalErr: 'Could not open the billing portal. Please try again, or use the link in your Creem receipt email.',
       empty: 'No rule packs yet. Upgrade to Pro to unlock the dynamic rule pack.',
       packProName: 'Dynamic rule pack', packProDesc: 'Field-calibrated thresholds, continuously updated from opt-in feedback.',
       packTeamName: 'Team baseline pack', packTeamDesc: 'Shared org thresholds plus a CI quality contract.',
@@ -48,6 +50,8 @@
       acctTitle: '我的账户', kPlan: '方案', kRole: '席位角色', kPacks: '规则包', packsTitle: '规则包',
       roleViewer: '查看者——仅查看', roleDeveloper: '开发者——完整权限', roleAdmin: '管理员——团队所有者',
       upgradeBtn: '升级', logoutBtn: '退出登录',
+      portalBtn: '管理账单 / 取消订阅', portalHint: '订阅、支付方式与发票均在 Creem 客户门户中管理。',
+      portalErr: '无法打开账单管理页，请重试；也可使用 Creem 付款邮件中的门户链接。',
       empty: '暂无规则包。升级到 Pro 解锁动态规则包。',
       packProName: '动态规则包', packProDesc: '依据 opt-in 反馈持续校准的现场阈值。',
       packTeamName: '团队基线规则包', packTeamDesc: '组织统一阈值 + CI 质量契约。',
@@ -91,6 +95,8 @@
     $('kPacks').textContent = L.kPacks;
     $('packsTitle').textContent = L.packsTitle;
     $('upgradeBtn').textContent = L.upgradeBtn;
+    if ($('portalBtn')) $('portalBtn').textContent = L.portalBtn;
+    if ($('portalHint')) $('portalHint').textContent = L.portalHint;
     $('logoutBtn').textContent = L.logoutBtn;
     $('packEmpty').textContent = L.empty;
     var gbt = $('googleBtnText'); if (gbt) gbt.textContent = L.googleBtn;
@@ -146,6 +152,8 @@
     $('vPacks').textContent = String(packs.length);
     $('upgradeHint').textContent = me.plan === 'free' ? t('upgradeHintFree') : t('upgradeHintPaid');
     $('upgradeBtn').style.display = me.plan === 'free' ? '' : 'none';
+    if ($('portalBtn')) $('portalBtn').style.display = me.plan === 'free' ? 'none' : '';
+    if ($('portalHint')) $('portalHint').style.display = me.plan === 'free' ? 'none' : '';
 
     var list = $('packList');
     list.innerHTML = '';
@@ -177,8 +185,7 @@
     try {
       var out = await api('/rules/' + encodeURIComponent(id));
       if (!out.res.ok || !out.data || !out.data.ok) {
-        setMsg($('loginMsg'), t('downloadErr'), true);
-        showLogin && null;
+        setMsg($('acctMsg'), t('downloadErr'), true);
         return;
       }
       var rules = out.data.rules;
@@ -229,6 +236,27 @@
       }
     } catch (e2) {
       setMsg(msg, t('mailErr'), true);
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  });
+
+  $('portalBtn').addEventListener('click', async function () {
+    var btn = $('portalBtn');
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = '…';
+    setMsg($('acctMsg'), '', false);
+    try {
+      var out = await api('/billing/portal', { method: 'POST' });
+      var url = out.data && out.data.url;
+      if (!out.res.ok || !out.data || !out.data.ok ||
+          !/^https:\/\/(?:[a-z0-9-]+\.)?creem\.io\//i.test(url || '')) {
+        setMsg($('acctMsg'), t('portalErr'), true);
+        return;
+      }
+      window.location.assign(url);
+    } catch (e) {
+      setMsg($('acctMsg'), t('portalErr'), true);
     } finally {
       btn.disabled = false; btn.textContent = old;
     }

@@ -108,10 +108,13 @@
 
     <p class="muted-sm" id="upgradeHint"></p>
 
-    <div style="margin-top:26px;display:flex;gap:18px;align-items:center">
+    <div style="margin-top:26px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
       <a href="index.html#pricing" class="btn btn-ghost btn-sm" id="upgradeBtn">Upgrade</a>
+      <button class="btn btn-ghost btn-sm" id="portalBtn" style="display:none">Manage billing / cancel</button>
       <button class="linkbtn" id="logoutBtn">Sign out</button>
     </div>
+    <p class="muted-sm" id="portalHint" style="display:none">Subscriptions, payment method and invoices are managed in Creem's customer portal.</p>
+    <div class="msg" id="acctMsg"></div>
   </div>
 </div>
 

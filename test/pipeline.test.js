@@ -1114,3 +1114,16 @@ test('report generator: signable payload, CSV and print HTML match the acceptanc
   assert.match(signedHtml, /RobotPulse 已签名/);
   assert.match(signedHtml, /a{64}/);
 });
+
+test('billing portal: account UI and worker both restrict redirects to Creem', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(path.join(root, 'account.html'), 'utf8');
+  const acct = fs.readFileSync(path.join(root, 'assets/account.js'), 'utf8');
+  const worker = fs.readFileSync(path.resolve(root, '../robotpulse-auth/src/index.ts'), 'utf8');
+  assert.match(html, /id="portalBtn"/, 'account page has a billing portal button');
+  assert.match(acct, /\/billing\/portal/, 'account page calls the billing portal endpoint');
+  assert.ok(acct.includes('creem\\.io\\/') && acct.includes('window.location.assign(url)'), 'client validates Creem host before redirect');
+  assert.match(worker, /path === "\/billing\/portal"/, 'worker exposes /billing/portal');
+  assert.match(worker, /https:\/\/api\.creem\.io\/v1\/customers\/billing/, 'worker uses Creem billing API');
+  assert.ok(worker.includes('creem\\.io\\/'), 'worker validates Creem host before redirect');
+});
